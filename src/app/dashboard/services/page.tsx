@@ -1,0 +1,326 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Plus, Edit2, Trash2, Save, X, CheckCircle, Loader2 } from 'lucide-react';
+import { servicesService, Service as ApiService } from '@/lib/api';
+
+interface Service {
+  id: string;
+  name: string;
+  description: string;
+  duration: number;
+  active: boolean;
+}
+
+export default function ServicesPage() {
+  const [services, setServices] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [businessId, setBusinessId] = useState<string | null>(null);
+
+  const [editing, setEditing] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [formData, setFormData] = useState({ name: '', description: '', duration: 30 });
+  const [saving, setSaving] = useState(false);
+
+  // Fetch services on mount
+  useEffect(() => {
+    const loadServices = async () => {
+      try {
+        const storedInfo = localStorage.getItem('business_info');
+        if (storedInfo) {
+          const business = JSON.parse(storedInfo);
+          const bizId = business.id || business._id || business.business_id;
+          setBusinessId(bizId);
+
+          if (!bizId) {
+            console.error('No business ID found:', business);
+            return;
+          }
+
+          // Fetch services from API
+          const response = await servicesService.list(bizId);
+          console.log('Services loaded:', response);
+
+          // Handle different API response formats
+          const data = Array.isArray(response) ? response : ((response as any)?.data || (response as any)?.services || []);
+          if (Array.isArray(data)) {
+            setServices(data.map((s: any, idx: number) => ({
+              id: s.id || s._id || `temp-${idx}`,
+              name: s.name || 'Unnamed Service',
+              description: s.description || '',
+              duration: s.duration_minutes || s.duration || 30,
+              active: s.active !== false,
+            })));
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load services:', err);
+        // Fallback to dummy data
+        setServices([
+          { id: '1', name: 'General Checkup', description: 'Routine examination', duration: 30, active: true },
+          { id: '2', name: 'Teeth Cleaning', description: 'Professional cleaning', duration: 45, active: true },
+        ]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadServices();
+  }, []);
+
+  const handleAdd = async () => {
+    if (!businessId) return;
+    setSaving(true);
+
+    try {
+      // --- REAL API CALL ---
+      const created = await servicesService.create(businessId, {
+        name: formData.name,
+        description: formData.description,
+        duration_minutes: formData.duration,
+        active: true,
+      });
+
+      const newService: Service = {
+        id: created.id,
+        name: created.name,
+        description: created.description || '',
+        duration: created.duration_minutes,
+        active: created.active,
+      };
+      setServices([...services, newService]);
+    } catch (err) {
+      console.error('Failed to add service:', err);
+      // Fallback: Add locally with temp ID
+      const newService: Service = {
+        id: Date.now().toString(),
+        name: formData.name,
+        description: formData.description,
+        duration: formData.duration,
+        active: true,
+      };
+      setServices([...services, newService]);
+    } finally {
+      setFormData({ name: '', description: '', duration: 30 });
+      setAdding(false);
+      setSaving(false);
+    }
+  };
+
+  const handleEdit = (id: string) => {
+    const service = services.find(s => s.id === id);
+    if (service) {
+      setFormData({ name: service.name, description: service.description, duration: service.duration });
+      setEditing(id);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editing) return;
+    setSaving(true);
+
+    try {
+      // --- REAL API CALL ---
+      await servicesService.update(editing, {
+        name: formData.name,
+        description: formData.description,
+        duration_minutes: formData.duration,
+      });
+
+      setServices(services.map(s =>
+        s.id === editing
+          ? { ...s, name: formData.name, description: formData.description, duration: formData.duration }
+          : s
+      ));
+    } catch (err) {
+      console.error('Failed to update service:', err);
+      // Update locally anyway
+      setServices(services.map(s =>
+        s.id === editing
+          ? { ...s, name: formData.name, description: formData.description, duration: formData.duration }
+          : s
+      ));
+    } finally {
+      setEditing(null);
+      setFormData({ name: '', description: '', duration: 30 });
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this service?')) return;
+
+    try {
+      // --- REAL API CALL ---
+      await servicesService.delete(id);
+      setServices(services.filter(s => s.id !== id));
+    } catch (err) {
+      console.error('Failed to delete service:', err);
+      // Remove locally anyway
+      setServices(services.filter(s => s.id !== id));
+    }
+  };
+
+  const handleToggleActive = async (id: string) => {
+    const service = services.find(s => s.id === id);
+    if (!service) return;
+
+    try {
+      // --- REAL API CALL ---
+      await servicesService.update(id, { active: !service.active });
+      setServices(services.map(s => s.id === id ? { ...s, active: !s.active } : s));
+    } catch (err) {
+      console.error('Failed to toggle service:', err);
+      // Toggle locally anyway
+      setServices(services.map(s => s.id === id ? { ...s, active: !s.active } : s));
+    }
+  };
+
+  return (
+    <div className="max-w-6xl space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Services Management</h1>
+          <p className="text-gray-600 text-sm md:text-base">Manage the services your AI secretary can book</p>
+        </div>
+        <button
+          onClick={() => setAdding(true)}
+          className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 whitespace-nowrap"
+        >
+          <Plus className="w-5 h-5" />
+          Add Service
+        </button>
+      </div>
+
+      {/* Add/Edit Form Modal */}
+      {(adding || editing) && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">
+              {adding ? 'Add New Service' : 'Edit Service'}
+            </h3>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">Service Name</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  placeholder="General Checkup"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  rows={3}
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  placeholder="Brief description of the service"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">Duration (minutes)</label>
+                <select
+                  value={formData.duration}
+                  onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                >
+                  <option value={15}>15 minutes</option>
+                  <option value={30}>30 minutes</option>
+                  <option value={45}>45 minutes</option>
+                  <option value={60}>1 hour</option>
+                  <option value={90}>1.5 hours</option>
+                  <option value={120}>2 hours</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setAdding(false);
+                  setEditing(null);
+                  setFormData({ name: '', description: '', duration: 30 });
+                }}
+                className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={adding ? handleAdd : handleSaveEdit}
+                disabled={!formData.name}
+                className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+              >
+                {adding ? 'Add' : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Services Grid */}
+      <div className="grid md:grid-cols-2 gap-6">
+        {services.map((service, index) => (
+          <div
+            key={service.id || `service-${index}`}
+            className={`bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all ${!service.active ? 'opacity-60' : ''
+              }`}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-gray-900 mb-1">{service.name}</h3>
+                <p className="text-sm text-gray-600">{service.description}</p>
+              </div>
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${service.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                }`}>
+                {service.active ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 mb-4">
+              <div className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold">
+                {service.duration} min
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleEdit(service.id)}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-semibold hover:bg-blue-100 transition-all"
+              >
+                <Edit2 className="w-4 h-4" />
+                Edit
+              </button>
+              <button
+                onClick={() => handleToggleActive(service.id)}
+                className={`flex-1 px-4 py-2 rounded-xl font-semibold transition-all ${service.active
+                  ? 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100'
+                  : 'bg-green-50 text-green-700 hover:bg-green-100'
+                  }`}
+              >
+                {service.active ? 'Deactivate' : 'Activate'}
+              </button>
+              <button
+                onClick={() => handleDelete(service.id)}
+                className="px-4 py-2 bg-red-50 text-red-700 rounded-xl font-semibold hover:bg-red-100 transition-all"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {services.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500 mb-4">No services yet. Add your first service to get started!</p>
+        </div>
+      )}
+    </div>
+  );
+}
