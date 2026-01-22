@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Get API URL from environment variable
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 const API_URL = `${BASE_URL}/api/v2`;
 
 // Create axios instance

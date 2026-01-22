@@ -14,7 +14,8 @@ import {
   BarChart3,
   LogOut,
   Menu,
-  X
+  X,
+  Users
 } from 'lucide-react';
 
 interface NavItem {
@@ -27,6 +28,8 @@ const navigation: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'AI Configuration', href: '/dashboard/ai-config', icon: Phone },
   { name: 'Business Profile', href: '/dashboard/profile', icon: Building2 },
+  { name: 'Lead Qualifier', href: '/dashboard/leads', icon: Users },
+  { name: 'Appointment Setter', href: '/dashboard/appointment-setter', icon: PhoneCall },
   { name: 'Services', href: '/dashboard/services', icon: Settings },
   { name: 'Schedule', href: '/dashboard/schedule', icon: Calendar },
   { name: 'Call Logs', href: '/dashboard/calls', icon: PhoneCall },
