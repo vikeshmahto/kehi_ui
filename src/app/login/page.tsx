@@ -35,7 +35,7 @@ export default function LoginPage() {
         password: formData.password
       });
 
-      // Store token and business info
+      // Store token, business info, and user role
       if (typeof window !== 'undefined' && response.token) {
         localStorage.setItem('auth_token', response.token);
 
@@ -48,10 +48,23 @@ export default function LoginPage() {
           email: business.email || formData.email,
         };
         localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
+        // Store user role for role-based UI
+        if (response.role) {
+          localStorage.setItem('user_role', response.role);
+        }
+        // Store full user info (for ID, name, email)
+        if (response.user) {
+          localStorage.setItem('user_info', JSON.stringify(response.user));
+        }
       }
 
-      // Redirect to dashboard
-      router.push('/dashboard');
+      console.log('Login Response Debug:', response);
+      // Redirect based on role
+      if (response.role === 'owner') {
+        router.push('/dashboard/owner-page/');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err: any) {
       console.error('Login Error:', err);
       setError(err.response?.data?.message || err.message || 'Login failed. Please check your credentials.');

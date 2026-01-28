@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Get API URL from environment variable
 export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-const API_URL = `${BASE_URL}/api/v2`;
+const API_URL = `${BASE_URL}/api/portal`;
 
 // Create axios instance
 export const apiClient = axios.create({
@@ -68,6 +68,93 @@ export const getStoredBusinessInfo = (): any | null => {
   }
 };
 
+// --- Owner APIs ---
+export const ownerService = {
+  async getOverview() {
+    const response = await apiClient.get('/owner/overview');
+    return response.data;
+  },
+  async listBusinesses(params: { page?: number; pageSize?: number; search?: string } = {}) {
+    const response = await apiClient.get('/owner/businesses', { params });
+    return response.data;
+  },
+  async updateBusiness(businessId: string, data: any) {
+    const response = await apiClient.patch(`/owner/businesses/${businessId}`, data);
+    return response.data;
+  },
+  async listAgents() {
+    const response = await apiClient.get('/owner/agents');
+    return response.data;
+  },
+  async addAgentAndBusiness(data: {
+    agentName: string;
+    agentEmail: string;
+    businessName: string;
+    businessEmail: string;
+    businessPhone: string;
+    aiConfig?: any;
+    schedule?: any;
+    services?: any;
+  }) {
+    const response = await apiClient.post('/owner/add-agent-business', data);
+    return response.data;
+  },
+  async getAppointmentsByAgent(agentId: string, filters?: { status?: string; dateFrom?: string; dateTo?: string }) {
+    const response = await apiClient.get(`/owner/agents/${agentId}/appointments`, { params: filters });
+    return response.data;
+  },
+  async getCallLogsByAgent(agentId: string, filters?: { status?: string; dateFrom?: string; dateTo?: string }) {
+    const response = await apiClient.get(`/owner/agents/${agentId}/calls`, { params: filters });
+    return response.data;
+  },
+  async getPlatformActivity(limit?: number) {
+    const response = await apiClient.get('/owner/activity', { params: { limit } });
+    return response.data;
+  },
+  async addAgent(data: {
+    agentName: string;
+    agentEmail: string;
+    agentPhone?: string;
+    businessName: string;
+    businessPhone: string;
+    businessEmail?: string;
+    businessAddress?: string;
+    businessTimezone?: string;
+    aiWelcomeGreeting?: string;
+    aiAfterHoursMessage?: string;
+    aiTone?: string;
+    weeklyHours?: any;
+    services?: any[];
+  }) {
+    const response = await apiClient.post('/owner/add-agent', data);
+    return response.data;
+  },
+};
+
+// --- Staff Management APIs (for Agents) ---
+export const staffService = {
+  async listStaff(agentId: string) {
+    const response = await apiClient.get(`/agents/${agentId}/staff`);
+    return response.data;
+  },
+  async addStaff(agentId: string, data: { name: string; email: string; permissions?: any; businessId: string }) {
+    const response = await apiClient.post(`/agents/${agentId}/staff`, data);
+    return response.data;
+  },
+  async updateStaff(staffId: string, data: { name?: string; permissions?: any; status?: string }) {
+    const response = await apiClient.patch(`/staff/${staffId}`, data);
+    return response.data;
+  },
+  async deleteStaff(staffId: string) {
+    const response = await apiClient.delete(`/staff/${staffId}`);
+    return response.data;
+  },
+  async toggleStaffStatus(staffId: string) {
+    const response = await apiClient.post(`/staff/${staffId}/toggle-status`);
+    return response.data;
+  },
+};
+
 // --- Interfaces ---
 
 export interface Business {
@@ -90,6 +177,8 @@ export interface Business {
 export interface AuthResponse {
   token: string;
   business: Business;
+  role?: string;
+  user?: any;
 }
 
 export interface Schedule {
@@ -206,6 +295,11 @@ export const aiConfigService = {
 
   async update(businessId: string, data: Partial<AISettings>): Promise<AISettings> {
     const response = await apiClient.patch(`/businesses/${businessId}/ai-settings`, data);
+    return response.data;
+  },
+
+  async getVoices() {
+    const response = await apiClient.get('/ai/voices');
     return response.data;
   }
 };

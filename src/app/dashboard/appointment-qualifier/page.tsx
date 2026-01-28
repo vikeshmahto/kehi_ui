@@ -1,0 +1,570 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
+import { getStoredBusinessId } from '@/lib/api';
+import { useRouter } from 'next/navigation';
+import { getStoredUserRole } from '@/lib/role';
+
+export default function AppointmentQualifierPage() {
+  const router = useRouter();
+  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+
+  // Role-based access control - only agents can access this page
+  useEffect(() => {
+    const userRole = getStoredUserRole();
+    if (userRole !== 'agent') {
+      // Redirect to appropriate dashboard based on role
+      if (userRole === 'owner') {
+        router.push('/dashboard/owner-page');
+      } else if (userRole === 'staff') {
+        router.push('/dashboard/staff-dashboard');
+      } else {
+        router.push('/dashboard');
+      }
+    } else {
+      setHasAccess(true);
+    }
+  }, [router]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [stats, setStats] = useState<Record<string, CampaignStats | null>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Upload State
+  const [isDragging, setIsDragging] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [campaignName, setCampaignName] = useState('');
+  const [csvPhase, setCsvPhase] = useState('Phase 1');
+
+  // Leads Data View State
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
+  const [leadsData, setLeadsData] = useState<any[]>([]);
+  const [leadsLoading, setLeadsLoading] = useState(false);
+  const [totalLeads, setTotalLeads] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [filters, setFilters] = useState({ search: '', status: 'all' });
+  const [metadataKeys, setMetadataKeys] = useState<string[]>([]); // Dynamic columns
+
+  // Load campaigns on mount
+  useEffect(() => {
+    fetchCampaigns();
+  }, []);
+
+  // Fetch leads when campaign or filters change
+  useEffect(() => {
+    if (selectedCampaignId) {
+      fetchLeads(selectedCampaignId);
+    }
+  }, [selectedCampaignId, currentPage, filters]);
+
+  const fetchCampaigns = async () => {
+    try {
+      setIsLoading(true);
+      const data = await leadsService.getCampaigns();
+      setCampaigns(data);
+    } catch (err) {
+      console.error('Failed to load campaigns', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const fetchLeads = async (campaignId: string) => {
+    setLeadsLoading(true);
+    try {
+      const data = await leadsService.getCampaignLeads(
+        campaignId,
+        currentPage,
+        10,
+        filters.status,
+        filters.search
+      );
+      setLeadsData(data.leads);
+      setTotalLeads(data.total);
+
+      // Extract metadata keys for dynamic table headers from the first few rows
+      if (data.leads.length > 0) {
+        const keys = new Set<string>();
+        const phoneVariations = ['phone', 'phone_number', 'phonenumber', 'mobile', 'cell', 'contact_number', 'phone number', 'mobile number'];
+
+        data.leads.forEach((l: any) => {
+          if (l.meta_data) {
+            Object.keys(l.meta_data).forEach(k => {
+              const lowerK = k.toLowerCase().trim().replace(/['"]/g, '');
+              if (!phoneVariations.includes(lowerK)) {
+                keys.add(k);
+              }
+            });
+          }
+        });
+        setMetadataKeys(Array.from(keys));
+      }
+    } catch (err) {
+      console.error('Failed to load leads', err);
+    } finally {
+      setLeadsLoading(false);
+    }
+  };
+
+  // Drag & Drop Handlers
+  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragging(true); };
+  const handleDragLeave = (e: React.DragEvent) => { e.preventDefault(); setIsDragging(false); };
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files?.length > 0) validateAndSetFile(e.dataTransfer.files[0]);
+  };
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      validateAndSetFile(e.target.files[0]);
+    }
+  };
+
+  const validateAndSetFile = (file: File) => {
+    if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+      setUploadError('Please upload a valid CSV file.');
+      return;
+    }
+    setUploadError(null);
+    setFile(file);
+    if (!campaignName) setCampaignName(file.name.replace('.csv', ''));
+  };
+
+  const handleUpload = async () => {
+    if (!file || !campaignName) return;
+
+    const businessId = getStoredBusinessId();
+    if (!businessId) {
+      setUploadError('Business ID not found directly. Please check your login.');
+      return;
+    }
+
+    setUploading(true);
+    setUploadError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('name', campaignName);
+      formData.append('business_id', businessId);
+      formData.append('csv_phase', csvPhase);
+
+      const res = await leadsService.uploadCampaign(formData);
+
+      // Reset and refresh
+      setFile(null);
+      setCampaignName('');
+      await fetchCampaigns();
+
+      // Auto-select the new campaign to show its data immediately
+      if (res.campaign_id) { // Corrected from res.campaignId to res.campaign_id based on typical API response
+        setSelectedCampaignId(res.campaign_id);
+      }
+    } catch (err: any) {
+      setUploadError(err.response?.data?.message || 'Upload failed. Please try again.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this campaign? This cannot be undone.')) return;
+    try {
+      await leadsService.deleteCampaign(id);
+      setCampaigns(prev => prev.filter(c => c.campaign_id !== id));
+      if (selectedCampaignId === id) setSelectedCampaignId(null);
+    } catch (err) {
+      alert('Failed to delete campaign');
+    }
+  };
+
+  const handleStart = async (id: string) => {
+    try {
+      await leadsService.startCampaign(id);
+      alert('Campaign started successfully!');
+      fetchCampaigns();
+    } catch (err) {
+      alert('Failed to start campaign');
+    }
+  };
+
+  const toggleStats = async (id: string) => {
+    if (stats[id]) {
+      const newStats = { ...stats };
+      delete newStats[id];
+      setStats(newStats);
+    } else {
+      try {
+        const data = await leadsService.getCampaignStatistics(id);
+        setStats(prev => ({ ...prev, [id]: data }));
+      } catch (err) {
+        console.error('Failed to fetch stats', err);
+      }
+    }
+  };
+
+  // Pagination Logic
+  const totalPages = Math.ceil(totalLeads / 10);
+  const handlePageChange = (p: number) => {
+    if (p >= 1 && p <= totalPages) setCurrentPage(p);
+  };
+
+  // Show loading while checking access
+  if (hasAccess === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If no access, don't render (will redirect)
+  if (!hasAccess) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn pb-20">
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Appointment Qualifier</h1>
+        <p className="text-gray-600">Upload CSV leads to create campaigns. Manage and track their progress here.</p>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Upload Section */}
+        <div className="lg:col-span-1 space-y-6">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-8">
+            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <FileUp className="w-5 h-5 text-blue-600" />
+              New Campaign
+            </h2>
+
+            {/* Inputs */}
+            <div className="space-y-4 mb-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Campaign Name</label>
+                <input
+                  type="text"
+                  value={campaignName}
+                  onChange={(e) => setCampaignName(e.target.value)}
+                  placeholder="e.g. Summer Outreach"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Phase Tag (Optional)</label>
+                <input
+                  type="text"
+                  value={csvPhase}
+                  onChange={(e) => setCsvPhase(e.target.value)}
+                  placeholder="e.g. Phase 1"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            {/* Dropzone */}
+            <div
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-xl p-6 text-center transition-all
+                ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'}
+                ${file ? 'bg-green-50 border-green-200' : ''}
+              `}
+            >
+              {file ? (
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-full bg-green-100 mx-auto flex items-center justify-center">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div className="text-sm">
+                    <p className="font-semibold text-gray-900 truncate max-w-[200px] mx-auto">{file.name}</p>
+                    <p className="text-xs text-gray-500">{(file.size / 1024).toFixed(1)} KB</p>
+                  </div>
+                  <button
+                    onClick={() => setFile(null)}
+                    className="text-xs text-red-500 hover:text-red-700 underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <input type="file" id="file-upload" className="hidden" accept=".csv" onChange={handleFileSelect} />
+                  <label htmlFor="file-upload" className="cursor-pointer space-y-2 block">
+                    <div className="w-10 h-10 rounded-full bg-blue-100 mx-auto flex items-center justify-center">
+                      <Upload className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <span className="text-blue-600 font-semibold hover:underline text-sm">Click to upload</span>
+                      <p className="text-xs text-gray-500">or drag and drop CSV</p>
+                    </div>
+                  </label>
+                </>
+              )}
+            </div>
+
+            {uploadError && (
+              <div className="mt-3 p-3 bg-red-50 rounded-lg flex items-center gap-2 text-xs text-red-600">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                {uploadError}
+              </div>
+            )}
+
+            <button
+              onClick={handleUpload}
+              disabled={!file || !campaignName || uploading}
+              className="mt-6 w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2"
+            >
+              {uploading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                'Create Campaign'
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Campaign List */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+              <h3 className="font-bold text-gray-900 text-lg">Your Campaigns</h3>
+              <button
+                onClick={fetchCampaigns}
+                className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                title="Refresh List"
+              >
+                <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+
+            {isLoading && campaigns.length === 0 ? (
+              <div className="p-12 text-center text-gray-400">
+                <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
+                <p>Loading campaigns...</p>
+              </div>
+            ) : campaigns.length === 0 ? (
+              <div className="p-12 text-center text-gray-400">
+                <FileUp className="w-12 h-12 mx-auto mb-3 text-gray-200" />
+                <p>No campaigns found.</p>
+                <p className="text-sm">Upload a CSV to get started.</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {campaigns.map((campaign) => (
+                  <div key={campaign.campaign_id} className={`group transition-all border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30' : 'border-l-transparent hover:bg-gray-50'} `}>
+                    <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                      {/* Campaign Info */}
+                      <div className="flex-1 cursor-pointer" onClick={() => setSelectedCampaignId(campaign.campaign_id)}>
+                        <div className="flex items-center gap-3 mb-1">
+                          <h4 className="font-semibold text-gray-900 truncate">{campaign.name}</h4>
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border
+                            ${campaign.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
+                              campaign.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' :
+                                campaign.status === 'paused' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                  'bg-blue-50 text-blue-700 border-blue-200'
+                            }
+                          `}>
+                            {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-4 text-xs text-gray-500">
+                          <span>Phase: {campaign.csv_phase || 'N/A'}</span>
+                          <span>Created: {new Date(campaign.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center gap-2">
+                        {campaign.status === 'pending' && (
+                          <button
+                            onClick={() => handleStart(campaign.campaign_id)}
+                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all"
+                          >
+                            <Play className="w-3 h-3" />
+                            Start
+                          </button>
+                        )}
+                        <button
+                          onClick={() => toggleStats(campaign.campaign_id)}
+                          className={`p-2 rounded-lg transition-colors ${stats[campaign.campaign_id] ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'}`}
+                          title="View Statistics"
+                        >
+                          <BarChart2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(campaign.campaign_id)}
+                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Delete Campaign"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setSelectedCampaignId(campaign.campaign_id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${selectedCampaignId === campaign.campaign_id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'}`}
+                        >
+                          {selectedCampaignId === campaign.campaign_id ? 'Viewing Leads' : 'View Leads'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Stats View */}
+                    {stats[campaign.campaign_id] && (
+                      <div className="px-6 pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fadeIn">
+                        <div className="grid grid-cols-3 gap-4">
+                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                            <p className="text-xs text-gray-500 mb-1">Pending</p>
+                            <p className="text-lg font-bold text-blue-600">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                            <p className="text-xs text-gray-500 mb-1">Completed</p>
+                            <p className="text-lg font-bold text-green-600">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                            <p className="text-xs text-gray-500 mb-1">Failed</p>
+                            <p className="text-lg font-bold text-red-600">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Leads Table Section */}
+      {selectedCampaignId && (
+        <div className="mt-8 animate-slideUp">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+            {/* Header & Filters */}
+            <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between md:items-center gap-4">
+              <div>
+                <h3 className="font-bold text-gray-900 text-lg">Campaign Leads Data</h3>
+                <p className="text-sm text-gray-500">Viewing data for selected campaign</p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search phone or metadata..."
+                    value={filters.search}
+                    onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+                    className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+                <div className="relative">
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <select
+                    value={filters.status}
+                    onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+                    className="pl-9 pr-8 py-2 border border-gray-200 rounded-xl text-sm appearance-none bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer hover:border-blue-300 transition-all"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Table Content */}
+            <div className="overflow-x-auto">
+              {leadsLoading ? (
+                <div className="p-12 flex justify-center items-center text-gray-400">
+                  <Loader2 className="w-8 h-8 animate-spin mr-2" />
+                  Loading leads...
+                </div>
+              ) : leadsData.length === 0 ? (
+                <div className="p-12 text-center text-gray-500">
+                  No leads found matching your criteria.
+                </div>
+              ) : (
+                <table className="w-full text-left">
+                  <thead className="bg-gray-50/50 border-b border-gray-100">
+                    <tr>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone Number</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+                      {metadataKeys.map(key => (
+                        <th key={key} className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                          {key.charAt(0).toUpperCase() + key.slice(1)}
+                        </th>
+                      ))}
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Created At</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {leadsData.map((lead: any, idx) => (
+                      <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                        <td className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">{lead.phone_number}</td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border
+                                                ${lead.status === 'completed' ? 'bg-green-50 text-green-700 border-green-200' :
+                              lead.status === 'failed' ? 'bg-red-50 text-red-700 border-red-200' :
+                                'bg-gray-100 text-gray-600 border-gray-200'}
+                                            `}>
+                            {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
+                          </span>
+                        </td>
+                        {metadataKeys.map(key => (
+                          <td key={key} className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
+                            {lead.meta_data?.[key] || '-'}
+                          </td>
+                        ))}
+                        <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap">
+                          {new Date(lead.created_at).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {/* Footer / Pagination */}
+            <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/30">
+              <p className="text-sm text-gray-500">
+                Showing results <span className="font-medium">{(currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="font-medium">{totalLeads}</span>
+              </p>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="p-2 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                  <ChevronLeft className="w-4 h-4 text-gray-600" />
+                </button>
+                <span className="text-sm font-medium text-gray-700 px-2">Page {currentPage}</span>
+                <button
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                  className="p-2 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                  <ChevronRight className="w-4 h-4 text-gray-600" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

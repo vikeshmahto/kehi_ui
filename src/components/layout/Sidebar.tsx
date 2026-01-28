@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
+import { getStoredUserRole } from '@/lib/role';
 import {
   LayoutDashboard,
   Building2,
@@ -24,18 +25,35 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const navigation: NavItem[] = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'AI Configuration', href: '/dashboard/ai-config', icon: Phone },
-  { name: 'Business Profile', href: '/dashboard/profile', icon: Building2 },
-  { name: 'Lead Qualifier', href: '/dashboard/leads', icon: Users },
-  { name: 'Appointment Setter', href: '/dashboard/appointment-setter', icon: PhoneCall },
-  { name: 'Services', href: '/dashboard/services', icon: Settings },
-  { name: 'Schedule', href: '/dashboard/schedule', icon: Calendar },
-  { name: 'Call Logs', href: '/dashboard/calls', icon: PhoneCall },
-  { name: 'Appointments', href: '/dashboard/appointments', icon: CalendarCheck },
-  { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
-];
+
+const navigationByRole: Record<string, NavItem[]> = {
+  owner: [
+    { name: 'Owner Dashboard', href: '/dashboard/owner-page', icon: LayoutDashboard },
+    { name: 'All Businesses', href: '/dashboard/owner-businesses', icon: Building2 },
+    { name: 'Add Agent/Business', href: '/dashboard/owner-add-agent', icon: Users },
+    { name: 'Appointments', href: '/dashboard/owner-appointments', icon: CalendarCheck },
+    { name: 'Call Logs', href: '/dashboard/owner-calls', icon: PhoneCall },
+    { name: 'Billing', href: '/dashboard/owner-billing', icon: BarChart3 },
+    { name: 'Activity', href: '/dashboard/owner-activity', icon: BarChart3 },
+  ],
+  agent: [
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Staff Management', href: '/dashboard/staff', icon: Users },
+    { name: 'Appointment Qualifier', href: '/dashboard/appointment-qualifier', icon: Users },
+    { name: 'Appointment Lead', href: '/dashboard/appointment-lead', icon: PhoneCall },
+    { name: 'Business Profile', href: '/dashboard/profile', icon: Building2 },
+    { name: 'Appointments', href: '/dashboard/appointments', icon: CalendarCheck },
+    { name: 'Call Logs', href: '/dashboard/calls', icon: PhoneCall },
+  ],
+  staff: [
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Appointments', href: '/dashboard/appointments', icon: CalendarCheck },
+    { name: 'Call Logs', href: '/dashboard/calls', icon: PhoneCall },
+    { name: 'Lead Qualifier', href: '/dashboard/leads', icon: Users },
+    { name: 'Appointment Setter', href: '/dashboard/appointment-setter', icon: PhoneCall },
+    // Staff cannot access AI config, business settings, billing, staff management
+  ],
+};
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -43,8 +61,9 @@ export default function Sidebar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [businessName, setBusinessName] = useState('My Business');
   const [businessEmail, setBusinessEmail] = useState('');
+  const [userRole, setUserRole] = useState<string | null>(null);
 
-  // Load business info from localStorage
+  // Load business info and user role from localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedInfo = localStorage.getItem('business_info');
@@ -57,8 +76,10 @@ export default function Sidebar() {
           console.error('Failed to parse business info');
         }
       }
+      setUserRole(getStoredUserRole());
     }
   }, []);
+
 
   // Logout handler
   const handleLogout = () => {
@@ -71,6 +92,9 @@ export default function Sidebar() {
       router.push('/login');
     }
   };
+
+  // Determine navigation items by role
+  const navItems = userRole && navigationByRole[userRole] ? navigationByRole[userRole] : navigationByRole['agent'];
 
   return (
     <>
@@ -105,10 +129,9 @@ export default function Sidebar() {
 
           {/* Navigation */}
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {navigation.map((item) => {
+            {navItems.map((item) => {
               const isActive = pathname === item.href;
               const Icon = item.icon;
-
               return (
                 <Link
                   key={item.name}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 
 export const metadata: Metadata = {
   title: "KEHi AI Secretary - Your Smart Appointment Assistant",
@@ -32,9 +33,11 @@ export default function RootLayout({
         <meta name="theme-color" content="#2563eb" />
       </head>
       <body className="antialiased min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-        <div className="min-h-screen-safe">
-          {children}
-        </div>
+        <ToastProvider>
+          <div className="min-h-screen-safe">
+            {children}
+          </div>
+        </ToastProvider>
       </body>
     </html>
   );
