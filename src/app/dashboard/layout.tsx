@@ -1,10 +1,12 @@
 'use client';
 
+
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Sidebar from '@/components/layout/Sidebar';
 import DashboardHeader from '@/components/layout/DashboardHeader';
 import { Loader2 } from 'lucide-react';
+import { getStoredUserRole } from '@/lib/role';
 
 export default function DashboardLayout({
   children,
@@ -12,22 +14,40 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   // Check authentication on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('auth_token');
       const businessInfo = localStorage.getItem('business_info');
+      const role = getStoredUserRole();
 
-      if (!token || !businessInfo) {
+      if (!token || !businessInfo || !role) {
         // Not authenticated, redirect to login
         router.push('/login');
       } else {
         setIsAuthenticated(true);
+        setUserRole(role);
+
+        // Role-based dashboard redirects
+        if (pathname === '/dashboard') {
+          if (role === 'owner') {
+            router.push('/dashboard/owner-page');
+          } else if (role === 'staff') {
+            router.push('/dashboard/staff-dashboard');
+          }
+          // Agent stays at /dashboard
+        }
+
+        // Store role in cookie for middleware
+        document.cookie = `user_role=${role}; path=/; max-age=86400`;
+        document.cookie = `auth_token=${token}; path=/; max-age=86400`;
       }
     }
-  }, [router]);
+  }, [router, pathname]);
 
   // Show loading while checking auth
   if (isAuthenticated === null) {
@@ -43,6 +63,14 @@ export default function DashboardLayout({
 
   // If not authenticated, show nothing (will redirect)
   if (!isAuthenticated) {
+    return null;
+  }
+  // Optionally, restrict dashboard entirely by role here
+  // Example: Only allow agent/staff/owner
+  if (userRole && !['owner', 'agent', 'staff'].includes(userRole)) {
+    if (typeof window !== 'undefined') {
+      router.push('/login');
+    }
     return null;
   }
 

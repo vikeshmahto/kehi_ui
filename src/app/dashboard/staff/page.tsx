@@ -1,0 +1,297 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Users, Plus, Edit2, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
+import { staffService } from '@/lib/api';
+import { useToast } from '@/components/ui/ToastProvider';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import Modal from '@/components/ui/Modal';
+
+interface StaffMember {
+  staff_id: string;
+  name: string;
+  email: string;
+  status: string;
+  permissions: any;
+  created_at: string;
+  last_login: string | null;
+  business_name: string;
+}
+
+export default function StaffManagementPage() {
+  const [staffList, setStaffList] = useState<StaffMember[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [newStaff, setNewStaff] = useState({ name: '', email: '', businessId: '' });
+  const { showToast } = useToast();
+
+  // Get agent ID from localStorage
+  const getAgentId = () => {
+    if (typeof window === 'undefined') return null;
+
+    // First try user_info (most accurate for user ID)
+    const userInfo = localStorage.getItem('user_info');
+    if (userInfo) {
+      try {
+        const parsed = JSON.parse(userInfo);
+        return parsed.id || parsed.user_id;
+      } catch (e) {
+        console.error('Failed to parse user_info', e);
+      }
+    }
+
+    // Fallback to business_info (only if user info missing)
+    const businessInfo = localStorage.getItem('business_info');
+    if (businessInfo) {
+      try {
+        const parsed = JSON.parse(businessInfo);
+        // Note: For business owners, business_info.id is usually the Business ID, not User ID.
+        // But some older logic might rely on this.
+        return parsed.user_id || parsed.id;
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const getBusinessId = () => {
+    if (typeof window === 'undefined') return '';
+    const userInfo = localStorage.getItem('business_info');
+    if (userInfo) {
+      try {
+        const parsed = JSON.parse(userInfo);
+        return parsed.business_id || parsed.id || '';
+      } catch (e) {
+        return '';
+      }
+    }
+    return '';
+  };
+
+  useEffect(() => {
+    fetchStaff();
+  }, []);
+
+  const fetchStaff = async () => {
+    const agentId = getAgentId();
+    if (!agentId) {
+      showToast('Unable to identify agent', 'error');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const data = await staffService.listStaff(agentId);
+      setStaffList(data.staff);
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'Failed to load staff', 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const agentId = getAgentId();
+    if (!agentId) return;
+
+    try {
+      const result = await staffService.addStaff(agentId, {
+        ...newStaff,
+        businessId: newStaff.businessId || getBusinessId(),
+      });
+      showToast(
+        `Staff member added! Invitation email sent to ${newStaff.email}`,
+        'success'
+      );
+      setIsAddModalOpen(false);
+      setNewStaff({ name: '', email: '', businessId: '' });
+      fetchStaff();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'Failed to add staff', 'error');
+    }
+  };
+
+  const handleToggleStatus = async (staffId: string) => {
+    try {
+      await staffService.toggleStaffStatus(staffId);
+      showToast('Staff status updated', 'success');
+      fetchStaff();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'Failed to update status', 'error');
+    }
+  };
+
+  const handleDeleteStaff = async (staffId: string, name: string) => {
+    if (!confirm(`Are you sure you want to delete ${name}?`)) return;
+
+    try {
+      await staffService.deleteStaff(staffId);
+      showToast('Staff member deleted', 'success');
+      fetchStaff();
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'Failed to delete staff', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Staff Management</h1>
+          <p className="text-gray-600">Manage your staff members and their permissions</p>
+        </div>
+        <button
+          onClick={() => setIsAddModalOpen(true)}
+          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
+        >
+          <Plus className="w-5 h-5" />
+          Add Staff
+        </button>
+      </div>
+
+      {isLoading ? (
+        <LoadingSpinner size="lg" text="Loading staff..." />
+      ) : staffList.length === 0 ? (
+        <EmptyState
+          icon={<Users className="w-12 h-12" />}
+          title="No staff members yet"
+          description="Add staff members to help manage your business"
+          action={
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
+            >
+              Add Your First Staff Member
+            </button>
+          }
+        />
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {staffList.map((staff) => (
+            <div key={staff.staff_id} className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900 text-lg">{staff.name}</h3>
+                  <p className="text-sm text-gray-500">{staff.email}</p>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${staff.status === 'active'
+                    ? 'bg-green-100 text-green-700'
+                    : staff.status === 'pending'
+                      ? 'bg-yellow-100 text-yellow-700'
+                      : 'bg-gray-100 text-gray-700'
+                    }`}
+                >
+                  {staff.status}
+                </span>
+              </div>
+
+              <div className="space-y-2 mb-4 text-sm">
+                <div>
+                  <span className="text-gray-500">Business:</span>
+                  <p className="font-medium text-gray-900">{staff.business_name}</p>
+                </div>
+                <div>
+                  <span className="text-gray-500">Added:</span>
+                  <p className="font-medium text-gray-900">
+                    {new Date(staff.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+                {staff.last_login && (
+                  <div>
+                    <span className="text-gray-500">Last Login:</span>
+                    <p className="font-medium text-gray-900">
+                      {new Date(staff.last_login).toLocaleDateString()}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-4 border-t border-gray-200">
+                <button
+                  onClick={() => handleToggleStatus(staff.staff_id)}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  title={staff.status === 'active' ? 'Deactivate' : 'Activate'}
+                >
+                  {staff.status === 'active' ? (
+                    <ToggleRight className="w-4 h-4" />
+                  ) : (
+                    <ToggleLeft className="w-4 h-4" />
+                  )}
+                </button>
+                <button
+                  onClick={() => handleDeleteStaff(staff.staff_id, staff.name)}
+                  className="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                  title="Delete staff"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Add Staff Modal */}
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add Staff Member"
+        size="md"
+      >
+        <form onSubmit={handleAddStaff} className="p-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={newStaff.name}
+              onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={newStaff.email}
+              onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              required
+            />
+          </div>
+
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <p className="text-sm text-blue-800">
+              <strong>Note:</strong> An invitation email with login details and a temporary password will be sent to the staff member.
+            </p>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            >
+              Add Staff Member
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(false)}
+              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

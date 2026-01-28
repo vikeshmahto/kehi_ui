@@ -25,10 +25,32 @@ export default function AppointmentsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
 
+  const [canEdit, setCanEdit] = useState(false);
+
   // Fetch appointments on mount
   useEffect(() => {
     const loadAppointments = async () => {
       try {
+        // Check permissions
+        const role = localStorage.getItem('user_role');
+        const userInfoStr = localStorage.getItem('user_info');
+
+        if (role === 'owner' || role === 'agent') {
+          setCanEdit(true);
+        } else if (role === 'staff' && userInfoStr) {
+          try {
+            const user = JSON.parse(userInfoStr);
+            // Check implicit permission object or explicit field
+            // API returns permissions object in user object
+            setCanEdit(!!user.permissions?.can_edit_appointments);
+          } catch (e) {
+            setCanEdit(false);
+          }
+        } else {
+          setCanEdit(false);
+        }
+
+
         const storedInfo = localStorage.getItem('business_info');
         if (storedInfo) {
           const business = JSON.parse(storedInfo);
@@ -48,7 +70,7 @@ export default function AppointmentsPage() {
           if (Array.isArray(data)) {
             // Map API response to local format
             setAppointments(data.map((apt: any) => {
-              const scheduledAt = apt.scheduled_at ? new Date(apt.scheduled_at) : null;
+              const scheduledAt = apt.scheduled_time ? new Date(apt.scheduled_time) : null;
               return {
                 id: apt.id,
                 patient: apt.patient_name || 'Unknown',
@@ -89,11 +111,13 @@ export default function AppointmentsPage() {
   };
 
   const handleReschedule = async (id: string) => {
+    if (!canEdit) return;
     // TODO: Open reschedule modal
     alert('Reschedule functionality - connect to API');
   };
 
   const handleCancel = async (id: string) => {
+    if (!canEdit) return;
     if (!confirm('Are you sure you want to cancel this appointment?')) return;
 
     try {
@@ -378,25 +402,28 @@ export default function AppointmentsPage() {
               )}
 
               {/* Actions */}
-              <div className="flex gap-3 pt-4">
-                <button
-                  onClick={() => handleReschedule(selectedAppointment.id)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition-all"
-                >
-                  <Edit2 className="w-5 h-5" />
-                  Reschedule
-                </button>
-                <button
-                  onClick={() => handleCancel(selectedAppointment.id)}
-                  className="flex-1 px-4 py-3 bg-red-100 text-red-700 rounded-xl font-semibold hover:bg-red-200 transition-all"
-                >
-                  Cancel Appointment
-                </button>
-              </div>
+              {canEdit && (
+                <div className="flex gap-3 pt-4">
+                  <button
+                    onClick={() => handleReschedule(selectedAppointment.id)}
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition-all"
+                  >
+                    <Edit2 className="w-5 h-5" />
+                    Reschedule
+                  </button>
+                  <button
+                    onClick={() => handleCancel(selectedAppointment.id)}
+                    className="flex-1 px-4 py-3 bg-red-100 text-red-700 rounded-xl font-semibold hover:bg-red-200 transition-all"
+                  >
+                    Cancel Appointment
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 }
