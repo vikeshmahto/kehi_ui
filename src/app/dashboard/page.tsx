@@ -67,10 +67,11 @@ export default function DashboardPage() {
             if (Array.isArray(calls)) {
               setRecentCalls(calls.map((c: any) => ({
                 id: c.id,
-                caller: c.caller_phone || 'Unknown',
-                time: c.start_time ? formatTimeAgo(new Date(c.start_time)) : 'Unknown',
-                outcome: mapOutcome(c.outcome),
-                duration: formatDuration(c.duration_seconds || 0),
+                // Prioritize patient_name from backend, then phone
+                caller: c.patient_name || c.phone_number || c.caller_phone || 'Unknown Caller',
+                time: c.started_at ? formatTimeAgo(new Date(c.started_at)) : 'Unknown',
+                outcome: mapOutcome(c.call_status || c.outcome),
+                duration: formatDuration(c.duration_seconds || c.call_duration || 0),
               })));
             }
           } catch (e) {
@@ -85,10 +86,11 @@ export default function DashboardPage() {
             if (Array.isArray(apts)) {
               setUpcomingAppointments(apts.slice(0, 3).map((apt: any) => ({
                 id: apt.id,
-                patient: apt.patient_name || 'Unknown',
-                time: apt.scheduled_at ? formatAppointmentTime(new Date(apt.scheduled_at)) : 'Unknown',
-                reason: apt.reason || apt.service_name || 'Appointment',
-                status: apt.status === 'confirmed' ? 'Confirmed' : 'Pending',
+                // Prioritize patient_name from backend, then phone
+                patient: apt.patient_name || apt.phone_number || apt.patient_phone || 'Unknown Patient',
+                time: apt.scheduled_time ? formatAppointmentTime(new Date(apt.scheduled_time)) : 'Unknown',
+                reason: apt.reason_for_visit || apt.reason || apt.service_name || 'Appointment',
+                status: (apt.status === 'confirmed' || apt.status === 'scheduled') ? 'Confirmed' : 'Pending',
               })));
             }
           } catch (e) {

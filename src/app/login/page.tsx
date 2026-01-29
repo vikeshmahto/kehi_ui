@@ -172,14 +172,14 @@ export default function LoginPage() {
           </form>
 
           {/* Sign Up Link */}
-          <div className="mt-6 text-center">
+          {/* <div className="mt-6 text-center">
             <p className="text-gray-600">
               Don't have an account?{' '}
               <Link href="/signup" className="text-blue-600 font-semibold hover:text-blue-700">
                 Create Account
               </Link>
             </p>
-          </div>
+          </div> */}
         </div>
 
         {/* Footer */}

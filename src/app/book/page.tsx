@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Clock, User, Phone, Mail, FileText, AlertCircle } from 'lucide-react';
-import { appointmentService, type BookAppointmentData } from '@/lib/api';
+import { appointmentService, type BookAppointmentData } from '@/lib/appointmentService';
 import { formatPhoneNumber } from '@/lib/utils';
 
 export default function BookAppointmentPage() {

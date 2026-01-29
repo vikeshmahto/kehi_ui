@@ -22,6 +22,9 @@ export default function CallLogsPage() {
   const [calls, setCalls] = useState<Call[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const [pagination, setPagination] = useState<{ total: number, totalPages: number } | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+
   // Fetch calls on mount
   useEffect(() => {
     const loadCalls = async () => {
@@ -36,17 +39,34 @@ export default function CallLogsPage() {
             return;
           }
 
-          const response = await dashboardService.getCalls(bizId, { limit: 50, search: searchQuery || undefined });
+          setIsLoading(true);
+          const response = await dashboardService.getCalls(bizId, { limit: 10, page: currentPage, search: searchQuery || undefined });
 
-          // Handle different API response formats
-          const data = Array.isArray(response) ? response : ((response as any)?.data || (response as any)?.calls || []);
+          // Handle new paginated response format
+          let data = [];
+
+          if (response && response.calls && Array.isArray(response.calls)) {
+            // New Format
+            data = response.calls;
+            setPagination({
+              total: response.pagination.total,
+              totalPages: response.pagination.totalPages
+            });
+          } else if (Array.isArray(response)) {
+            // Old Format/Fallback
+            data = response;
+          } else if ((response as any)?.data || (response as any)?.calls) {
+            data = (response as any).data || (response as any).calls || [];
+          }
 
           if (Array.isArray(data)) {
             // Map API response to local format
             setCalls(data.map((c: any) => ({
               id: c.id,
-              caller: c.caller_phone || 'Unknown',
-              callerName: c.caller_name,
+              // Prioritize phone number for display
+              caller: c.phone_number || c.caller_phone || '',
+              // Prioritize patient name, then fallback
+              callerName: c.patient_name || c.caller_name || c.caller_phone || 'Unknown Caller',
               time: c.start_time ? new Date(c.start_time).toLocaleString() : 'Unknown',
               duration: formatDuration(c.duration_seconds || 0),
               outcome: mapOutcome(c.outcome),
@@ -57,17 +77,14 @@ export default function CallLogsPage() {
         }
       } catch (err) {
         console.error('Failed to load calls:', err);
-        // Fallback to dummy data
-        setCalls([
-          { id: '1', caller: '+1 234 567 8900', callerName: 'John Doe', time: '2026-01-20 10:30 AM', duration: '2m 45s', outcome: 'Booked', transcript: 'Patient called to book checkup.', appointmentBooked: true },
-          { id: '2', caller: '+1 234 567 8901', callerName: 'Jane Smith', time: '2026-01-20 09:15 AM', duration: '0m 30s', outcome: 'Voicemail', transcript: 'Caller hung up.' },
-        ]);
+        // Fallback to empty array
+        setCalls([]);
       } finally {
         setIsLoading(false);
       }
     };
     loadCalls();
-  }, [searchQuery]);
+  }, [searchQuery, currentPage]);
 
   const formatDuration = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -220,6 +237,32 @@ export default function CallLogsPage() {
               <p className="text-gray-500">No calls found matching your criteria</p>
             </div>
           )}
+        </div>
+
+        {/* Pagination Controls */}
+        <div className="px-6 py-4 flex items-center justify-between border-t border-gray-100">
+          <div className="text-sm text-gray-500">
+            Showing <span className="font-medium">{calls.length}</span> of <span className="font-medium">{pagination?.total || 0}</span> results
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="px-4 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+            <span className="px-4 py-2 text-sm font-medium border rounded-lg bg-gray-50">
+              Page {currentPage} of {pagination?.totalPages || 1}
+            </span>
+            <button
+              onClick={() => setCurrentPage(p => Math.min(pagination?.totalPages || 1, p + 1))}
+              disabled={currentPage >= (pagination?.totalPages || 1)}
+              className="px-4 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
 
