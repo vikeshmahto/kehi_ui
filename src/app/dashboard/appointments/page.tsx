@@ -89,10 +89,8 @@ export default function AppointmentsPage() {
       } catch (err) {
         console.error('Failed to load appointments:', err);
         // Fallback to dummy data
-        setAppointments([
-          { id: '1', patient: 'John Doe', phone: '+1 234 567 8900', date: '2026-01-22', time: '14:00', duration: 30, reason: 'Annual Checkup', status: 'Confirmed' },
-          { id: '2', patient: 'Jane Smith', phone: '+1 234 567 8901', date: '2026-01-22', time: '15:30', duration: 45, reason: 'Teeth Cleaning', status: 'Pending' },
-        ]);
+        // Fallback to empty array on error
+        setAppointments([]);
       } finally {
         setIsLoading(false);
       }

@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Calendar, Clock, MapPin, Phone, AlertCircle, Loader2 } from 'lucide-react';
-import { appointmentService, type Appointment } from '@/lib/api';
+import { type Appointment } from '@/lib/api';
+import { appointmentService } from '@/lib/appointmentService';
 import { formatAppointmentDateTime, getStatusColor, isUpcomingAppointment } from '@/lib/utils';
 
 export default function AppointmentsPage() {

@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 // Get API URL from environment variable
-export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://makayla-nonaromatic-claribel.ngrok-free.dev';
+console.log('API BASE_URL:', BASE_URL);
 const API_URL = `${BASE_URL}/api/portal`;
 
 // Create axios instance
@@ -216,7 +217,8 @@ export interface Service {
 }
 
 export interface Appointment {
-  id: string;
+  appointment_id: string;
+  id?: string;
   business_id: string;
   service_name?: string;
   patient_name: string;
@@ -224,9 +226,13 @@ export interface Appointment {
   patient_email?: string;
   date: string;
   time: string;
+  scheduled_time: string;
   scheduled_at?: string;
   status: 'scheduled' | 'confirmed' | 'cancelled' | 'completed';
   reason?: string;
+  reason_for_visit?: string;
+  symptoms?: string;
+  duration_minutes: number;
 }
 
 // --- API Services ---
@@ -340,12 +346,12 @@ export const publicBookingService = {
 };
 
 export const dashboardService = {
-  async getCalls(businessId: string, params?: { limit?: number; search?: string }): Promise<any[]> {
+  async getCalls(businessId: string, params?: { limit?: number; page?: number; search?: string; outcome?: string }): Promise<any> {
     const response = await apiClient.get('/calls', { params: { business_id: businessId, ...params } });
     return response.data;
   },
 
-  async getAppointments(businessId: string, params?: { date_range?: string }): Promise<Appointment[]> {
+  async getAppointments(businessId: string, params?: { date_range?: string; business_id?: string }): Promise<any> {
     const response = await apiClient.get('/appointments', { params: { business_id: businessId, ...params } });
     return response.data;
   },

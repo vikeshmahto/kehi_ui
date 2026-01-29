@@ -33,8 +33,8 @@ const navigationByRole: Record<string, NavItem[]> = {
     { name: 'Add Agent/Business', href: '/dashboard/owner-add-agent', icon: Users },
     { name: 'Appointments', href: '/dashboard/owner-appointments', icon: CalendarCheck },
     { name: 'Call Logs', href: '/dashboard/owner-calls', icon: PhoneCall },
-    { name: 'Billing', href: '/dashboard/owner-billing', icon: BarChart3 },
-    { name: 'Activity', href: '/dashboard/owner-activity', icon: BarChart3 },
+    // { name: 'Billing', href: '/dashboard/owner-billing', icon: BarChart3 },
+    // { name: 'Activity', href: '/dashboard/owner-activity', icon: BarChart3 },
   ],
   agent: [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },

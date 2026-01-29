@@ -22,13 +22,13 @@ export default function HomePage() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
+            {/* <Link
               href="/signup"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-blue-600 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-105"
             >
               <Building2 className="w-5 h-5" />
               Create Business Account
-            </Link>
+            </Link> */}
 
             <Link
               href="/login"
@@ -142,13 +142,13 @@ export default function HomePage() {
             Join businesses using KEHi AI Secretary
           </p>
 
-          <Link
+          {/* <Link
             href="/signup"
             className="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-105"
           >
             <Building2 className="w-5 h-5" />
             Create Your Business Account
-          </Link>
+          </Link> */}
         </div>
       </section>
 
