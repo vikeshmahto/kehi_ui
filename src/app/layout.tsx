@@ -21,23 +21,27 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+import { ThemeProvider } from "@/components/ThemeProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" />
         <meta name="theme-color" content="#2563eb" />
       </head>
-      <body className="antialiased min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-        <ToastProvider>
-          <div className="min-h-screen-safe">
-            {children}
-          </div>
-        </ToastProvider>
+      <body className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
+        <ThemeProvider defaultTheme="dark">
+          <ToastProvider>
+            <div className="min-h-screen-safe bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+              {children}
+            </div>
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

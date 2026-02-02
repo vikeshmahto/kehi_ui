@@ -79,25 +79,25 @@ export default function OwnerCallLogsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Call Logs by Agent</h1>
-        <p className="text-gray-600">View all call logs for any agent on the platform</p>
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">Call Logs by Agent</h1>
+        <p className="text-slate-600 dark:text-slate-400">View all call logs for any agent on the platform</p>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-bold text-slate-900 dark:text-white mb-2">
               Select Agent
             </label>
             <select
               value={selectedAgent}
               onChange={(e) => setSelectedAgent(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
             >
-              <option value="">-- Select an agent --</option>
+              <option value="" className="bg-white dark:bg-slate-800">-- Select an agent --</option>
               {agents.map((agent) => (
-                <option key={agent.user_id} value={agent.user_id}>
+                <option key={agent.user_id} value={agent.user_id} className="bg-white dark:bg-slate-800">
                   {agent.name} ({agent.email})
                 </option>
               ))}
@@ -105,19 +105,19 @@ export default function OwnerCallLogsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-bold text-slate-900 dark:text-white mb-2">
               Call Status Filter
             </label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               disabled={!selectedAgent}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <option value="">All Statuses</option>
-              <option value="ended">Ended</option>
-              <option value="started">In Progress</option>
-              <option value="failed">Failed</option>
+              <option value="" className="bg-white dark:bg-slate-800">All Statuses</option>
+              <option value="ended" className="bg-white dark:bg-slate-800">Ended</option>
+              <option value="started" className="bg-white dark:bg-slate-800">In Progress</option>
+              <option value="failed" className="bg-white dark:bg-slate-800">Failed</option>
             </select>
           </div>
         </div>
@@ -139,35 +139,35 @@ export default function OwnerCallLogsPage() {
           description={`No calls found for ${selectedAgentName}${statusFilter ? ` with status "${statusFilter}"` : ''}`}
         />
       ) : (
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          <div className="p-4 bg-gray-50 border-b border-gray-200">
-            <h3 className="font-semibold text-gray-900">
+        <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+            <h3 className="font-semibold text-slate-900 dark:text-white">
               {callLogs.length} call{callLogs.length !== 1 ? 's' : ''} for {selectedAgentName}
             </h3>
           </div>
-          <div className="divide-y divide-gray-200">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {callLogs.map((call) => (
-              <div key={call.call_id} className="p-6 hover:bg-gray-50 transition-colors">
+              <div key={call.call_id} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900 text-lg">
+                    <h4 className="font-semibold text-slate-900 dark:text-white text-lg">
                       {call.patient_name || 'Unknown Caller'}
                     </h4>
-                    <p className="text-sm text-gray-500">{call.patient_phone}</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{call.patient_phone}</p>
                   </div>
                   <div className="flex gap-2">
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-semibold ${call.call_status === 'ended'
-                          ? 'bg-green-100 text-green-700'
-                          : call.call_status === 'failed'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-blue-100 text-blue-700'
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                        : call.call_status === 'failed'
+                          ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                          : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
                         }`}
                     >
                       {call.call_status}
                     </span>
                     {call.call_duration > 0 && (
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                         {formatDuration(call.call_duration)}
                       </span>
                     )}
@@ -175,18 +175,18 @@ export default function OwnerCallLogsPage() {
                 </div>
                 <div className="grid md:grid-cols-3 gap-4 text-sm">
                   <div>
-                    <span className="text-gray-500">Business:</span>
-                    <p className="font-medium text-gray-900">{call.business_name}</p>
+                    <span className="text-slate-500 dark:text-slate-400">Business:</span>
+                    <p className="font-medium text-slate-900 dark:text-white">{call.business_name}</p>
                   </div>
                   <div>
-                    <span className="text-gray-500">Started At:</span>
-                    <p className="font-medium text-gray-900">
+                    <span className="text-slate-500 dark:text-slate-400">Started At:</span>
+                    <p className="font-medium text-slate-900 dark:text-white">
                       {new Date(call.started_at).toLocaleString()}
                     </p>
                   </div>
                   <div>
-                    <span className="text-gray-500">Intent:</span>
-                    <p className="font-medium text-gray-900">{call.intent_summary || 'N/A'}</p>
+                    <span className="text-slate-500 dark:text-slate-400">Intent:</span>
+                    <p className="font-medium text-slate-900 dark:text-white">{call.intent_summary || 'N/A'}</p>
                   </div>
                 </div>
               </div>

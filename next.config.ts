@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000',
   },
+
+  // Allowed Dev Origins
+  // Note: This matches "In a future major version... allowedDevOrigins" warning
+  // In Next.js 14+, it is experimental.allowedOrigins
+  experimental: {
+    // @ts-ignore
+    allowedOrigins: ['192.168.29.165', 'localhost', '127.0.0.1'],
+  },
 };
 
 export default nextConfig;

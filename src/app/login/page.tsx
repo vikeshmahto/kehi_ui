@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft } from 'lucide-react';
 import { authService } from '@/lib/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,84 +30,105 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // --- REAL API INTEGRATION ---
       const response = await authService.login({
         email: formData.email,
         password: formData.password
       });
 
-      // Store token, business info, and user role
+      if (typeof window !== 'undefined') {
+        localStorage.clear();
+      }
+
       if (typeof window !== 'undefined' && response.token) {
         localStorage.setItem('auth_token', response.token);
 
-        // Normalize business info to ensure id field exists
         const business = (response.business || {}) as any;
         const normalizedBusiness = {
           ...business,
-          id: business.id || business._id || business.business_id,
-          name: business.name || business.business_name || '',
+          id: business.id || business._id || business.business_id || '',
+          name: business.name || business.business_name || 'System',
           email: business.email || formData.email,
         };
         localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
-        // Store user role for role-based UI
+
         if (response.role) {
           localStorage.setItem('user_role', response.role);
+          document.cookie = `user_role=${response.role}; path=/; max-age=86400`;
+          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`;
         }
-        // Store full user info (for ID, name, email)
+
         if (response.user) {
           localStorage.setItem('user_info', JSON.stringify(response.user));
         }
-      }
 
-      console.log('Login Response Debug:', response);
-      // Redirect based on role
-      if (response.role === 'owner') {
-        router.push('/dashboard/owner-page/');
+        if (response.role === 'owner') {
+          router.push('/dashboard/owner-page/');
+        } else {
+          router.push('/dashboard');
+        }
       } else {
-        router.push('/dashboard');
+        throw new Error('No token received from server');
       }
     } catch (err: any) {
-      console.error('Login Error:', err);
-      setError(err.response?.data?.message || err.message || 'Login failed. Please check your credentials.');
+      const errorMessage = err.response?.data?.error || err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden transition-colors duration-300">
+      {/* Theme Toggle */}
+      <div className="absolute top-6 right-6 z-50">
+        <ThemeToggle />
+      </div>
+
+      {/* Back to Home */}
+      <Link
+        href="/"
+        className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+      >
+        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        Return to Nexus
+      </Link>
+
+      {/* Decorative Circles */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-500/10 blur-[120px] rounded-full animate-pulse -z-10" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-500/10 blur-[120px] rounded-full animate-pulse -z-10" />
+
+      <div className="w-full max-w-md relative">
         {/* Logo/Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 mb-4 shadow-xl">
-            <Building2 className="w-8 h-8 text-white" />
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-blue-600 to-purple-600 mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
+            <Building2 className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            KEHi AI Secretary
+          <h1 className="text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
+            KEHi <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Secretary</span>
           </h1>
-          <p className="text-gray-600">
-            Business Configuration Panel
+          <p className="text-slate-500 dark:text-slate-400 font-medium italic">
+            Autonomous Intelligence Gateway
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white rounded-3xl shadow-2xl p-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-            Sign In to Your Account
+        <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-10 border border-slate-200/50 dark:border-slate-800 relative">
+          <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 text-center uppercase tracking-tight">
+            Authentication Required
           </h2>
 
           {error && (
-            <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 mb-6">
-              <p className="text-red-800 text-sm">{error}</p>
+            <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-2">
+              <p className="text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-wide text-center">{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email */}
-            <div>
-              <label htmlFor="email" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                <Mail className="w-4 h-4 text-blue-600" />
-                Email Address
+            <div className="space-y-2">
+              <label htmlFor="email" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                <Mail className="w-3 h-3 text-blue-500" />
+                Email
               </label>
               <input
                 type="email"
@@ -115,15 +137,15 @@ export default function LoginPage() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                placeholder="you@business.com"
+                className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                placeholder="identity@nexus.com"
               />
             </div>
 
             {/* Password */}
-            <div>
-              <label htmlFor="password" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                <Lock className="w-4 h-4 text-blue-600" />
+            <div className="space-y-2">
+              <label htmlFor="password" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                <Lock className="w-3 h-3 text-blue-500" />
                 Password
               </label>
               <div className="relative">
@@ -134,57 +156,50 @@ export default function LoginPage() {
                   value={formData.password}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 pr-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
             </div>
 
-            {/* Forgot Password - DISABLED */}
-            {/* <div className="text-right">
-              <Link href="/forgot-password" className="text-sm text-blue-600 hover:text-blue-700 font-semibold">
-                Forgot password?
-              </Link>
-            </div> */}
-
             {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+              className="w-full py-4 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-2xl font-black text-lg shadow-xl shadow-blue-500/10 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-3 uppercase tracking-widest"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Signing in...
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                  Processing...
                 </>
               ) : (
-                'Sign In'
+                'Initialize Session'
               )}
             </button>
           </form>
 
           {/* Sign Up Link */}
-          {/* <div className="mt-6 text-center">
-            <p className="text-gray-600">
-              Don't have an account?{' '}
-              <Link href="/signup" className="text-blue-600 font-semibold hover:text-blue-700">
-                Create Account
+          <div className="mt-10 pt-8 border-t border-slate-100 dark:border-slate-800 text-center">
+            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
+              New to the ecosystem?{' '}
+              <Link href="/signup" className="text-blue-600 dark:text-blue-400 font-black hover:underline underline-offset-4 decoration-2">
+                Create Node
               </Link>
             </p>
-          </div> */}
+          </div>
         </div>
 
         {/* Footer */}
-        <p className="text-center text-sm text-gray-500 mt-6">
-          &copy; 2026 KEHi AI Secretary. All rights reserved.
+        <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-600 mt-10">
+          &copy; 2026 KEHi AI Intelligence Systems
         </p>
       </div>
     </div>

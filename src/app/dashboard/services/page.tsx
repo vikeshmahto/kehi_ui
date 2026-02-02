@@ -180,8 +180,8 @@ export default function ServicesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Services Management</h1>
-          <p className="text-gray-600 text-sm md:text-base">Manage the services your AI secretary can book</p>
+          <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tight">Services Management</h1>
+          <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base font-medium">Manage the services your AI secretary can book</p>
         </div>
         <button
           onClick={() => setAdding(true)}
@@ -194,41 +194,41 @@ export default function ServicesPage() {
 
       {/* Add/Edit Form Modal */}
       {(adding || editing) && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
               {adding ? 'Add New Service' : 'Edit Service'}
             </h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Service Name</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Service Name</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                   placeholder="General Checkup"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Description</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
                   placeholder="Brief description of the service"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Duration (minutes)</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Duration (minutes)</label>
                 <select
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                 >
                   <option value={15}>15 minutes</option>
                   <option value={30}>30 minutes</option>
@@ -247,7 +247,7 @@ export default function ServicesPage() {
                   setEditing(null);
                   setFormData({ name: '', description: '', duration: 30 });
                 }}
-                className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all"
+                className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
               >
                 Cancel
               </button>
@@ -268,22 +268,22 @@ export default function ServicesPage() {
         {services.map((service, index) => (
           <div
             key={service.id || `service-${index}`}
-            className={`bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all ${!service.active ? 'opacity-60' : ''
+            className={`bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800 hover:shadow-xl transition-all ${!service.active ? 'opacity-60 grayscale' : ''
               }`}
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex-1">
-                <h3 className="text-lg font-bold text-gray-900 mb-1">{service.name}</h3>
-                <p className="text-sm text-gray-600">{service.description}</p>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{service.name}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">{service.description}</p>
               </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${service.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+              <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${service.active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                 }`}>
                 {service.active ? 'Active' : 'Inactive'}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 mb-4">
-              <div className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-xs font-black uppercase tracking-wider border border-blue-200 dark:border-blue-800">
                 {service.duration} min
               </div>
             </div>
@@ -291,23 +291,23 @@ export default function ServicesPage() {
             <div className="flex gap-2">
               <button
                 onClick={() => handleEdit(service.id)}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-semibold hover:bg-blue-100 transition-all"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit
               </button>
               <button
                 onClick={() => handleToggleActive(service.id)}
-                className={`flex-1 px-4 py-2 rounded-xl font-semibold transition-all ${service.active
-                  ? 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100'
-                  : 'bg-green-50 text-green-700 hover:bg-green-100'
+                className={`flex-1 px-4 py-2 rounded-xl font-bold transition-all text-sm ${service.active
+                  ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50'
+                  : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
                   }`}
               >
                 {service.active ? 'Deactivate' : 'Activate'}
               </button>
               <button
                 onClick={() => handleDelete(service.id)}
-                className="px-4 py-2 bg-red-50 text-red-700 rounded-xl font-semibold hover:bg-red-100 transition-all"
+                className="px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl font-bold hover:bg-red-200 dark:hover:bg-red-900/50 transition-all"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -318,7 +318,7 @@ export default function ServicesPage() {
 
       {services.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500 mb-4">No services yet. Add your first service to get started!</p>
+          <p className="text-slate-500 dark:text-slate-400 mb-4 font-medium">No services yet. Add your first service to get started!</p>
         </div>
       )}
     </div>

@@ -248,7 +248,7 @@ export const authService = {
     return response.data;
   },
 
-  async me(): Promise<{ business: Business }> {
+  async me(): Promise<{ role: string; user_id: string; business_id: string; user: any; business: Business | null }> {
     const response = await apiClient.get('/auth/me');
     return response.data;
   },
@@ -259,6 +259,13 @@ export const authService = {
 
   async resetPassword(token: string, new_password: string) {
     return apiClient.post('/auth/reset-password', { token, new_password });
+  }
+};
+
+export const twilioService = {
+  async getAvailableNumbers(areaCode: string) {
+    const response = await apiClient.get('/twilio/available-numbers', { params: { areaCode, limit: 10 } });
+    return response.data;
   }
 };
 
@@ -277,6 +284,11 @@ export const businessService = {
     const response = await apiClient.post('/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+    return response.data;
+  },
+
+  async autoPopulate(id: string, url: string): Promise<{ success: boolean; scraped_data: any; business: Business }> {
+    const response = await apiClient.post(`/businesses/${id}/auto-populate`, { url });
     return response.data;
   }
 };
@@ -345,6 +357,26 @@ export const publicBookingService = {
   }
 };
 
+// Knowledge Base
+export const knowledgeBaseService = {
+  list: async (businessId: string) => {
+    const response = await apiClient.get(`/businesses/${businessId}/knowledge-base`);
+    return response.data;
+  },
+  create: async (businessId: string, data: any) => {
+    const response = await apiClient.post(`/businesses/${businessId}/knowledge-base`, data);
+    return response.data;
+  },
+  update: async (businessId: string, kbId: string, data: any) => {
+    const response = await apiClient.patch(`/businesses/${businessId}/knowledge-base/${kbId}`, data);
+    return response.data;
+  },
+  delete: async (businessId: string, kbId: string) => {
+    const response = await apiClient.delete(`/businesses/${businessId}/knowledge-base/${kbId}`);
+    return response.data;
+  }
+};
+
 export const dashboardService = {
   async getCalls(businessId: string, params?: { limit?: number; page?: number; search?: string; outcome?: string }): Promise<any> {
     const response = await apiClient.get('/calls', { params: { business_id: businessId, ...params } });
@@ -369,5 +401,65 @@ export const dashboardService = {
 
   async cancelAppointment(id: string, reason: string) {
     return apiClient.post(`/appointments/${id}/cancel`, { reason });
+  },
+
+  async syncCalls(businessId: string, hours: number = 24) {
+    const response = await apiClient.post(`/businesses/${businessId}/calls/sync`, {}, { params: { hours } });
+    return response.data;
   }
 };
+
+export const locationService = {
+  async list() {
+    const response = await apiClient.get('/locations');
+    return response.data;
+  },
+  async create(data: any) {
+    const response = await apiClient.post('/locations', data);
+    return response.data;
+  },
+  async update(id: string, data: any) {
+    const response = await apiClient.patch(`/locations/${id}`, data);
+    return response.data;
+  },
+  async delete(id: string) {
+    const response = await apiClient.delete(`/locations/${id}`);
+    return response.data;
+  }
+};
+
+export const integrationService = {
+  async getGoogleAuthUrl(locationId?: string) {
+    const response = await apiClient.get('/integrations/google/auth-url', { params: { location_id: locationId } });
+    return response.data;
+  },
+  async list() {
+    const response = await apiClient.get('/integrations');
+    return response.data;
+  },
+  async disconnect(id: string) {
+    const response = await apiClient.delete(`/integrations/${id}`);
+    return response.data;
+  }
+};
+
+export const ringGroupService = {
+  async list() {
+    const response = await apiClient.get('/ring-groups');
+    return response.data;
+  },
+  async create(data: any) {
+    const response = await apiClient.post('/ring-groups', data);
+    return response.data;
+  },
+  async update(id: string, data: any) {
+    const response = await apiClient.put(`/ring-groups/${id}`, data);
+    return response.data;
+  },
+  async delete(id: string) {
+    const response = await apiClient.delete(`/ring-groups/${id}`);
+    return response.data;
+  }
+};
+
+

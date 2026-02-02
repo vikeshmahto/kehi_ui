@@ -138,35 +138,37 @@ export default function SchedulePage() {
     <div className="max-w-5xl space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Schedule Configuration</h1>
-        <p className="text-gray-600 text-sm md:text-base">Configure business hours, breaks, holidays, and buffer times</p>
+        <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tight">Schedule Configuration</h1>
+        <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base font-medium">Configure business hours, breaks, holidays, and buffer times</p>
       </div>
 
       {success && (
-        <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 flex items-center gap-3">
-          <CheckCircle className="w-5 h-5 text-green-600" />
-          <p className="text-green-800 font-semibold">Schedule saved successfully!</p>
+        <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800/50 rounded-2xl p-4 flex items-center gap-3">
+          <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+          <p className="text-green-800 dark:text-green-200 font-bold">Schedule saved successfully!</p>
         </div>
       )}
 
       {/* Weekly Schedule */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Calendar className="w-6 h-6 text-blue-600" />
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6 flex items-center gap-3 uppercase tracking-wider">
+          <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+            <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          </div>
           Weekly Business Hours
         </h2>
 
         <div className="space-y-6">
           {Object.entries(schedule).map(([day, times]) => (
-            <div key={day} className="border-b border-gray-100 pb-6 last:border-0">
+            <div key={day} className="border-b border-slate-100 dark:border-slate-800/50 pb-6 last:border-0">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-3">
                 <div className="min-w-[100px]">
-                  <p className="font-bold text-gray-900 capitalize">{day}</p>
+                  <p className="font-black text-slate-900 dark:text-white capitalize tracking-tight">{day}</p>
                 </div>
 
                 {times.closed ? (
                   <div className="flex-1">
-                    <span className="text-gray-500">Closed</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest text-xs">Closed</span>
                   </div>
                 ) : (
                   <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
@@ -174,23 +176,23 @@ export default function SchedulePage() {
                       type="time"
                       value={times.open}
                       onChange={(e) => setSchedule({ ...schedule, [day]: { ...times, open: e.target.value } })}
-                      className="w-full sm:w-auto px-3 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-sm"
+                      className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-bold dark:text-white"
                     />
-                    <span className="text-gray-500 hidden sm:inline">to</span>
+                    <span className="text-slate-500 dark:text-slate-400 hidden sm:inline font-bold text-xs uppercase tracking-widest">to</span>
                     <input
                       type="time"
                       value={times.close}
                       onChange={(e) => setSchedule({ ...schedule, [day]: { ...times, close: e.target.value } })}
-                      className="w-full sm:w-auto px-3 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-sm"
+                      className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm font-bold dark:text-white"
                     />
                   </div>
                 )}
 
                 <button
                   onClick={() => setSchedule({ ...schedule, [day]: { ...times, closed: !times.closed } })}
-                  className={`w-full sm:w-auto px-4 py-2 rounded-xl font-semibold transition-all text-sm ${times.closed
-                    ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                    : 'bg-red-100 text-red-700 hover:bg-red-200'
+                  className={`w-full sm:w-auto px-4 py-2 rounded-xl font-black uppercase tracking-wider text-[10px] transition-all ${times.closed
+                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
+                    : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50'
                     }`}
                 >
                   {times.closed ? 'Open' : 'Close'}
@@ -199,8 +201,8 @@ export default function SchedulePage() {
 
               {/* Breaks */}
               {!times.closed && (
-                <div className="ml-0 sm:ml-[116px] space-y-2 mt-4">
-                  <p className="text-sm font-semibold text-gray-700 mb-2">Break Times</p>
+                <div className="ml-0 sm:ml-[116px] space-y-3 mt-4 p-4 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800/50">
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Break Times</p>
                   {times.breaks?.map((brk: any, index: number) => (
                     <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
                       <input
@@ -211,9 +213,9 @@ export default function SchedulePage() {
                           newBreaks[index].start = e.target.value;
                           setSchedule({ ...schedule, [day]: { ...times, breaks: newBreaks } });
                         }}
-                        className="w-full sm:w-auto px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                        className="w-full sm:w-auto px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 outline-none dark:text-white font-bold"
                       />
-                      <span className="text-sm text-gray-500 hidden sm:inline">to</span>
+                      <span className="text-slate-500 dark:text-slate-400 hidden sm:inline text-xs font-bold uppercase tracking-widest">to</span>
                       <input
                         type="time"
                         value={brk.end}
@@ -222,11 +224,11 @@ export default function SchedulePage() {
                           newBreaks[index].end = e.target.value;
                           setSchedule({ ...schedule, [day]: { ...times, breaks: newBreaks } });
                         }}
-                        className="w-full sm:w-auto px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                        className="w-full sm:w-auto px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 outline-none dark:text-white font-bold"
                       />
                       <button
                         onClick={() => removeBreak(day, index)}
-                        className="w-full sm:w-auto px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all"
+                        className="w-full sm:w-auto px-3 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/30 transition-all border border-red-100 dark:border-red-800/30"
                       >
                         <Trash2 className="w-4 h-4 mx-auto sm:mx-0" />
                       </button>
@@ -234,9 +236,9 @@ export default function SchedulePage() {
                   ))}
                   <button
                     onClick={() => addBreak(day)}
-                    className="flex items-center justify-center gap-2 w-full sm:w-auto px-3 py-2 bg-blue-50 text-blue-600 rounded-lg text-sm font-semibold hover:bg-blue-100 transition-all"
+                    className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-black uppercase tracking-wider hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all border border-blue-100 dark:border-blue-800/30"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-3.5 h-3.5" />
                     Add Break
                   </button>
                 </div>
@@ -247,39 +249,39 @@ export default function SchedulePage() {
       </div>
 
       {/* Holidays */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900">Holidays</h2>
+          <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider">Holidays</h2>
           <button
             onClick={addHoliday}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-xl font-black uppercase tracking-wider text-xs hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-all border border-blue-200 dark:border-blue-800"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
             Add Holiday
           </button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {holidays.map((holiday) => (
-            <div key={holiday.id} className="flex items-center gap-4">
+            <div key={holiday.id} className="flex flex-col sm:flex-row items-center gap-4">
               <input
                 type="date"
                 value={holiday.date}
                 onChange={(e) => setHolidays(holidays.map(h => h.id === holiday.id ? { ...h, date: e.target.value } : h))}
-                className="px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                className="w-full sm:w-auto px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
               />
               <input
                 type="text"
                 value={holiday.name}
                 onChange={(e) => setHolidays(holidays.map(h => h.id === holiday.id ? { ...h, name: e.target.value } : h))}
                 placeholder="Holiday name"
-                className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                className="flex-1 w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
               />
               <button
                 onClick={() => removeHoliday(holiday.id)}
-                className="px-4 py-2 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all"
+                className="w-full sm:w-auto px-4 py-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/30 transition-all border border-red-100 dark:border-red-800/30"
               >
-                <Trash2 className="w-5 h-5" />
+                <Trash2 className="w-5 h-5 mx-auto" />
               </button>
             </div>
           ))}
@@ -287,13 +289,13 @@ export default function SchedulePage() {
       </div>
 
       {/* Buffer Time */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Buffer Time Between Appointments</h2>
-        <p className="text-sm text-gray-600 mb-4">Add buffer time between appointments for preparation and cleanup</p>
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-wider">Buffer Time Between Appointments</h2>
+        <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-6 italic">Add buffer time between appointments for preparation and cleanup</p>
         <select
           value={bufferTime}
           onChange={(e) => setBufferTime(parseInt(e.target.value))}
-          className="w-full max-w-xs px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+          className="w-full max-w-xs px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
         >
           <option value={0}>No buffer</option>
           <option value={5}>5 minutes</option>

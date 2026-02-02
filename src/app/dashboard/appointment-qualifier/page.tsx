@@ -231,40 +231,48 @@ export default function AppointmentQualifierPage() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn pb-20">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Appointment Qualifier</h1>
-        <p className="text-gray-600">Upload CSV leads to create campaigns. Manage and track their progress here.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Appointment Qualifier</h1>
+          <p className="text-slate-500 dark:text-slate-400 font-medium italic">Upload lead CSVs and manage your appointment qualification campaigns</p>
+        </div>
+        <div className="flex items-center gap-3 bg-white/50 dark:bg-slate-800/50 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+          <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">System Active</span>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Upload Section */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <FileUp className="w-5 h-5 text-blue-600" />
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200/50 dark:border-slate-800 shadow-sm sticky top-8">
+            <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6 flex items-center gap-3 tracking-tight uppercase">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <FileUp className="w-5 h-5 text-blue-500" />
+              </div>
               New Campaign
             </h2>
 
             {/* Inputs */}
-            <div className="space-y-4 mb-4">
+            <div className="space-y-6 mb-6">
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Campaign Name</label>
+                <label className="block text-[10px] font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Campaign Name</label>
                 <input
                   type="text"
                   value={campaignName}
                   onChange={(e) => setCampaignName(e.target.value)}
                   placeholder="e.g. Summer Outreach"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Phase Tag (Optional)</label>
+                <label className="block text-[10px] font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Phase Tag</label>
                 <input
                   type="text"
                   value={csvPhase}
                   onChange={(e) => setCsvPhase(e.target.value)}
                   placeholder="e.g. Phase 1"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -274,9 +282,9 @@ export default function AppointmentQualifierPage() {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`border-2 border-dashed rounded-xl p-6 text-center transition-all
-                ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'}
-                ${file ? 'bg-green-50 border-green-200' : ''}
+              className={`border-2 border-dashed rounded-[2rem] p-8 text-center transition-all duration-300
+                ${isDragging ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-500/10' : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/30'}
+                ${file ? 'bg-emerald-50 dark:bg-emerald-500/5 border-emerald-200 dark:border-emerald-500/30' : ''}
               `}
             >
               {file ? (
@@ -312,7 +320,7 @@ export default function AppointmentQualifierPage() {
             </div>
 
             {uploadError && (
-              <div className="mt-3 p-3 bg-red-50 rounded-lg flex items-center gap-2 text-xs text-red-600">
+              <div className="mt-4 p-4 bg-red-50 dark:bg-red-500/10 rounded-2xl flex items-center gap-3 text-xs text-red-600 dark:text-red-400 border border-red-100 dark:border-red-500/20 font-bold uppercase tracking-tight">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 {uploadError}
               </div>
@@ -321,15 +329,18 @@ export default function AppointmentQualifierPage() {
             <button
               onClick={handleUpload}
               disabled={!file || !campaignName || uploading}
-              className="mt-6 w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2"
+              className="mt-8 w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 transition-all flex items-center justify-center gap-3 group"
             >
               {uploading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Uploading...
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Processing...
                 </>
               ) : (
-                'Create Campaign'
+                <>
+                  Create Campaign
+                  <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </>
               )}
             </button>
           </div>
@@ -337,12 +348,15 @@ export default function AppointmentQualifierPage() {
 
         {/* Campaign List */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-bold text-gray-900 text-lg">Your Campaigns</h3>
+          <div className="bg-white/70 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] shadow-sm border border-slate-200/50 dark:border-slate-800 overflow-hidden">
+            <div className="p-8 border-b border-slate-100 dark:border-slate-800/50 flex justify-between items-center">
+              <div>
+                <h3 className="font-black text-slate-900 dark:text-white text-xl uppercase tracking-tight">Campaign History</h3>
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400 italic">Manage your lead qualification workflows</p>
+              </div>
               <button
                 onClick={fetchCampaigns}
-                className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-3 bg-slate-50 dark:bg-slate-800/50 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all border border-slate-200 dark:border-slate-700"
                 title="Refresh List"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -361,80 +375,91 @@ export default function AppointmentQualifierPage() {
                 <p className="text-sm">Upload a CSV to get started.</p>
               </div>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800/50">
                 {campaigns.map((campaign) => (
-                  <div key={campaign.campaign_id} className={`group transition-all border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30' : 'border-l-transparent hover:bg-gray-50'} `}>
-                    <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div key={campaign.campaign_id} className={`group transition-all ${selectedCampaignId === campaign.campaign_id ? 'bg-blue-50/30 dark:bg-blue-500/5 shadow-inner' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/10'} `}>
+                    <div className="p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
 
                       {/* Campaign Info */}
                       <div className="flex-1 cursor-pointer" onClick={() => setSelectedCampaignId(campaign.campaign_id)}>
-                        <div className="flex items-center gap-3 mb-1">
-                          <h4 className="font-semibold text-gray-900 truncate">{campaign.name}</h4>
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border
-                            ${campaign.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
-                              campaign.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' :
-                                campaign.status === 'paused' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                                  'bg-blue-50 text-blue-700 border-blue-200'
+                        <div className="flex items-center gap-4 mb-3">
+                          <h4 className="font-black text-slate-950 dark:text-white text-lg tracking-tight uppercase">{campaign.name}</h4>
+                          <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
+                            ${campaign.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50' :
+                              campaign.status === 'completed' ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700' :
+                                campaign.status === 'paused' ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/50' :
+                                  'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800/50'
                             }
                           `}>
-                            {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
+                            {campaign.status}
                           </span>
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
-                          <span>Phase: {campaign.csv_phase || 'N/A'}</span>
+                        <div className="flex items-center gap-6 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                          <div className="flex items-center gap-1.5 bg-slate-100/50 dark:bg-slate-800/50 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700">
+                            Phase: {campaign.csv_phase || 'N/A'}
+                          </div>
                           <span>Created: {new Date(campaign.created_at).toLocaleDateString()}</span>
                         </div>
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         {campaign.status === 'pending' && (
                           <button
                             onClick={() => handleStart(campaign.campaign_id)}
-                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all"
+                            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black uppercase tracking-widest text-[10px] flex items-center gap-2 shadow-lg shadow-blue-500/20 transition-all hover:scale-105"
                           >
-                            <Play className="w-3 h-3" />
+                            <Play className="w-4 h-4 fill-current" />
                             Start
                           </button>
                         )}
                         <button
                           onClick={() => toggleStats(campaign.campaign_id)}
-                          className={`p-2 rounded-lg transition-colors ${stats[campaign.campaign_id] ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'}`}
+                          className={`p-3 rounded-xl transition-all border ${stats[campaign.campaign_id] ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 dark:bg-slate-800/50 text-slate-400 hover:text-blue-500 hover:border-blue-500/30 dark:border-slate-700'}`}
                           title="View Statistics"
                         >
                           <BarChart2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(campaign.campaign_id)}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-3 bg-red-50 dark:bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-all border border-red-100 dark:border-red-500/10"
                           title="Delete Campaign"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setSelectedCampaignId(campaign.campaign_id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${selectedCampaignId === campaign.campaign_id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'}`}
+                          className={`px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-[10px] border transition-all ${selectedCampaignId === campaign.campaign_id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-lg' : 'bg-white dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-blue-500'}`}
                         >
-                          {selectedCampaignId === campaign.campaign_id ? 'Viewing Leads' : 'View Leads'}
+                          {selectedCampaignId === campaign.campaign_id ? 'Active View' : 'View Leads'}
                         </button>
                       </div>
                     </div>
 
                     {/* Stats View */}
                     {stats[campaign.campaign_id] && (
-                      <div className="px-6 pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fadeIn">
-                        <div className="grid grid-cols-3 gap-4">
-                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-xs text-gray-500 mb-1">Pending</p>
-                            <p className="text-lg font-bold text-blue-600">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
+                      <div className="px-8 pb-8 pt-2 bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-100 dark:border-slate-800/50 animate-fadeIn">
+                        <div className="grid grid-cols-3 gap-6">
+                          <div className="bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">
+                              <RefreshCw className="w-12 h-12" />
+                            </div>
+                            <p className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-[0.2em] mb-1">Pending</p>
+                            <p className="text-2xl font-black text-blue-600 dark:text-blue-400">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-xs text-gray-500 mb-1">Completed</p>
-                            <p className="text-lg font-bold text-green-600">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
+                          <div className="bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">
+                              <CheckCircle className="w-12 h-12" />
+                            </div>
+                            <p className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-[0.2em] mb-1">Completed</p>
+                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-xs text-gray-500 mb-1">Failed</p>
-                            <p className="text-lg font-bold text-red-600">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
+                          <div className="bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">
+                              <AlertTriangle className="w-12 h-12 text-red-500" />
+                            </div>
+                            <p className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-[0.2em] mb-1">Failed</p>
+                            <p className="text-2xl font-black text-red-600 dark:text-red-400">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
                           </div>
                         </div>
                       </div>
@@ -449,32 +474,32 @@ export default function AppointmentQualifierPage() {
 
       {/* Leads Table Section */}
       {selectedCampaignId && (
-        <div className="mt-8 animate-slideUp">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="mt-12 animate-slideUp">
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
             {/* Header & Filters */}
-            <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between md:items-center gap-4">
+            <div className="p-8 border-b border-slate-100 dark:border-slate-800/50 flex flex-col md:flex-row justify-between md:items-center gap-6">
               <div>
-                <h3 className="font-bold text-gray-900 text-lg">Campaign Leads Data</h3>
-                <p className="text-sm text-gray-500">Viewing data for selected campaign</p>
+                <h3 className="font-black text-slate-950 dark:text-white text-xl uppercase tracking-tight">Campaign Data</h3>
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400 italic">Global lead information for this campaign</p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-600" />
                   <input
                     type="text"
-                    placeholder="Search phone or metadata..."
+                    placeholder="Search leads..."
                     value={filters.search}
                     onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                    className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="pl-11 pr-5 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest w-full focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white"
                   />
                 </div>
                 <div className="relative">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-600" />
                   <select
                     value={filters.status}
                     onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                    className="pl-9 pr-8 py-2 border border-gray-200 rounded-xl text-sm appearance-none bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer hover:border-blue-300 transition-all"
+                    className="pl-11 pr-10 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white cursor-pointer"
                   >
                     <option value="all">All Statuses</option>
                     <option value="pending">Pending</option>
@@ -488,47 +513,48 @@ export default function AppointmentQualifierPage() {
             {/* Table Content */}
             <div className="overflow-x-auto">
               {leadsLoading ? (
-                <div className="p-12 flex justify-center items-center text-gray-400">
-                  <Loader2 className="w-8 h-8 animate-spin mr-2" />
-                  Loading leads...
+                <div className="p-20 flex flex-col justify-center items-center text-slate-400 dark:text-slate-600">
+                  <Loader2 className="w-10 h-10 animate-spin mb-4" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">Loading Leads...</p>
                 </div>
               ) : leadsData.length === 0 ? (
-                <div className="p-12 text-center text-gray-500">
-                  No leads found matching your criteria.
+                <div className="p-20 text-center text-slate-400 dark:text-slate-600">
+                  <Filter className="w-12 h-12 mx-auto mb-4 opacity-10" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">No entries match your search</p>
                 </div>
               ) : (
                 <table className="w-full text-left">
-                  <thead className="bg-gray-50/50 border-b border-gray-100">
+                  <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
                     <tr>
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone Number</th>
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Phone Number</th>
+                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Status</th>
                       {metadataKeys.map(key => (
-                        <th key={key} className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                          {key.charAt(0).toUpperCase() + key.slice(1)}
+                        <th key={key} className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
+                          {key}
                         </th>
                       ))}
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Created At</th>
+                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Timestamp</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
                     {leadsData.map((lead: any, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">{lead.phone_number}</td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border
-                                                ${lead.status === 'completed' ? 'bg-green-50 text-green-700 border-green-200' :
-                              lead.status === 'failed' ? 'bg-red-50 text-red-700 border-red-200' :
-                                'bg-gray-100 text-gray-600 border-gray-200'}
+                      <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                        <td className="px-8 py-5 font-black text-slate-950 dark:text-white whitespace-nowrap group-hover:text-blue-600 transition-colors">{lead.phone_number}</td>
+                        <td className="px-8 py-5 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
+                                                ${lead.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50' :
+                              lead.status === 'failed' ? 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800/50' :
+                                'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}
                                             `}>
-                            {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
+                            {lead.status}
                           </span>
                         </td>
                         {metadataKeys.map(key => (
-                          <td key={key} className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
+                          <td key={key} className="px-8 py-5 text-sm font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             {lead.meta_data?.[key] || '-'}
                           </td>
                         ))}
-                        <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap">
+                        <td className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-600 whitespace-nowrap uppercase tracking-widest">
                           {new Date(lead.created_at).toLocaleDateString()}
                         </td>
                       </tr>
@@ -539,26 +565,26 @@ export default function AppointmentQualifierPage() {
             </div>
 
             {/* Footer / Pagination */}
-            <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/30">
-              <p className="text-sm text-gray-500">
-                Showing results <span className="font-medium">{(currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="font-medium">{totalLeads}</span>
+            <div className="p-6 border-t border-slate-100 dark:border-slate-800/50 flex flex-col sm:flex-row items-center justify-between bg-slate-50/30 dark:bg-slate-800/10 gap-4">
+              <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                Showing entries <span className="text-slate-900 dark:text-white">{(currentPage - 1) * 10 + 1}</span> to <span className="text-slate-900 dark:text-white">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="text-slate-900 dark:text-white">{totalLeads}</span>
               </p>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-4">
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm"
                 >
-                  <ChevronLeft className="w-4 h-4 text-gray-600" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-sm font-medium text-gray-700 px-2">Page {currentPage}</span>
+                <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest px-2">Page {currentPage} of {totalPages}</span>
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage >= totalPages}
-                  className="p-2 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm"
                 >
-                  <ChevronRight className="w-4 h-4 text-gray-600" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
