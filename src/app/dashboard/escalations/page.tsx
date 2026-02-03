@@ -183,10 +183,9 @@ export default function EscalationsPage() {
               />
 
               {/* Trigger Type */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                  Trigger When
-                </label>
+              <div>                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                Trigger When
+              </label>
                 <select
                   value={formData.trigger_type}
                   onChange={(e) => setFormData({ ...formData, trigger_type: e.target.value, trigger_condition: {} })}
@@ -204,7 +203,7 @@ export default function EscalationsPage() {
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                     Keywords
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <input
                       type="text"
                       placeholder="Add keyword..."

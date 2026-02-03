@@ -12,7 +12,8 @@ import {
   ArrowLeft,
   Loader2,
   Check,
-  CheckCheck
+  CheckCheck,
+  Plus
 } from 'lucide-react';
 import { smsService, Thread, Message } from '@/lib/smsService';
 import { useTheme } from '@/components/ThemeProvider';
@@ -206,15 +207,26 @@ export default function MessagesPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-theme(spacing.24))] -mt-4 -mx-4 sm:-mx-6 lg:-mx-8">
+    <div className="flex h-[calc(100vh-theme(spacing.20))] md:h-[calc(100vh-theme(spacing.24))] -mt-4 -mx-4 md:-mt-8 md:-mx-8">
       {/* List Pane */}
       <div className={`w-full md:w-80 lg:w-96 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${selectedThread ? 'hidden md:flex' : 'flex'}`}>
         {/* Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800/50">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Messages</h2>
-            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{threads.length}</span>
+            <div className="flex items-center gap-2 self-end sm:self-auto">
+              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{threads.length}</span>
+              </div>
+              <button
+                className="p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20 flex items-center justify-center"
+                onClick={() => {
+                  /* Logic to start new conversation/show modal would go here */
+                  alert("Compose new message feature coming soon!");
+                }}
+              >
+                <Plus className="w-4 h-4" />
+              </button>
             </div>
           </div>
 

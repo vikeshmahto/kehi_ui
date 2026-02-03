@@ -120,7 +120,7 @@ export default function AnalyticsPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <BarChart3 className="w-7 h-7 text-blue-600" />
@@ -128,11 +128,11 @@ export default function AnalyticsPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400">Track conversions, sentiment, and experiments</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full md:w-auto">
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-800 dark:border-slate-600"
+            className="flex-1 md:flex-none px-3 py-2 border rounded-lg bg-white dark:bg-slate-800 dark:border-slate-600"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>

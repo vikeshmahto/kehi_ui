@@ -144,7 +144,7 @@ export default function FollowUpPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Send className="w-7 h-7 text-indigo-600" />
@@ -155,7 +155,7 @@ export default function FollowUpPage() {
         {activeTab === 'list' && (
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
             <Plus className="w-4 h-4" />
             New Sequence
@@ -298,9 +298,9 @@ export default function FollowUpPage() {
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
                           <div className={`p-2 rounded-lg ${step.type === 'sms' ? 'bg-indigo-100 text-indigo-600' :
-                              step.type === 'call' ? 'bg-green-100 text-green-600' :
-                                step.type === 'email' ? 'bg-amber-100 text-amber-600' :
-                                  'bg-slate-100 text-slate-600'
+                            step.type === 'call' ? 'bg-green-100 text-green-600' :
+                              step.type === 'email' ? 'bg-amber-100 text-amber-600' :
+                                'bg-slate-100 text-slate-600'
                             }`}>
                             {step.type === 'sms' && <MessageSquare className="w-5 h-5" />}
                             {step.type === 'call' && <Phone className="w-5 h-5" />}
