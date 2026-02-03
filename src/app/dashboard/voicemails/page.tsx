@@ -178,7 +178,8 @@ export default function VoicemailsPage() {
       )}
 
       {/* Filters */}
-      <div className="flex gap-2">
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
         {['all', 'new', 'listened', 'archived'].map((f) => (
           <button
             key={f}

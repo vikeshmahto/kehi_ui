@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ListTodo, Plus, Trash2, Loader2, CheckCircle, Clock, AlertCircle, User, Calendar, ChevronDown, MessageSquare } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
@@ -33,7 +33,7 @@ const PRIORITY_COLORS: Record<string, string> = {
   low: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
 };
 
-const STATUS_ICONS: Record<string, JSX.Element> = {
+const STATUS_ICONS: Record<string, React.ReactNode> = {
   pending: <Clock className="w-4 h-4 text-yellow-500" />,
   in_progress: <AlertCircle className="w-4 h-4 text-blue-500" />,
   completed: <CheckCircle className="w-4 h-4 text-green-500" />
@@ -132,7 +132,8 @@ export default function TasksPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <ListTodo className="w-7 h-7 text-blue-600" />
@@ -142,7 +143,7 @@ export default function TasksPage() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           <Plus className="w-4 h-4" />
           New Task
@@ -241,7 +242,8 @@ export default function TasksPage() {
       )}
 
       {/* Filters */}
-      <div className="flex gap-2">
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
         {['all', 'pending', 'in_progress', 'completed'].map((f) => (
           <button
             key={f}
@@ -264,8 +266,8 @@ export default function TasksPage() {
         ) : (
           tasks.map((task) => (
             <div key={task.task_id} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="flex-1 w-full">
                   <div className="flex items-center gap-2 mb-1">
                     {STATUS_ICONS[task.status] || STATUS_ICONS.pending}
                     <h3 className={`font-medium ${task.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-800 dark:text-white'}`}>
@@ -278,7 +280,7 @@ export default function TasksPage() {
                   {task.description && (
                     <p className="text-sm text-slate-500 mb-2">{task.description}</p>
                   )}
-                  <div className="flex items-center gap-4 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
                     {task.assignee_name && (
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
@@ -294,7 +296,7 @@ export default function TasksPage() {
                     <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 rounded">{task.task_type}</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end w-full sm:w-auto gap-2">
                   {task.status !== 'completed' && (
                     <select
                       value={task.status}

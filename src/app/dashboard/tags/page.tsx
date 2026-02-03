@@ -177,10 +177,10 @@ export default function TagsPage() {
       {/* Tags Tab */}
       {activeTab === 'tags' && (
         <div>
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-end mb-4 sm:mb-6">
             <button
               onClick={() => setShowTagForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+              className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
             >
               <Plus className="w-4 h-4" />
               New Tag
@@ -255,7 +255,7 @@ export default function TagsPage() {
           )}
 
           {/* Tags Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {tags.length === 0 ? (
               <div className="col-span-full bg-white dark:bg-slate-800 p-8 rounded-xl text-center text-slate-500 border border-slate-200 dark:border-slate-700">
                 <Tag className="w-12 h-12 mx-auto mb-4 text-slate-300" />
@@ -264,12 +264,12 @@ export default function TagsPage() {
             ) : (
               tags.map((tag) => (
                 <div key={tag.tag_id} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 rounded-full" style={{ backgroundColor: tag.color }} />
-                      <h3 className="font-medium text-slate-800 dark:text-white">{tag.name}</h3>
+                  <div className="flex items-start justify-between mb-2 gap-2">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: tag.color }} />
+                      <h3 className="font-medium text-slate-800 dark:text-white break-words">{tag.name}</h3>
                     </div>
-                    <button onClick={() => handleDeleteTag(tag.tag_id)} className="p-1 text-red-500 hover:bg-red-50 rounded">
+                    <button onClick={() => handleDeleteTag(tag.tag_id)} className="p-1 text-red-500 hover:bg-red-50 rounded flex-shrink-0">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -288,10 +288,10 @@ export default function TagsPage() {
       {/* Segments Tab */}
       {activeTab === 'segments' && (
         <div>
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-end mb-4 sm:mb-6">
             <button
               onClick={() => setShowSegmentForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+              className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
             >
               <Plus className="w-4 h-4" />
               New Segment
@@ -408,12 +408,12 @@ export default function TagsPage() {
             ) : (
               segments.map((segment) => (
                 <div key={segment.segment_id} className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <h3 className="font-medium text-slate-800 dark:text-white">{segment.name}</h3>
-                      {segment.description && <p className="text-sm text-slate-500">{segment.description}</p>}
+                  <div className="flex items-start justify-between mb-2 gap-2">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-slate-800 dark:text-white break-words">{segment.name}</h3>
+                      {segment.description && <p className="text-sm text-slate-500 break-words">{segment.description}</p>}
                     </div>
-                    <button onClick={() => handleDeleteSegment(segment.segment_id)} className="p-1 text-red-500 hover:bg-red-50 rounded">
+                    <button onClick={() => handleDeleteSegment(segment.segment_id)} className="p-1 text-red-500 hover:bg-red-50 rounded flex-shrink-0">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

@@ -79,7 +79,7 @@ export default function DashboardLayout({
       <Sidebar />
       <div className="lg:ml-64 relative min-h-screen flex flex-col">
         <DashboardHeader />
-        <main className="p-6 md:p-8 flex-1">
+        <main className="p-4 md:p-8 flex-1">
           {children}
         </main>
       </div>

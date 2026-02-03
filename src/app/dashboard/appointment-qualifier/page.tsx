@@ -242,7 +242,7 @@ export default function AppointmentQualifierPage() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Upload Section */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200/50 dark:border-slate-800 shadow-sm sticky top-8">
@@ -378,7 +378,7 @@ export default function AppointmentQualifierPage() {
               <div className="divide-y divide-slate-100 dark:divide-slate-800/50">
                 {campaigns.map((campaign) => (
                   <div key={campaign.campaign_id} className={`group transition-all ${selectedCampaignId === campaign.campaign_id ? 'bg-blue-50/30 dark:bg-blue-500/5 shadow-inner' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/10'} `}>
-                    <div className="p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="p-6 md:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
 
                       {/* Campaign Info */}
                       <div className="flex-1 cursor-pointer" onClick={() => setSelectedCampaignId(campaign.campaign_id)}>
@@ -403,7 +403,7 @@ export default function AppointmentQualifierPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         {campaign.status === 'pending' && (
                           <button
                             onClick={() => handleStart(campaign.campaign_id)}
@@ -439,7 +439,7 @@ export default function AppointmentQualifierPage() {
                     {/* Stats View */}
                     {stats[campaign.campaign_id] && (
                       <div className="px-8 pb-8 pt-2 bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-100 dark:border-slate-800/50 animate-fadeIn">
-                        <div className="grid grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                           <div className="bg-white dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group">
                             <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">
                               <RefreshCw className="w-12 h-12" />
@@ -477,13 +477,16 @@ export default function AppointmentQualifierPage() {
         <div className="mt-12 animate-slideUp">
           <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
             {/* Header & Filters */}
-            <div className="p-8 border-b border-slate-100 dark:border-slate-800/50 flex flex-col md:flex-row justify-between md:items-center gap-6">
-              <div>
-                <h3 className="font-black text-slate-950 dark:text-white text-xl uppercase tracking-tight">Campaign Data</h3>
-                <p className="text-xs font-bold text-slate-500 dark:text-slate-400 italic">Global lead information for this campaign</p>
+            <div className="p-6 md:p-8 border-b border-slate-100 dark:border-slate-800/50 flex flex-col gap-6">
+              <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                <div>
+                  <h3 className="font-black text-slate-950 dark:text-white text-xl uppercase tracking-tight">Campaign Data</h3>
+                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 italic">Global lead information for this campaign</p>
+                </div>
+
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-600" />
                   <input

@@ -102,7 +102,7 @@ export default function BusinessProfilePage() {
     { number: 2, title: 'AI Configuration', icon: Volume2 },
     { number: 3, title: 'Schedule', icon: Calendar },
     { number: 4, title: 'Services', icon: Plus },
-    { number: 4, title: 'Services', icon: Plus },
+    { number: 5, title: 'Integrations', icon: Plus },
   ];
 
   const filteredSteps = steps.filter(step => {
@@ -281,6 +281,7 @@ export default function BusinessProfilePage() {
         address_json: addressData,
         ...addressData
       } as any);
+      
 
       const storedInfo = localStorage.getItem('business_info');
       if (storedInfo) {
@@ -421,7 +422,7 @@ export default function BusinessProfilePage() {
       const result = await businessService.autoPopulate(businessId, autoPopulateUrl);
       if (result.success) {
         // Update local state with scraped data
-        const biz = result.business;
+        const biz = result.business as any;
 
         let address = biz.address_json || biz.address || {};
         if (typeof address === 'string') {
@@ -622,8 +623,8 @@ export default function BusinessProfilePage() {
       </div>
 
       {/* Step Navigation */}
-      <div className="bg-white/70 dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200/50 dark:border-slate-800 shadow-sm">
-        <div className="flex items-center justify-between">
+      <div className="bg-white/70 dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-3 md:p-6 border border-slate-200/50 dark:border-slate-800 shadow-sm overflow-x-auto">
+        <div className="flex items-center justify-between min-w-max">
           {filteredSteps.map((step, index) => {
             const Icon = step.icon;
             const isActive = currentStep === step.number;
@@ -655,7 +656,7 @@ export default function BusinessProfilePage() {
                   </div>
                 </button>
                 {index < filteredSteps.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-6 rounded-full transition-all duration-700 ${isCompleted ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50' : 'bg-slate-100 dark:bg-slate-800'}`} />
+                  <div className={`flex-1 h-0.5 mx-2 md:mx-6 rounded-full transition-all duration-700 ${isCompleted ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50' : 'bg-slate-100 dark:bg-slate-800'}`} />
                 )}
               </div>
             );
@@ -681,7 +682,7 @@ export default function BusinessProfilePage() {
       {/* Step Content */}
       {currentStep === 1 && (
         <div className="space-y-8 animate-fadeIn">
-          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm overflow-hidden relative">
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-5 md:p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm overflow-hidden relative">
             <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
               <Building2 className="w-40 h-40 rotate-12" />
             </div>
@@ -695,7 +696,7 @@ export default function BusinessProfilePage() {
 
             {/* Auto-Populate Section */}
             <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-6">
-              <div className="flex items-start gap-4">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
                 <div className="p-2 bg-blue-100 rounded-lg">
                   <Globe className="w-5 h-5 text-blue-600" />
                 </div>
@@ -704,7 +705,7 @@ export default function BusinessProfilePage() {
                   <p className="text-xs text-blue-700 mb-3">
                     Enter your business URL to automatically fill details like phone, email, and description.
                   </p>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2 w-full">
                     <input
                       type="url"
                       placeholder="https://example.com"
@@ -827,13 +828,13 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
-          <div className="flex justify-between items-center mt-10">
-            <div></div>
-            <div className="flex gap-4">
+          <div className="flex flex-col sm:flex-row justify-between items-center mt-10 gap-4">
+            <div className="hidden sm:block"></div>
+            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
               <button
                 onClick={handleSaveBusinessDetails}
                 disabled={loading}
-                className="flex items-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -849,7 +850,7 @@ export default function BusinessProfilePage() {
               </button>
               <button
                 onClick={() => setCurrentStep(2)}
-                className="flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
               >
                 Continue
                 <ChevronRight className="w-5 h-5" />
@@ -1004,19 +1005,19 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
-          <div className="flex justify-between items-center mt-10">
+          <div className="flex flex-col-reverse sm:flex-row justify-between items-center mt-10 gap-4">
             <button
               onClick={() => setCurrentStep(1)}
-              className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
+              className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
             >
               <ChevronLeft className="w-5 h-5" />
               Previous
             </button>
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
               <button
                 onClick={handleSaveAIConfig}
                 disabled={loading}
-                className="flex items-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -1032,7 +1033,7 @@ export default function BusinessProfilePage() {
               </button>
               <button
                 onClick={() => setCurrentStep(3)}
-                className="flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
               >
                 Continue
                 <ChevronRight className="w-5 h-5" />
@@ -1219,19 +1220,19 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
-          <div className="flex justify-between items-center mt-10">
+          <div className="flex flex-col-reverse sm:flex-row justify-between items-center mt-10 gap-4">
             <button
               onClick={() => setCurrentStep(2)}
-              className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
+              className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
             >
               <ChevronLeft className="w-5 h-5" />
               Previous
             </button>
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
               <button
                 onClick={handleSaveSchedule}
                 disabled={loading}
-                className="flex items-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -1247,7 +1248,7 @@ export default function BusinessProfilePage() {
               </button>
               <button
                 onClick={() => setCurrentStep(4)}
-                className="flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
               >
                 Continue
                 <ChevronRight className="w-5 h-5" />
@@ -1415,10 +1416,10 @@ export default function BusinessProfilePage() {
             )}
           </div>
 
-          <div className="flex justify-between items-center mt-10">
+          <div className="flex flex-col-reverse sm:flex-row justify-between items-center mt-10 gap-4">
             <button
               onClick={() => setCurrentStep(3)}
-              className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
+              className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
             >
               <ChevronLeft className="w-5 h-5" />
               Previous
@@ -1427,7 +1428,7 @@ export default function BusinessProfilePage() {
               onClick={() => {
                 router.push('/dashboard');
               }}
-              className="flex items-center gap-4 px-12 py-4 bg-emerald-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-emerald-500/30 hover:bg-emerald-600 transition-all hover:scale-105"
+              className="w-full sm:w-auto flex items-center justify-center gap-4 px-12 py-4 bg-emerald-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-emerald-500/30 hover:bg-emerald-600 transition-all hover:scale-105"
             >
               Finish Configuration
               <CheckCircle className="w-5 h-5" />
