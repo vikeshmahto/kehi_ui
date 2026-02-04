@@ -188,13 +188,13 @@ export default function StaffManagementPage() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {staffList.map((staff) => (
             <div key={staff.staff_id} className="group overflow-hidden bg-white dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-start justify-between mb-6">
-                <div className="flex-1">
-                  <h3 className="font-black text-slate-900 dark:text-white text-lg tracking-tight mb-1">{staff.name}</h3>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{staff.email}</p>
+              <div className="flex items-start justify-between mb-6 gap-3">
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-black text-slate-900 dark:text-white text-lg tracking-tight mb-1 truncate pr-2">{staff.name}</h3>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest break-all">{staff.email}</p>
                 </div>
                 <span
-                  className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.1em] border ${staff.status === 'active'
+                  className={`shrink-0 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.1em] border ${staff.status === 'active'
                     ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800'
                     : staff.status === 'pending'
                       ? 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800'

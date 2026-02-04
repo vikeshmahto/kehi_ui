@@ -310,7 +310,7 @@ export default function TagsPage() {
               <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-md mx-4">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-bold text-slate-800 dark:text-white">Create Segment</h2>
-                  <button onClick={() => setShowSegmentForm(false)} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors">
+                  <button onClick={() => setShowSegmentForm(false)} className="p-1 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center">
                     <X className="w-5 h-5" />
                   </button>
                 </div>

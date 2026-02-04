@@ -344,85 +344,87 @@ export default function AppointmentLeadPage() {
             <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest italic">No matching lead telemetry found</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
-                <tr>
-                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Protocol Address</th>
-                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Source Stream</th>
-                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Classification</th>
-                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Intelligent Summary</th>
-                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest text-right">Timestamp</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-                {globalLeads.map((lead: any) => (
-                  <tr key={lead.lead_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
-                    <td className="px-8 py-5">
-                      <p className="font-black text-slate-950 dark:text-white uppercase tracking-tight">{lead.phone_number}</p>
-                    </td>
-                    <td className="px-8 py-5">
-                      <span className="inline-block px-4 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-[10px] font-black uppercase tracking-widest italic border border-slate-200/50 dark:border-slate-700">
-                        {lead.campaign_name}
-                      </span>
-                    </td>
-                    <td className="px-8 py-5 whitespace-nowrap">
-                      <div className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border shadow-sm transition-all
-                        ${lead.lead_score === 'green' ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
-                          lead.lead_score === 'red' ? 'bg-red-50 dark:bg-red-400/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
-                            lead.lead_score === 'yellow' ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
-                              'bg-blue-50 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
-                      `}>
-                        {lead.lead_score === 'green' ? 'Real Business Lead' :
-                          lead.lead_score === 'yellow' ? 'Correct Contact' :
-                            lead.lead_score === 'red' ? 'Disconnected / Invalid' :
-                              (lead.status === 'initiated' ? 'Calling...' :
-                                lead.status === 'ringing' ? 'Ringing...' :
-                                  lead.status === 'failed' ? 'Call Failed' :
-                                    lead.status === 'no-answer' ? 'No Answer' :
-                                      lead.status === 'busy' ? 'Busy' :
-                                        lead.status === 'voicemail' ? 'Voicemail' :
-                                          lead.status && lead.status !== 'unclassified' ? lead.status.replace(/_/g, ' ') : 'Awaiting Call')}
-                      </div>
-                    </td>
-                    <td className="px-8 py-5">
-                      <p className="text-[11px] font-bold text-slate-500 dark:text-slate-500 max-w-xs truncate italic" title={lead.response_summary || 'No summary available'}>
-                        {lead.response_summary || '---'}
-                      </p>
-                    </td>
-                    <td className="px-8 py-5 text-right font-black text-slate-400 dark:text-slate-600 text-[10px] uppercase tracking-widest">
-                      {new Date(lead.created_at).toLocaleDateString()}
-                    </td>
+          <>
+            <div className="overflow-x-auto max-h-[65vh] overflow-y-auto no-scrollbar scroll-smooth">
+              <table className="w-full text-left border-collapse">
+                <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 shadow-sm">
+                  <tr>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900 whitespace-nowrap">Protocol Address</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900 whitespace-nowrap">Source Stream</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900 whitespace-nowrap">Classification</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900 whitespace-nowrap">Intelligent Summary</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900 whitespace-nowrap text-right">Timestamp</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
+                  {globalLeads.map((lead: any) => (
+                    <tr key={lead.lead_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                      <td className="px-8 py-5">
+                        <p className="font-black text-slate-950 dark:text-white uppercase tracking-tight">{lead.phone_number}</p>
+                      </td>
+                      <td className="px-8 py-5">
+                        <span className="inline-block px-4 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-[10px] font-black uppercase tracking-widest italic border border-slate-200/50 dark:border-slate-700">
+                          {lead.campaign_name}
+                        </span>
+                      </td>
+                      <td className="px-8 py-5 whitespace-nowrap">
+                        <div className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border shadow-sm transition-all
+                        ${lead.lead_score === 'green' ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
+                            lead.lead_score === 'red' ? 'bg-red-50 dark:bg-red-400/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
+                              lead.lead_score === 'yellow' ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
+                                'bg-blue-50 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
+                      `}>
+                          {lead.lead_score === 'green' ? 'Real Business Lead' :
+                            lead.lead_score === 'yellow' ? 'Correct Contact' :
+                              lead.lead_score === 'red' ? 'Disconnected / Invalid' :
+                                (lead.status === 'initiated' ? 'Calling...' :
+                                  lead.status === 'ringing' ? 'Ringing...' :
+                                    lead.status === 'failed' ? 'Call Failed' :
+                                      lead.status === 'no-answer' ? 'No Answer' :
+                                        lead.status === 'busy' ? 'Busy' :
+                                          lead.status === 'voicemail' ? 'Voicemail' :
+                                            lead.status && lead.status !== 'unclassified' ? lead.status.replace(/_/g, ' ') : 'Awaiting Call')}
+                        </div>
+                      </td>
+                      <td className="px-8 py-5">
+                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-500 max-w-xs truncate italic" title={lead.response_summary || 'No summary available'}>
+                          {lead.response_summary || '---'}
+                        </p>
+                      </td>
+                      <td className="px-8 py-5 text-right font-black text-slate-400 dark:text-slate-600 text-[10px] uppercase tracking-widest">
+                        {new Date(lead.created_at).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {/* Pagination */}
-            <div className="px-8 py-6 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/40 backdrop-blur-md">
-              <div className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">
+            <div className="px-8 py-6 flex flex-col md:flex-row items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/40 backdrop-blur-md gap-6 md:gap-0">
+              <div className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] text-center md:text-left mb-2 md:mb-0">
                 Telemetry <span className="text-slate-950 dark:text-white font-black">{((globalPage - 1) * 50) + 1}</span> to <span className="text-slate-950 dark:text-white font-black">{Math.min(globalPage * 50, globalTotal)}</span> of <span className="text-slate-950 dark:text-white font-black">{globalTotal}</span> signals
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col md:flex-row items-center gap-3 md:gap-4 w-full md:w-auto">
                 <button
                   onClick={() => setGlobalPage(p => Math.max(1, p - 1))}
                   disabled={globalPage === 1}
-                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm"
+                  className="w-full md:w-auto px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm"
                 >
                   Previous
                 </button>
-                <div className="px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.15em] border border-blue-500/30 dark:border-blue-500/20 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)] min-w-[120px] text-center">
+                <div className="w-full md:w-auto px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.15em] border border-blue-500/30 dark:border-blue-500/20 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)] min-w-[120px] text-center">
                   Page {globalPage}
                 </div>
                 <button
                   onClick={() => setGlobalPage(p => p + 1)}
                   disabled={globalPage * 50 >= globalTotal}
-                  className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm"
+                  className="w-full md:w-auto px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm"
                 >
                   Next
                 </button>
               </div>
             </div>
-          </div>
+          </>
         )}
       </div>
 

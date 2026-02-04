@@ -181,22 +181,22 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
 
   return (
     <div className="h-[700px] w-full border border-slate-200 rounded-xl overflow-hidden flex flex-col">
-      <div className="p-2 border-b bg-slate-50 flex gap-2 items-center">
-        <span className="text-xs font-bold text-slate-400 mr-2">NODES:</span>
-        <button onClick={() => addNode('say')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-blue-50 text-blue-600">
+      <div className="p-2 border-b bg-slate-50 flex gap-2 items-center overflow-x-auto">
+        <span className="text-xs font-bold text-slate-400 mr-2 shrink-0">NODES:</span>
+        <button onClick={() => addNode('say')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-blue-50 text-blue-600 shrink-0 whitespace-nowrap">
           + Speak
         </button>
-        <button onClick={() => addNode('question')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-orange-50 text-orange-600">
+        <button onClick={() => addNode('question')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-orange-50 text-orange-600 shrink-0 whitespace-nowrap">
           + Question
         </button>
-        <button onClick={() => addNode('start')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-green-50 text-green-600">
+        <button onClick={() => addNode('start')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-green-50 text-green-600 shrink-0 whitespace-nowrap">
           + Start
         </button>
-        <button onClick={() => addNode('action')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-purple-50 text-purple-600">
+        <button onClick={() => addNode('action')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-purple-50 text-purple-600 shrink-0 whitespace-nowrap">
           + Action
         </button>
-        <div className="flex-1"></div>
-        <button onClick={handleSave} className="flex items-center gap-2 px-4 py-1 bg-blue-600 text-white rounded shadow-sm text-xs font-bold hover:bg-blue-700">
+        <div className="flex-1 min-w-[20px]"></div>
+        <button onClick={handleSave} className="flex items-center gap-2 px-4 py-1 bg-blue-600 text-white rounded shadow-sm text-xs font-bold hover:bg-blue-700 shrink-0 whitespace-nowrap">
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
           Save Version
         </button>
@@ -211,6 +211,7 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
           onEdgeClick={handleEdgeClick}
           nodeTypes={nodeTypes}
           fitView
+          preventScrolling={false}
         >
           <Background />
           <Controls />
