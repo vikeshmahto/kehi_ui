@@ -67,7 +67,7 @@ export default function Modal({
             <button
               onClick={onClose}
               className={`
-                p-2 rounded-lg transition-colors
+                p-1 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 flex items-center justify-center
                 ${theme === 'dark'
                   ? 'hover:bg-slate-800 text-slate-400 hover:text-white'
                   : 'hover:bg-gray-100 text-gray-500'
@@ -78,6 +78,7 @@ export default function Modal({
             </button>
           )}
         </div>
+        
 
         {/* Content */}
         <div className="overflow-y-auto max-h-[calc(95vh-60px)] sm:max-h-[calc(90vh-80px)] p-4 sm:p-6">

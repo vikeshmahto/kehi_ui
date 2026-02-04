@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Shield, Plus, Trash2, Loader2, CheckCircle, XCircle, Clock, FileCheck, AlertTriangle, Eye } from 'lucide-react';
+import { Shield, Plus, Trash2, Loader2, CheckCircle, XCircle, Clock, FileCheck, AlertTriangle, Eye, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface ConsentRecord {
@@ -270,7 +270,13 @@ export default function ConsentPage() {
           {/* Template Form Modal */}
           {showTemplateForm && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-              <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4">
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4 relative">
+                <button
+                  onClick={() => setShowTemplateForm(false)}
+                  className="absolute top-4 right-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+                >
+                  <X className="w-5 h-5" />
+                </button>
                 <h2 className="text-lg font-bold mb-4 text-slate-800 dark:text-white">New Consent Template</h2>
                 <div className="space-y-4">
                   <input
@@ -296,14 +302,29 @@ export default function ConsentPage() {
                     onChange={(e) => setTemplateData({ ...templateData, content: e.target.value })}
                     className="w-full px-4 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
                   />
-                  <label className="flex items-center gap-2">
+                  {/* <label className="flex items-center gap-2 flex-wrap">
                     <input
                       type="checkbox"
                       checked={templateData.is_required}
                       onChange={(e) => setTemplateData({ ...templateData, is_required: e.target.checked })}
+                      className="w-2 h-2 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500"
                     />
                     <span className="text-sm text-slate-600 dark:text-slate-400">Required consent</span>
+                  </label> */}
+                  <label className="flex items-center gap-2 flex-wrap">
+                    <input
+                      type="checkbox"
+                      checked={templateData.is_required}
+                      onChange={(e) =>
+                        setTemplateData({ ...templateData, is_required: e.target.checked })
+                      }
+                      className="scale-50 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500"
+                    />
+                    <span className="text-sm text-slate-600 dark:text-slate-400">
+                      Required consent
+                    </span>
                   </label>
+
                 </div>
                 <div className="flex justify-end gap-3 mt-6">
                   <button onClick={() => setShowTemplateForm(false)} className="px-4 py-2 text-slate-600 dark:text-slate-400">

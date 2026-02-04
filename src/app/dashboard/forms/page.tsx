@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, Link2 } from 'lucide-react';
+import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, Link2, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface FormField {
@@ -164,7 +164,13 @@ export default function FormsPage() {
       {/* Form Builder Modal */}
       {showBuilder && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 overflow-y-auto py-8">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto relative">
+            <button
+              onClick={resetForm}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <h2 className="text-lg font-bold mb-4 text-slate-800 dark:text-white">
               {editingForm ? 'Edit Form' : 'Create Form'}
             </h2>
@@ -178,7 +184,7 @@ export default function FormsPage() {
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-4 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
               />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <textarea
                   placeholder="Description"
                   value={formData.description}

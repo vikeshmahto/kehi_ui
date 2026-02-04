@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShieldX, Search, Filter, Download, Upload, Plus, Trash2, Loader2, AlertCircle } from 'lucide-react';
+import { ShieldX, Search, Filter, Download, Upload, Plus, Trash2, Loader2, AlertCircle, X } from 'lucide-react';
 import { getDNCList, addToDNC, bulkImportDNC, removeDNC, exportDNC, downloadDNCExport, DNCEntry } from '@/lib/dncService';
 
 export default function DNCListPage() {
@@ -304,8 +304,14 @@ export default function DNCListPage() {
       {/* Add Number Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in duration-200">
-            <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6">Add to DNC List</h3>
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in duration-200 relative">
+            <button
+              onClick={() => setShowAddModal(false)}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6 pr-12">Add to DNC List</h3>
 
             <div className="space-y-4">
               <div>
