@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ListTodo, Plus, Trash2, Loader2, CheckCircle, Clock, AlertCircle, User, Calendar, ChevronDown, MessageSquare } from 'lucide-react';
+import { ListTodo, Plus, Trash2, Loader2, CheckCircle, Clock, AlertCircle, User, Calendar, ChevronDown, MessageSquare, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface Task {
@@ -183,8 +183,16 @@ export default function TasksPage() {
       {/* Create Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-md mx-4">
-            <h2 className="text-lg font-bold mb-4 text-slate-800 dark:text-white">Create Task</h2>
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-md mx-4 relative">
+            <button
+              onClick={() => setShowForm(false)}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="mb-4 pr-12">
+              <h2 className="text-lg font-bold text-slate-800 dark:text-white">Create Task</h2>
+            </div>
             <div className="space-y-4">
               <input
                 type="text"

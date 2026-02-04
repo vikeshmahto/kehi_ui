@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { AlertTriangle, Plus, Trash2, Edit2, Loader2, Zap, Bell, Phone, Mail, MessageSquare, ChevronDown, CheckCircle, Clock } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2, Edit2, Loader2, Zap, Bell, Phone, Mail, MessageSquare, ChevronDown, CheckCircle, Clock, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface EscalationRule {
@@ -171,7 +171,13 @@ export default function EscalationsPage() {
       {/* Create Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 overflow-y-auto py-8">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4 relative">
+            <button
+              onClick={() => { setShowForm(false); resetForm(); }}
+              className="absolute top-4 right-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <h2 className="text-lg font-bold mb-4 text-slate-800 dark:text-white">Create Escalation Rule</h2>
             <div className="space-y-4">
               <input
