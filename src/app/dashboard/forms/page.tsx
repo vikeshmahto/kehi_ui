@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, Link2, X } from 'lucide-react';
+import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, X, Link2, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface FormField {
