@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Calendar, Plus, Trash2, Repeat, Sun, Moon, Loader2, Gift, PartyPopper } from 'lucide-react';
+import { Calendar, Plus, Trash2, Repeat, Sun, Moon, Loader2, Gift, PartyPopper, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface Holiday {
@@ -191,7 +191,7 @@ export default function HolidaysPage() {
                     <span className="font-medium text-slate-800 dark:text-white break-words">{h.name}</span>
                     {h.recurring && (
                       <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-                        <Repeat className="w-3 h-3" /> Yearly
+                        <Repeat className="w-2 h-2" /> Yearly
                       </span>
                     )}
                     {h.is_closed ? (
@@ -224,8 +224,14 @@ export default function HolidaysPage() {
       {/* Create Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl">
-            <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4">Add Holiday</h2>
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl relative">
+            <button
+              onClick={() => setShowModal(false)}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4 pr-12">Add Holiday</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Holiday Name</label>
@@ -252,7 +258,7 @@ export default function HolidaysPage() {
                     type="checkbox"
                     checked={formData.recurring}
                     onChange={(e) => setFormData({ ...formData, recurring: e.target.checked })}
-                    className="rounded"
+                    className="scale-75 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
                   />
                   Recurring yearly
                 </label>
@@ -261,7 +267,7 @@ export default function HolidaysPage() {
                     type="checkbox"
                     checked={formData.is_closed}
                     onChange={(e) => setFormData({ ...formData, is_closed: e.target.checked })}
-                    className="rounded"
+                    className="scale-75 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
                   />
                   Office closed
                 </label>

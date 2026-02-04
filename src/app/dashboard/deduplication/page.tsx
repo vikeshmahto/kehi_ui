@@ -119,7 +119,7 @@ export default function DeduplicationPage() {
 
       {/* Stats */}
       {stats && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className={`p-4 rounded-xl border ${stats.duplicate_lead_groups > 0 ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'}`}>
             <div className="flex items-center gap-3">
               {stats.duplicate_lead_groups > 0 ? (
@@ -178,11 +178,11 @@ export default function DeduplicationPage() {
           ) : (
             duplicateLeads.map((dup) => (
               <div key={dup.phone_number} className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
                   <div className="flex items-center gap-2">
                     <Phone className="w-5 h-5 text-slate-400" />
                     <span className="font-medium text-slate-800 dark:text-white">{dup.phone_number}</span>
-                    <span className="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+                    <span className="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full whitespace-nowrap flex-shrink-0">
                       {dup.duplicate_count} duplicates
                     </span>
                   </div>
@@ -221,11 +221,11 @@ export default function DeduplicationPage() {
           ) : (
             duplicatePatients.map((dup) => (
               <div key={dup.phone_number} className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
                   <div className="flex items-center gap-2">
                     <Phone className="w-5 h-5 text-slate-400" />
                     <span className="font-medium text-slate-800 dark:text-white">{dup.phone_number}</span>
-                    <span className="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+                    <span className="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 rounded-full whitespace-nowrap flex-shrink-0">
                       {dup.duplicate_count} duplicates
                     </span>
                   </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Clock, Plus, Search, User, Calendar, AlertCircle, Bell, Trash2, Edit, Loader2, TrendingUp } from 'lucide-react';
+import { Clock, Plus, Search, User, Calendar, AlertCircle, Bell, Trash2, Edit, Loader2, TrendingUp, X } from 'lucide-react';
 import { getWaitlist, addToWaitlist, updateWaitlistEntry, removeFromWaitlist, notifyWaitlistMember, getWaitlistStats, WaitlistEntry, WaitlistStats } from '@/lib/waitlistService';
 
 export default function WaitlistPage() {
@@ -399,8 +399,14 @@ export default function WaitlistPage() {
       {/* Add/Edit Modal */}
       {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
-            <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6">
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200 relative">
+            <button
+              onClick={() => { showAddModal ? setShowAddModal(false) : setShowEditModal(false); resetForm(); }}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6 pr-12">
               {showEditModal ? 'Edit Entry' : 'Add to Waitlist'}
             </h3>
 

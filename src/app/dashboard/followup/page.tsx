@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import {
   Send, MessageSquare, Phone, Clock, Plus, Trash2,
   Settings, Save, Loader2, List, Play, Pause,
-  CheckCircle, ArrowRight, UserPlus, FileText
+  CheckCircle, ArrowRight, UserPlus, FileText, X
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
@@ -344,8 +344,14 @@ export default function FollowUpPage() {
       {/* New Sequence Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center gap-3 mb-6">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all animate-in fade-in zoom-in duration-200 relative">
+            <button
+              onClick={() => setShowModal(false)}
+              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3 mb-6 pr-12">
               <div className="p-3 bg-indigo-100 rounded-2xl text-indigo-600">
                 <Send className="w-6 h-6" />
               </div>
