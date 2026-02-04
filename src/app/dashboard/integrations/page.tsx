@@ -13,6 +13,7 @@ export default function IntegrationsPage() {
   const [integrations, setIntegrations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
+  const [connectingOutlook, setConnectingOutlook] = useState(false);
 
   // Check URL callback status
   const status = searchParams.get('status');
@@ -42,6 +43,18 @@ export default function IntegrationsPage() {
       console.error('Failed to get auth url', error);
       alert('Failed to initiate Google connection');
       setConnecting(false);
+    }
+  };
+
+  const handleConnectOutlook = async () => {
+    try {
+      setConnectingOutlook(true);
+      const { url } = await integrationService.getOutlookAuthUrl();
+      window.location.href = url;
+    } catch (error) {
+      console.error('Failed to get outlook auth url', error);
+      alert('Failed to initiate Outlook connection');
+      setConnectingOutlook(false);
     }
   };
 
@@ -88,8 +101,8 @@ export default function IntegrationsPage() {
         {/* Google Calendar Card */}
         <div className={`p-6 rounded-2xl border ${theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
           <div className="flex items-center gap-4 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-sm border border-slate-100">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Google_Calendar_icon_%282020%29.svg" alt="Google Calendar" className="w-8 h-8" />
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm border ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-100'}`}>
+              <Calendar className="w-8 h-8 text-blue-500" />
             </div>
             <div>
               <h3 className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>Google Calendar</h3>
@@ -121,6 +134,47 @@ export default function IntegrationsPage() {
               className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all flex items-center justify-center gap-2"
             >
               {connecting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Connect'}
+            </button>
+          )}
+
+        </div>
+
+        {/* Microsoft Outlook Card */}
+        <div className={`p-6 rounded-2xl border ${theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+          <div className="flex items-center gap-4 mb-6">
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm border ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-100'}`}>
+              <Calendar className="w-8 h-8 text-blue-600" />
+            </div>
+            <div>
+              <h3 className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>Microsoft Outlook</h3>
+              <p className="text-xs text-slate-500">Sync Office 365 appointments</p>
+            </div>
+          </div>
+
+          {integrations.find(i => i.provider === 'outlook') ? (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-green-600 font-bold text-sm bg-green-50 dark:bg-green-900/20 p-2 rounded-lg">
+                <CheckCircle className="w-4 h-4" />
+                <span>Connected</span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Connected on {new Date(integrations.find(i => i.provider === 'outlook').created_at).toLocaleDateString()}
+              </p>
+              <button
+                onClick={() => handleDisconnect(integrations.find(i => i.provider === 'outlook').id)}
+                className="w-full py-2 flex items-center justify-center gap-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors font-bold text-sm"
+              >
+                <Trash2 className="w-4 h-4" />
+                Disconnect
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={handleConnectOutlook}
+              disabled={connectingOutlook}
+              className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all flex items-center justify-center gap-2"
+            >
+              {connectingOutlook ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Connect'}
             </button>
           )}
 

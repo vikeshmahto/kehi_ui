@@ -32,7 +32,54 @@ apiClient.interceptors.request.use(
 // Response interceptor
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => {
+    // 1. TIER UPGRADE INTERCEPTOR
+    if (error.response?.data?.upgrade_required || error.response?.data?.error?.includes('TIER2')) {
+      if (typeof window !== 'undefined') {
+        const event = new CustomEvent('show-toast', {
+          detail: {
+            message: error.response?.data?.error || 'This feature requires a premium subscription.',
+            type: 'upgrade',
+            duration: 8000,
+            action: {
+              label: 'Upgrade Now',
+              url: '/dashboard/owner-billing'
+            }
+          }
+        });
+        window.dispatchEvent(event);
+      }
+      // Return rejected promise but handle gracefully in UI if needed?
+      // Usually we still want the caller to know it failed.
+      return Promise.reject(error);
+    }
+
+    // 2. SESSION EXPIRATION INTERCEPTOR
+    // Check multiple conditions for forced logout
+    const shouldForceLogout =
+      error.response?.data?.forceLogout === true ||
+      error.response?.data?.error?.includes('Session expired based on HIPAA') ||
+      error.response?.data?.error?.includes('session expired') ||
+      (error.response?.status === 401 && error.response?.data?.error?.toLowerCase().includes('expired'));
+
+    if (shouldForceLogout) {
+      console.warn('[Security] Session expired based on HIPAA policy. Forcing logout.');
+
+      if (typeof window !== 'undefined') {
+        // Clear ALL auth-related data immediately
+        localStorage.clear();
+        sessionStorage.clear();
+
+        // Immediately redirect - no delays
+        window.location.replace('/login?expired=true');
+      }
+
+      // Still reject the promise to prevent any further processing
+      return Promise.reject(new Error('Session expired - logged out'));
+    }
+
+    return Promise.reject(error);
+  }
 );
 
 // --- Helper Functions ---
@@ -209,11 +256,13 @@ export interface AISettings {
 
 export interface Service {
   id: string;
+  service_id?: string;
   name: string;
   duration_minutes: number;
   price?: number;
   description?: string;
   active: boolean;
+  locationIds?: number[];
 }
 
 export interface Appointment {
@@ -266,6 +315,9 @@ export const twilioService = {
   async getAvailableNumbers(areaCode: string) {
     const response = await apiClient.get('/twilio/available-numbers', { params: { areaCode, limit: 10 } });
     return response.data;
+  },
+  async searchNumbers(areaCode: string) {
+    return this.getAvailableNumbers(areaCode);
   }
 };
 
@@ -431,6 +483,10 @@ export const locationService = {
 export const integrationService = {
   async getGoogleAuthUrl(locationId?: string) {
     const response = await apiClient.get('/integrations/google/auth-url', { params: { location_id: locationId } });
+    return response.data;
+  },
+  async getOutlookAuthUrl(locationId?: string) {
+    const response = await apiClient.get('/integrations/outlook/auth-url', { params: { location_id: locationId } });
     return response.data;
   },
   async list() {

@@ -146,11 +146,18 @@ export default function WaitlistPage() {
 
   const openEditModal = (entry: WaitlistEntry) => {
     setEditingEntry(entry);
+
+    // Format date for input type="date" (YYYY-MM-DD)
+    let formattedDate = '';
+    if (entry.preferred_date) {
+      formattedDate = new Date(entry.preferred_date).toISOString().split('T')[0];
+    }
+
     setFormData({
       patient_name: entry.patient_name,
       patient_phone: entry.patient_phone,
       patient_email: entry.patient_email || '',
-      preferred_date: entry.preferred_date,
+      preferred_date: formattedDate,
       preferred_time: entry.preferred_time || '',
       preferred_time_range: entry.preferred_time_range,
       service_requested: entry.service_requested,

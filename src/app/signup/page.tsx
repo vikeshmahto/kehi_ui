@@ -148,7 +148,7 @@ export default function SignupPage() {
         return !!(formData.agentName && formData.email && formData.password &&
           formData.password.length >= 6 && formData.password === formData.confirmPassword);
       case 2: // Business
-        return !!(formData.businessName && formData.businessPhone);
+        return !!formData.businessName;
       case 3: // AI
         return !!(formData.aiWelcomeGreeting && formData.aiAfterHoursMessage);
       case 4: // Schedule
@@ -238,12 +238,49 @@ export default function SignupPage() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      await authService.signup(formData);
-      showToast('Account created successfully! Redirecting...', 'success');
-      // Auth service should handle token storage, we just redirect
-      setTimeout(() => {
-        router.push('/dashboard');
-      }, 1500);
+      // Use selected Twilio phone number as the primary business phone
+      const finalFormData = {
+        ...formData,
+        businessPhone: formData.twilioPhoneNumber
+      };
+      const response = await authService.signup(finalFormData);
+
+      if (typeof window !== 'undefined' && response.token) {
+        // 1. Clear any stale session
+        localStorage.clear();
+
+        // 2. Store new session data
+        localStorage.setItem('auth_token', response.token);
+
+        const business = (response.business || {}) as any;
+        const normalizedBusiness = {
+          ...business,
+          id: business.id || business._id || business.business_id || '',
+          name: business.name || business.business_name || 'System',
+          email: business.email || formData.email,
+        };
+        localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
+
+        if (response.role) {
+          localStorage.setItem('user_role', response.role);
+          // Set cookies for middleware/SSR support
+          document.cookie = `user_role=${response.role}; path=/; max-age=86400`;
+          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`;
+        }
+
+        if (response.user) {
+          localStorage.setItem('user_info', JSON.stringify(response.user));
+        }
+
+        showToast('Account created successfully! Redirecting...', 'success');
+
+        // 3. Redirect to dashboard
+        setTimeout(() => {
+          router.push('/dashboard');
+        }, 1500);
+      } else {
+        throw new Error('No token received from server after signup');
+      }
     } catch (error: any) {
       // Check for specific backend errors
       const errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
@@ -414,16 +451,6 @@ export default function SignupPage() {
                     onChange={(e) => handleInputChange('businessName', e.target.value)}
                     className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
                     placeholder="Acme Corp"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Business Phone</label>
-                  <input
-                    type="tel"
-                    value={formData.businessPhone}
-                    onChange={(e) => handleInputChange('businessPhone', e.target.value)}
-                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
-                    placeholder="+1 (555) 000-0000"
                   />
                 </div>
                 <div className="space-y-2 md:col-span-2">
@@ -950,7 +977,7 @@ export default function SignupPage() {
             </Link>
           </p>
         </div>
-      </div>
-    </div>
+      </div >
+    </div >
   );
 }

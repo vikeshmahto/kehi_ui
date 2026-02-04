@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Users, Plus, Edit2, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
-import { staffService } from '@/lib/api';
+import { Users, Plus, Edit2, Trash2, ToggleLeft, ToggleRight, MapPin, CheckSquare, Square } from 'lucide-react';
+import { staffService, locationService } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
@@ -17,13 +17,15 @@ interface StaffMember {
   created_at: string;
   last_login: string | null;
   business_name: string;
+  location_ids?: number[];
 }
 
 export default function StaffManagementPage() {
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newStaff, setNewStaff] = useState({ name: '', email: '', businessId: '' });
+  const [locations, setLocations] = useState<any[]>([]);
+  const [newStaff, setNewStaff] = useState({ name: '', email: '', businessId: '', locationIds: [] as number[] });
   const { showToast } = useToast();
 
   // Get agent ID from localStorage
@@ -72,7 +74,17 @@ export default function StaffManagementPage() {
 
   useEffect(() => {
     fetchStaff();
+    fetchLocations();
   }, []);
+
+  const fetchLocations = async () => {
+    try {
+      const data = await locationService.list();
+      setLocations(data);
+    } catch (err) {
+      console.error('Failed to load locations', err);
+    }
+  };
 
   const fetchStaff = async () => {
     const agentId = getAgentId();
@@ -107,7 +119,7 @@ export default function StaffManagementPage() {
         'success'
       );
       setIsAddModalOpen(false);
-      setNewStaff({ name: '', email: '', businessId: '' });
+      setNewStaff({ name: '', email: '', businessId: '', locationIds: [] });
       fetchStaff();
     } catch (err: any) {
       showToast(err.response?.data?.error || 'Failed to add staff', 'error');
@@ -213,6 +225,22 @@ export default function StaffManagementPage() {
                     </p>
                   </div>
                 </div>
+
+                {staff.location_ids && staff.location_ids.length > 0 && (
+                  <div className="p-3 rounded-2xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20">
+                    <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest block mb-1">Assigned Locations</span>
+                    <div className="flex flex-wrap gap-1">
+                      {staff.location_ids.map(locId => {
+                        const loc = locations.find(l => l.id === locId);
+                        return loc ? (
+                          <span key={locId} className="px-2 py-0.5 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-400 rounded-lg border border-slate-100 dark:border-slate-700">
+                            {loc.name}
+                          </span>
+                        ) : null;
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/50">
@@ -272,6 +300,44 @@ export default function StaffManagementPage() {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               required
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-widest">
+              Assign to Locations
+            </label>
+            <div className="space-y-2 max-h-48 overflow-y-auto p-1 bg-slate-50 dark:bg-slate-800/20 rounded-xl border border-slate-100 dark:border-slate-800">
+              {locations.length === 0 ? (
+                <p className="text-xs text-slate-500 italic p-3">No locations found. Add locations first.</p>
+              ) : (
+                locations.map((loc) => (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => {
+                      const ids = newStaff.locationIds.includes(loc.id)
+                        ? newStaff.locationIds.filter(id => id !== loc.id)
+                        : [...newStaff.locationIds, loc.id];
+                      setNewStaff({ ...newStaff, locationIds: ids });
+                    }}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all ${newStaff.locationIds.includes(loc.id)
+                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400'
+                      : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-500'
+                      }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MapPin className="w-4 h-4" />
+                      <span className="text-sm font-bold">{loc.name}</span>
+                    </div>
+                    {newStaff.locationIds.includes(loc.id) ? (
+                      <CheckSquare className="w-5 h-5 text-blue-500" />
+                    ) : (
+                      <Square className="w-5 h-5 opacity-20" />
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
           </div>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

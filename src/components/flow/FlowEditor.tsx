@@ -21,7 +21,7 @@ import { Save, Loader2, Play } from 'lucide-react';
 // Custom Nodes
 const StartNode = () => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-full bg-green-500 text-white w-32 flex justify-center items-center font-bold">
+    <div className="px-4 py-2 shadow-md rounded-full bg-green-500 dark:bg-green-600 text-white w-32 flex justify-center items-center font-bold">
       START
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 !bg-white" />
     </div>
@@ -30,11 +30,11 @@ const StartNode = () => {
 
 const SayNode = ({ data }: any) => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-lg bg-white border-l-4 border-blue-500 w-64">
+    <div className="px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-blue-500 dark:border-blue-400 w-64">
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-bold text-slate-500 uppercase">AI Speaks</label>
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">AI Speaks</label>
         <textarea
-          className="text-sm p-2 border rounded resize-y h-20 w-full focus:ring-2 ring-blue-500 outline-none"
+          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded resize-y h-20 w-full focus:ring-2 ring-blue-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           value={data.text}
           onChange={(evt) => data.onChange(evt.target.value)}
           placeholder="e.g. Hello, how can I help?"
@@ -48,17 +48,17 @@ const SayNode = ({ data }: any) => {
 
 const QuestionNode = ({ data }: any) => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-lg bg-white border-l-4 border-orange-500 w-64">
+    <div className="px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-orange-500 dark:border-orange-400 w-64">
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-bold text-slate-500 uppercase">Collect Input</label>
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">Collect Input</label>
         <input
-          className="text-sm p-2 border rounded w-full focus:ring-2 ring-orange-500 outline-none"
+          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded w-full focus:ring-2 ring-orange-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           value={data.variable}
           onChange={(evt) => data.onVarChange ? data.onVarChange(evt.target.value) : null}
           placeholder="Variable (e.g. user_name)"
         />
         <textarea
-          className="text-sm p-2 border rounded resize-y h-16 w-full"
+          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded resize-y h-16 w-full focus:ring-2 ring-orange-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           value={data.text}
           onChange={(evt) => data.onChange(evt.target.value)}
           placeholder="Question to ask..."
@@ -70,10 +70,32 @@ const QuestionNode = ({ data }: any) => {
   );
 };
 
+const ActionNode = ({ data }: any) => {
+  return (
+    <div className="px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-purple-500 dark:border-purple-400 w-64">
+      <div className="flex flex-col gap-2">
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">System Action</label>
+        <select
+          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded w-full focus:ring-2 ring-purple-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+          value={data.action || ''}
+          onChange={(evt) => data.onActionChange ? data.onActionChange(evt.target.value) : null}
+        >
+          <option value="" className="dark:bg-slate-900">Select Action...</option>
+          <option value="check_availability" className="dark:bg-slate-900">Check Availability</option>
+          <option value="book_appointment" className="dark:bg-slate-900">Book Appointment</option>
+        </select>
+      </div>
+      <Handle type="target" position={Position.Top} className="w-3 h-3 !bg-slate-500" />
+      <Handle type="source" position={Position.Bottom} className="w-3 h-3 !bg-slate-500" />
+    </div>
+  );
+};
+
 const nodeTypes = {
   start: StartNode,
   say: SayNode,
   question: QuestionNode,
+  action: ActionNode,
 };
 
 interface FlowEditorProps {
@@ -86,6 +108,8 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
   const [nodes, setNodes] = useState<Node[]>(initialNodes);
   const [edges, setEdges] = useState<Edge[]>(initialEdges);
   const [saving, setSaving] = useState(false);
+  const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
+  const [edgeModalOpen, setEdgeModalOpen] = useState(false);
 
   useEffect(() => {
     setNodes(initialNodes);
@@ -120,8 +144,10 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
       data: {
         text: type === 'say' ? 'Hello!' : type === 'question' ? 'What is your name?' : undefined,
         variable: type === 'question' ? 'var_name' : undefined,
+        action: type === 'action' ? '' : undefined,
         onChange: (text: string) => updateNodeData(id, { text }),
         onVarChange: (variable: string) => updateNodeData(id, { variable }),
+        onActionChange: (action: string) => updateNodeData(id, { action }),
       },
     };
     setNodes((nds) => nds.concat(newNode));
@@ -134,6 +160,23 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
       }
       return n;
     }));
+  };
+
+  const handleEdgeClick = (event: React.MouseEvent, edge: Edge) => {
+    setSelectedEdge(edge);
+    setEdgeModalOpen(true);
+  };
+
+  const saveEdgeCondition = (condition: string, isDefault: boolean) => {
+    if (selectedEdge) {
+      setEdges((eds) => eds.map((e) =>
+        e.id === selectedEdge.id
+          ? { ...e, data: { ...e.data, condition, isDefault } }
+          : e
+      ));
+    }
+    setEdgeModalOpen(false);
+    setSelectedEdge(null);
   };
 
   return (
@@ -149,6 +192,9 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
         <button onClick={() => addNode('start')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-green-50 text-green-600">
           + Start
         </button>
+        <button onClick={() => addNode('action')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-purple-50 text-purple-600">
+          + Action
+        </button>
         <div className="flex-1"></div>
         <button onClick={handleSave} className="flex items-center gap-2 px-4 py-1 bg-blue-600 text-white rounded shadow-sm text-xs font-bold hover:bg-blue-700">
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
@@ -162,6 +208,7 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onEdgeClick={handleEdgeClick}
           nodeTypes={nodeTypes}
           fitView
         >
@@ -169,6 +216,46 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
           <Controls />
         </ReactFlow>
       </div>
+
+      {/* Edge Configuration Modal */}
+      {edgeModalOpen && selectedEdge && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-96 shadow-2xl">
+            <h3 className="text-lg font-bold mb-4 dark:text-white">Configure Edge Condition</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold mb-2 dark:text-slate-300">Condition (Regex)</label>
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-900 dark:text-white dark:border-slate-700"
+                  placeholder="e.g., yes|sure|correct"
+                  defaultValue={selectedEdge.data?.condition || ''}
+                  onBlur={(e) => {
+                    const condition = e.target.value;
+                    const isDefault = selectedEdge.data?.isDefault || false;
+                    saveEdgeCondition(condition, isDefault);
+                  }}
+                />
+                <p className="text-xs text-slate-500 mt-1">Leave empty for default path</p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => saveEdgeCondition('', true)}
+                  className="flex-1 py-2 bg-slate-200 dark:bg-slate-700 rounded-lg text-sm font-bold dark:text-white"
+                >
+                  Set as Default
+                </button>
+                <button
+                  onClick={() => setEdgeModalOpen(false)}
+                  className="flex-1 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

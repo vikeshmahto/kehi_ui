@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
 import { getStoredBusinessId } from '@/lib/api';
 import { useRouter } from 'next/navigation';
@@ -106,6 +106,20 @@ export default function AppointmentQualifierPage() {
       console.error('Failed to load leads', err);
     } finally {
       setLeadsLoading(false);
+    }
+  };
+
+  const handleManualClassification = async (leadId: string, score: string) => {
+    let statusText = 'Awaiting Call';
+    if (score === 'green') statusText = 'Real, reachable, valuable lead';
+    else if (score === 'yellow') statusText = 'Correct contact';
+    else if (score === 'red') statusText = 'Fake, wrong, disconnected, or invalid';
+
+    try {
+      await leadsService.updateLeadClassification(leadId, score, statusText);
+      setLeadsData(prev => prev.map(l => l.lead_id === leadId ? { ...l, lead_score: score, lead_status: statusText } : l));
+    } catch (err) {
+      console.error('Manual classification failed', err);
     }
   };
 
@@ -501,12 +515,22 @@ export default function AppointmentQualifierPage() {
                     onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
                     className="pl-11 pr-10 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white cursor-pointer"
                   >
-                    <option value="all">All Statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="completed">Completed</option>
-                    <option value="failed">Failed</option>
+                    <option value="all">Every Classification</option>
+                    <option value="green">Real Business Lead</option>
+                    <option value="yellow">Correct Contact</option>
+                    <option value="red">Disconnected / Invalid</option>
+                    <option value="pending">Awaiting Call</option>
                   </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-50" />
                 </div>
+                <button
+                  onClick={() => selectedCampaignId && fetchLeads(selectedCampaignId)}
+                  disabled={leadsLoading}
+                  className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-2 group whitespace-nowrap"
+                >
+                  <RefreshCw className={`w-3 h-3 ${leadsLoading ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
+                  Refresh
+                </button>
               </div>
             </div>
 
@@ -527,7 +551,7 @@ export default function AppointmentQualifierPage() {
                   <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
                     <tr>
                       <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Phone Number</th>
-                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Status</th>
+                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Classification</th>
                       {metadataKeys.map(key => (
                         <th key={key} className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
                           {key}
@@ -541,13 +565,23 @@ export default function AppointmentQualifierPage() {
                       <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
                         <td className="px-8 py-5 font-black text-slate-950 dark:text-white whitespace-nowrap group-hover:text-blue-600 transition-colors">{lead.phone_number}</td>
                         <td className="px-8 py-5 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
-                                                ${lead.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50' :
-                              lead.status === 'failed' ? 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800/50' :
-                                'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}
-                                            `}>
-                            {lead.status}
-                          </span>
+                          <div className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border shadow-sm transition-all
+                            ${lead.lead_score === 'green' ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
+                              lead.lead_score === 'red' ? 'bg-red-50 dark:bg-red-400/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
+                                lead.lead_score === 'yellow' ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
+                                  'bg-blue-50 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
+                          `}>
+                            {lead.lead_score === 'green' ? 'Real Business Lead' :
+                              lead.lead_score === 'yellow' ? 'Correct Contact' :
+                                lead.lead_score === 'red' ? 'Disconnected / Invalid' :
+                                  (lead.status === 'initiated' ? 'Calling...' :
+                                    lead.status === 'ringing' ? 'Ringing...' :
+                                      lead.status === 'failed' ? 'Call Failed' :
+                                        lead.status === 'no-answer' ? 'No Answer' :
+                                          lead.status === 'busy' ? 'Busy' :
+                                            lead.status === 'voicemail' ? 'Voicemail' :
+                                              lead.status && lead.status !== 'unclassified' ? lead.status.replace(/_/g, ' ') : 'Awaiting Call')}
+                          </div>
                         </td>
                         {metadataKeys.map(key => (
                           <td key={key} className="px-8 py-5 text-sm font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">

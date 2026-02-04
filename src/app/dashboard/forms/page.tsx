@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown } from 'lucide-react';
+import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, Link2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface FormField {
@@ -304,6 +304,17 @@ export default function FormsPage() {
                   <p className="text-sm text-slate-500">{form.description || 'No description'}</p>
                 </div>
                 <div className="flex gap-1">
+                  <button
+                    onClick={() => {
+                      const url = `${window.location.origin}/f/${form.form_id}`;
+                      navigator.clipboard.writeText(url);
+                      alert('Public form link copied to clipboard!');
+                    }}
+                    className="p-1.5 text-blue-500 hover:bg-blue-50 rounded"
+                    title="Copy Public Link"
+                  >
+                    <Link2 className="w-4 h-4" />
+                  </button>
                   <button onClick={() => handleEdit(form)} className="p-1.5 text-slate-500 hover:bg-slate-100 rounded">
                     <Edit2 className="w-4 h-4" />
                   </button>

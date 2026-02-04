@@ -30,6 +30,10 @@ export default function KnowledgePage() {
   const [editName, setEditName] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Preview state
+  const [previewContent, setPreviewContent] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState(false);
+
   useEffect(() => {
     const storedInfo = localStorage.getItem('business_info');
     if (storedInfo) {
@@ -59,6 +63,15 @@ export default function KnowledgePage() {
 
   const handleFileUpload = async (file: File) => {
     if (!businessId || !file) return;
+
+    // Check for duplicate name
+    const exists = sources.some(s => s.name === file.name);
+    if (exists) {
+      if (!confirm(`A file named "${file.name}" already exists. Do you want to overwrite it? This will update the AI knowledge.`)) {
+        return;
+      }
+    }
+
     try {
       setUploading(true);
       const formData = new FormData();
@@ -71,9 +84,11 @@ export default function KnowledgePage() {
 
       if (res.data.success) {
         loadSources(businessId);
+        if (exists) alert('File updated successfully!');
       }
     } catch (err) {
       console.error('Upload error:', err);
+      alert('Upload failed');
     } finally {
       setUploading(false);
     }
@@ -92,6 +107,22 @@ export default function KnowledgePage() {
   const handleEdit = (source: KnowledgeSource) => {
     setEditingSource(source);
     setEditName(source.name);
+  };
+
+  const handlePreview = async (sourceId: string) => {
+    if (!businessId) return;
+    try {
+      setPreviewing(true);
+      const res = await apiClient.get(`/businesses/${businessId}/knowledge/${sourceId}/preview`);
+      if (res.data.success) {
+        setPreviewContent(res.data.content || "No text content extracted.");
+      }
+    } catch (err) {
+      console.error('Preview error:', err);
+      alert('Failed to load preview');
+    } finally {
+      setPreviewing(false);
+    }
   };
 
   const handleSaveEdit = async () => {
@@ -253,6 +284,13 @@ export default function KnowledgePage() {
 
                   <div className="flex items-center gap-2">
                     <button
+                      onClick={() => handlePreview(source.source_id)}
+                      className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                      title="Preview Content"
+                    >
+                      <FileText className="w-4 h-4" />
+                    </button>
+                    <button
                       onClick={() => handleEdit(source)}
                       className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg transition-all opacity-0 group-hover:opacity-100"
                       title="Edit name"
@@ -319,6 +357,38 @@ export default function KnowledgePage() {
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Preview Modal */}
+      {(previewContent !== null || previewing) && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[80vh]">
+            <div className="flex items-center justify-between mb-4 flex-shrink-0">
+              <h3 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <FileText className="w-5 h-5 text-indigo-500" />
+                Parsed Content Preview
+              </h3>
+              <button
+                onClick={() => setPreviewContent(null)}
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-slate-50 dark:bg-slate-900 rounded-xl p-4 overflow-y-auto flex-1 font-mono text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap border border-slate-100 dark:border-slate-800">
+              {previewing ? (
+                <div className="flex items-center justify-center h-40">
+                  <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+                </div>
+              ) : previewContent}
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <button onClick={() => setPreviewContent(null)} className="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold">Close</button>
             </div>
           </div>
         </div>

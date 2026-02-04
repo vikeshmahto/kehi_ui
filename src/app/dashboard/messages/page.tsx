@@ -31,6 +31,7 @@ export default function MessagesPage() {
   const [isSending, setIsSending] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [businessId, setBusinessId] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   // Auto-scroll ref
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -49,8 +50,13 @@ export default function MessagesPage() {
             setThreads(data);
           }
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Failed to load threads:', err);
+        // Check for session expiry
+        if (err?.response?.data?.forceLogout || err?.message?.includes('Session expired')) {
+          // Interceptor will handle logout, but ensure we don't block it
+          return;
+        }
       } finally {
         setIsLoadingThreads(false);
       }
@@ -91,8 +97,13 @@ export default function MessagesPage() {
         setThreads(prev => prev.map(t =>
           t.patient_id === selectedThread.patient_id ? { ...t, unread_count: 0 } : t
         ));
-      } catch (err) {
+      } catch (err: any) {
         console.error('Failed to load messages:', err);
+        // Check for session expiry
+        if (err?.response?.data?.forceLogout || err?.message?.includes('Session expired')) {
+          // Interceptor will handle logout, but ensure we don't block it
+          return;
+        }
       } finally {
         setIsLoadingMessages(false);
       }
@@ -111,6 +122,7 @@ export default function MessagesPage() {
     const body = inputText;
     setInputText('');
     setIsSending(true);
+    setSendError(null); // Clear previous errors
 
     // Optimistic update
     const optimisticMsg: Message = {
@@ -137,13 +149,34 @@ export default function MessagesPage() {
         t.patient_id === selectedThread.patient_id
           ? { ...t, last_message: body, last_message_at: new Date().toISOString() }
           : t
-      )); // Should re-sort? The API does sorting.
+      ));
 
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to send:', err);
-      alert('Failed to send message');
-      // Rollback optimistic?
+
+      // Check for DNC compliance block - critical!
+      if (err?.response?.data?.compliance_block || err?.response?.data?.action === 'manage_dnc') {
+        setSendError('⚠️ DNC Compliance: This number is on your Do Not Call list. Remove it from DNC to send messages.');
+        // Rollback optimistic update
+        setMessages(prev => prev.filter(m => m.id !== optimisticMsg.id));
+        // Auto-clear after 10 seconds for compliance messages
+        setTimeout(() => setSendError(null), 10000);
+        return;
+      }
+
+      // Check for session expiry - critical!
+      if (err?.response?.data?.forceLogout || err?.message?.includes('Session expired')) {
+        // Interceptor will handle logout, don't show error message
+        return;
+      }
+
+      const errorMsg = err?.response?.data?.error || err?.message || 'Failed to send message';
+      setSendError(errorMsg);
+      // Rollback optimistic update
       setMessages(prev => prev.filter(m => m.id !== optimisticMsg.id));
+
+      // Auto-clear error after 5 seconds
+      setTimeout(() => setSendError(null), 5000);
     } finally {
       setIsSending(false);
     }
@@ -314,12 +347,20 @@ export default function MessagesPage() {
                         }`}>
                         {msg.body}
                       </div>
-                      <div className="flex items-center gap-1 mt-1 px-1">
+                      <div className="flex items-center gap-2 mt-1 px-1">
                         <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                           {formatMessageTime(msg.created_at)}
                         </span>
                         {isOutbound && (
-                          msg.status === 'sent' || msg.status === 'delivered' ? <CheckCheck className="w-3 h-3 text-blue-500" /> : <Check className="w-3 h-3 text-slate-400" />
+                          <>
+                            {msg.status === 'delivered' && <CheckCheck className="w-3 h-3 text-green-500" />}
+                            {msg.status === 'sent' && <Check className="w-3 h-3 text-blue-400" />}
+                            {msg.status === 'failed' && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 bg-red-500/10 text-red-600 dark:text-red-400 rounded">
+                                Failed
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -331,6 +372,22 @@ export default function MessagesPage() {
 
             {/* Input Area */}
             <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+              {/* Error Toast */}
+              {sendError && (
+                <div className="max-w-4xl mx-auto mb-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2">
+                  <div className="flex-1">
+                    <p className="text-sm font-bold text-red-800 dark:text-red-200">Failed to send message</p>
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">{sendError}</p>
+                  </div>
+                  <button
+                    onClick={() => setSendError(null)}
+                    className="text-red-400 hover:text-red-600 dark:hover:text-red-300"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+
               <div className="flex items-end gap-2 max-w-4xl mx-auto">
                 <button className="p-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                   <Paperclip className="w-5 h-5" />

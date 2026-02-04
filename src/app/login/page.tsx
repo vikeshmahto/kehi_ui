@@ -1,17 +1,27 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft } from 'lucide-react';
+import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
 import { authService } from '@/lib/api';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isExpired = searchParams.get('expired') === 'true';
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isExpired) {
+      setSuccess('Your session has expired based on HIPAA security policy. Please log in again.');
+    }
+  }, [isExpired]);
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -117,9 +127,16 @@ export default function LoginPage() {
             Authentication Required
           </h2>
 
+          {success && (
+            <div className="bg-blue-500/5 border border-blue-500/20 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-2 flex flex-col items-center gap-2">
+              <ShieldAlert className="w-6 h-6 text-blue-500 mb-1" />
+              <p className="text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase tracking-wide text-center">{success}</p>
+            </div>
+          )}
+
           {error && (
             <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-2">
-              <p className="text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-wide text-center">{error}</p>
+              <p className="text-red-600 dark:text-red-400 text-[10px] font-black uppercase tracking-wide text-center">{error}</p>
             </div>
           )}
 

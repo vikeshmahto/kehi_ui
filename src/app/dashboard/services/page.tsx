@@ -1,15 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Save, X, CheckCircle, Loader2 } from 'lucide-react';
-import { servicesService, Service as ApiService } from '@/lib/api';
+import { Plus, Edit2, Trash2, Save, X, CheckCircle, Loader2, MapPin, CheckSquare, Square } from 'lucide-react';
+import { servicesService, Service as ApiService, locationService } from '@/lib/api';
 
 interface Service {
   id: string;
+  service_id?: string;
   name: string;
   description: string;
   duration: number;
   active: boolean;
+  locationIds?: number[];
+  location_ids?: number[];
 }
 
 export default function ServicesPage() {
@@ -19,7 +22,8 @@ export default function ServicesPage() {
 
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const [formData, setFormData] = useState({ name: '', description: '', duration: 30 });
+  const [formData, setFormData] = useState({ name: '', description: '', duration: 30, locationIds: [] as number[] });
+  const [locations, setLocations] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
 
   // Fetch services on mount
@@ -38,18 +42,23 @@ export default function ServicesPage() {
           }
 
           // Fetch services from API
-          const response = await servicesService.list(bizId);
+          const [response, locResponse] = await Promise.all([
+            servicesService.list(bizId),
+            locationService.list()
+          ]);
           console.log('Services loaded:', response);
+          setLocations(locResponse);
 
           // Handle different API response formats
           const data = Array.isArray(response) ? response : ((response as any)?.data || (response as any)?.services || []);
           if (Array.isArray(data)) {
             setServices(data.map((s: any, idx: number) => ({
-              id: s.id || s._id || `temp-${idx}`,
+              id: s.service_id || s.id || s._id || `temp-${idx}`,
               name: s.name || 'Unnamed Service',
               description: s.description || '',
               duration: s.duration_minutes || s.duration || 30,
               active: s.active !== false,
+              location_ids: s.location_ids || []
             })));
           }
         }
@@ -78,14 +87,16 @@ export default function ServicesPage() {
         description: formData.description,
         duration_minutes: formData.duration,
         active: true,
+        locationIds: formData.locationIds
       });
 
       const newService: Service = {
-        id: created.id,
+        id: created.service_id || created.id,
         name: created.name,
         description: created.description || '',
         duration: created.duration_minutes,
         active: created.active,
+        location_ids: formData.locationIds
       };
       setServices([...services, newService]);
     } catch (err) {
@@ -100,7 +111,7 @@ export default function ServicesPage() {
       };
       setServices([...services, newService]);
     } finally {
-      setFormData({ name: '', description: '', duration: 30 });
+      setFormData({ name: '', description: '', duration: 30, locationIds: [] });
       setAdding(false);
       setSaving(false);
     }
@@ -109,7 +120,12 @@ export default function ServicesPage() {
   const handleEdit = (id: string) => {
     const service = services.find(s => s.id === id);
     if (service) {
-      setFormData({ name: service.name, description: service.description, duration: service.duration });
+      setFormData({
+        name: service.name,
+        description: service.description,
+        duration: service.duration,
+        locationIds: service.location_ids || []
+      });
       setEditing(id);
     }
   };
@@ -124,11 +140,12 @@ export default function ServicesPage() {
         name: formData.name,
         description: formData.description,
         duration_minutes: formData.duration,
+        locationIds: formData.locationIds
       });
 
       setServices(services.map(s =>
         s.id === editing
-          ? { ...s, name: formData.name, description: formData.description, duration: formData.duration }
+          ? { ...s, name: formData.name, description: formData.description, duration: formData.duration, location_ids: formData.locationIds }
           : s
       ));
     } catch (err) {
@@ -141,7 +158,7 @@ export default function ServicesPage() {
       ));
     } finally {
       setEditing(null);
-      setFormData({ name: '', description: '', duration: 30 });
+      setFormData({ name: '', description: '', duration: 30, locationIds: [] });
       setSaving(false);
     }
   };
@@ -238,6 +255,42 @@ export default function ServicesPage() {
                   <option value={120}>2 hours</option>
                 </select>
               </div>
+
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Available At</label>
+                <div className="space-y-2 max-h-40 overflow-y-auto p-1 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-slate-200 dark:border-slate-700">
+                  {locations.length === 0 ? (
+                    <p className="text-[10px] text-slate-400 italic p-2">No locations. Services will be global.</p>
+                  ) : (
+                    locations.map(loc => (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        onClick={() => {
+                          const ids = formData.locationIds.includes(loc.id)
+                            ? formData.locationIds.filter(id => id !== loc.id)
+                            : [...formData.locationIds, loc.id];
+                          setFormData({ ...formData, locationIds: ids });
+                        }}
+                        className={`w-full flex items-center justify-between p-2 rounded-lg border-2 transition-all ${formData.locationIds.includes(loc.id)
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
+                          : 'border-transparent text-slate-600 dark:text-slate-400'
+                          }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-3 h-3" />
+                          <span className="text-xs font-bold">{loc.name}</span>
+                        </div>
+                        {formData.locationIds.includes(loc.id) ? (
+                          <CheckSquare className="w-4 h-4" />
+                        ) : (
+                          <Square className="w-4 h-4 opacity-20" />
+                        )}
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="flex gap-3 mt-6">
@@ -245,7 +298,7 @@ export default function ServicesPage() {
                 onClick={() => {
                   setAdding(false);
                   setEditing(null);
-                  setFormData({ name: '', description: '', duration: 30 });
+                  setFormData({ name: '', description: '', duration: 30, locationIds: [] });
                 }}
                 className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
               >
@@ -282,10 +335,32 @@ export default function ServicesPage() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 mb-6">
+            <div className="flex flex-wrap items-center gap-2 mb-6">
               <div className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-xs font-black uppercase tracking-wider border border-blue-200 dark:border-blue-800">
                 {service.duration} min
               </div>
+              {service.location_ids && service.location_ids.length > 0 && (
+                <div className="flex -space-x-2">
+                  {service.location_ids.map((locId, i) => {
+                    const loc = locations.find(l => l.id === locId);
+                    if (!loc) return null;
+                    return (
+                      <div
+                        key={locId}
+                        className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center"
+                        title={loc.name}
+                      >
+                        <MapPin className="w-3 h-3 text-slate-500" />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {service.location_ids && service.location_ids.length > 0 && (
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  {service.location_ids.length === locations.length ? 'All Sites' : `${service.location_ids.length} Sites`}
+                </span>
+              )}
             </div>
 
             <div className="flex gap-2">

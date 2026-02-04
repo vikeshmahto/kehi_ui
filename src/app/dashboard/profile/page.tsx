@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Building2, Mail, Phone, MapPin, Clock, Save, Loader2, CheckCircle, Upload, Volume2, Calendar, Plus, Trash2, Edit2, ChevronRight, ChevronLeft, AlertTriangle, Eye, EyeOff, Globe } from 'lucide-react';
 import { businessService, scheduleService, aiConfigService, servicesService, Service as ApiService } from '@/lib/api';
@@ -101,7 +102,6 @@ export default function BusinessProfilePage() {
     { number: 1, title: 'Business Details', icon: Building2 },
     { number: 2, title: 'AI Configuration', icon: Volume2 },
     { number: 3, title: 'Schedule', icon: Calendar },
-    { number: 4, title: 'Services', icon: Plus },
     { number: 4, title: 'Services', icon: Plus },
   ];
 
@@ -232,7 +232,7 @@ export default function BusinessProfilePage() {
             const servicesData = Array.isArray(servicesResponse) ? servicesResponse : ((servicesResponse as any)?.data || (servicesResponse as any)?.services || []);
             if (Array.isArray(servicesData)) {
               setServices(servicesData.map((s: any, idx: number) => ({
-                id: s.id || s._id || `temp-${idx}`,
+                id: s.service_id || s.id || s._id || `temp-${idx}`,
                 name: s.name || 'Unnamed Service',
                 description: s.description || '',
                 duration: s.duration_minutes || s.duration || 30,
@@ -465,7 +465,7 @@ export default function BusinessProfilePage() {
       });
 
       const newService: Service = {
-        id: created.id,
+        id: created.service_id || created.id,
         name: created.name,
         description: created.description || '',
         duration: created.duration_minutes,
@@ -1274,76 +1274,7 @@ export default function BusinessProfilePage() {
               </button>
             </div>
 
-            {/* Add/Edit Form Modal */}
-            {(adding || editing) && (
-              <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-scaleIn">
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
-                    {adding ? 'Add New Service' : 'Edit Service'}
-                  </h3>
-
-                  <div className="space-y-6">
-                    <div>
-                      <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Service Name</label>
-                      <input
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
-                        placeholder="General Checkup"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Description</label>
-                      <textarea
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        rows={3}
-                        className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold resize-none"
-                        placeholder="Brief description of the service"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Duration (minutes)</label>
-                      <select
-                        value={formData.duration}
-                        onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
-                      >
-                        <option value={15}>15 minutes</option>
-                        <option value={30}>30 minutes</option>
-                        <option value={45}>45 minutes</option>
-                        <option value={60}>1 hour</option>
-                        <option value={90}>1.5 hours</option>
-                        <option value={120}>2 hours</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4 mt-8">
-                    <button
-                      onClick={() => {
-                        setAdding(false);
-                        setEditing(null);
-                        setFormData({ name: '', description: '', duration: 30 });
-                      }}
-                      className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-all border border-slate-200 dark:border-slate-700"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={adding ? handleAddService : handleSaveEditService}
-                      disabled={!formData.name}
-                      className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-bold uppercase tracking-widest text-[10px] hover:shadow-lg transition-all disabled:opacity-50"
-                    >
-                      {adding ? 'Add Service' : 'Save Changes'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Modal removed effectively by Portal logic above, ensuring it's not double rendered */}
 
             {/* Services Grid */}
             <div className="grid md:grid-cols-2 gap-6">
@@ -1434,6 +1365,78 @@ export default function BusinessProfilePage() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Add/Edit Form Modal - Portal */}
+      {(adding || editing) && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-scaleIn max-h-[85vh] overflow-y-auto m-4">
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
+              {adding ? 'Add New Service' : 'Edit Service'}
+            </h3>
+
+            <div className="space-y-6">
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Service Name</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                  placeholder="General Checkup"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  rows={3}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold resize-none"
+                  placeholder="Brief description of the service"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Duration (minutes)</label>
+                <select
+                  value={formData.duration}
+                  onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                >
+                  <option value={15}>15 minutes</option>
+                  <option value={30}>30 minutes</option>
+                  <option value={45}>45 minutes</option>
+                  <option value={60}>1 hour</option>
+                  <option value={90}>1.5 hours</option>
+                  <option value={120}>2 hours</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-4 mt-8">
+              <button
+                onClick={() => {
+                  setAdding(false);
+                  setEditing(null);
+                  setFormData({ name: '', description: '', duration: 30 });
+                }}
+                className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-all border border-slate-200 dark:border-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={adding ? handleAddService : handleSaveEditService}
+                disabled={!formData.name}
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-bold uppercase tracking-widest text-[10px] hover:shadow-lg transition-all disabled:opacity-50"
+              >
+                {adding ? 'Add Service' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
 

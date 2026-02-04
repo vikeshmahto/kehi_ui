@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CheckCircle, AlertTriangle, Calendar as CalendarIcon, RefreshCw, BarChart2, PhoneCall, Loader2, Search, Filter, Download } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Calendar as CalendarIcon, RefreshCw, BarChart2, PhoneCall, Loader2, Search, Filter, Download, ChevronDown } from 'lucide-react';
 import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
 import { useRouter } from 'next/navigation';
 import { getStoredUserRole } from '@/lib/role';
@@ -79,21 +79,22 @@ export default function AppointmentLeadPage() {
     loadData();
   }, []);
 
+  // Fetch Global Leads function
+  const fetchGlobalLeads = async () => {
+    setIsLeadsLoading(true);
+    try {
+      const res = await leadsService.getAllLeads(globalPage, 50, globalFilter.status, globalFilter.search);
+      setGlobalLeads(res.leads);
+      setGlobalTotal(res.total);
+    } catch (e) {
+      console.error("Failed to fetch global leads", e);
+    } finally {
+      setIsLeadsLoading(false);
+    }
+  };
+
   // Fetch Global Leads on filter/page change
   useEffect(() => {
-    const fetchGlobalLeads = async () => {
-      setIsLeadsLoading(true);
-      try {
-        // Debounce search slightly in real app, but direct call here is fine for now
-        const res = await leadsService.getAllLeads(globalPage, 50, globalFilter.status, globalFilter.search);
-        setGlobalLeads(res.leads);
-        setGlobalTotal(res.total);
-      } catch (e) {
-        console.error("Failed to fetch global leads", e);
-      } finally {
-        setIsLeadsLoading(false);
-      }
-    };
     const timeoutId = setTimeout(() => fetchGlobalLeads(), 300); // Simple debounce
     return () => clearTimeout(timeoutId);
   }, [globalPage, globalFilter]);
@@ -105,6 +106,20 @@ export default function AppointmentLeadPage() {
   const totalCallsMade = Object.values(statsMap).reduce((acc, curr) => {
     return acc + (curr.stats.completed || 0) + (curr.stats.failed || 0);
   }, 0);
+
+  const handleManualClassification = async (leadId: string, score: string) => {
+    let statusText = 'Awaiting Call';
+    if (score === 'green') statusText = 'Real, reachable, valuable lead';
+    else if (score === 'yellow') statusText = 'Correct contact';
+    else if (score === 'red') statusText = 'Fake, wrong, disconnected, or invalid';
+
+    try {
+      await leadsService.updateLeadClassification(leadId, score, statusText);
+      setGlobalLeads(prev => prev.map(l => l.lead_id === leadId ? { ...l, lead_score: score, lead_status: statusText } : l));
+    } catch (err) {
+      console.error('Manual classification failed', err);
+    }
+  };
 
   // Show loading while checking access
   if (hasAccess === null) {
@@ -236,8 +251,8 @@ export default function AppointmentLeadPage() {
                         </span>
                       </td>
                       <td className="px-8 py-5 text-[11px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">{s.pending}</td>
-                      <td className="px-8 py-5 text-[11px] font-black text-emerald-600 dark:text-emerald-500 uppercase tracking-widest font-black underline decoration-emerald-500/20 underline-offset-4">{s.completed}</td>
-                      <td className="px-8 py-5 text-[11px] font-black text-red-600 dark:text-red-500 uppercase tracking-widest font-black underline decoration-red-500/20 underline-offset-4">{s.failed}</td>
+                      <td className="px-8 py-5 text-[11px] font-black text-emerald-600 dark:text-emerald-500 uppercase tracking-widest font-black underline decoration-emerald-500/20 underline-offset-4">{s.score_green ?? s.completed}</td>
+                      <td className="px-8 py-5 text-[11px] font-black text-red-600 dark:text-red-500 uppercase tracking-widest font-black underline decoration-red-500/20 underline-offset-4">{s.score_red ?? s.failed}</td>
                       <td className="px-8 py-5 text-right">
                         <button
                           onClick={() => { setExportingCampaign(campaign); setShowExportModal(true); }}
@@ -261,6 +276,23 @@ export default function AppointmentLeadPage() {
         <div className="p-8 border-b border-slate-100 dark:border-slate-800 flex flex-col xl:flex-row justify-between items-center gap-6">
           <div>
             <h3 className="font-black text-slate-950 dark:text-white text-lg uppercase tracking-tight">Global Leads Dataset</h3>
+
+            {/* Classification Legend */}
+            <div className="flex flex-wrap gap-4 mt-4">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.3)]"></div>
+                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Green: Real business Lead</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.3)]"></div>
+                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Yellow: Correct Contact</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]"></div>
+                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Red: Invalid / Disconnected</span>
+              </div>
+            </div>
+
             <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1 italic">Cross-campaign lead intelligence monitoring</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 w-full xl:w-auto">
@@ -284,12 +316,21 @@ export default function AppointmentLeadPage() {
                 value={globalFilter.status}
               >
                 <option value="all">Every Status</option>
-                <option value="pending">Awaiting Sync</option>
-                <option value="initiated">Call Initiated</option>
-                <option value="completed">Cycle Finished</option>
-                <option value="failed">Error Trace</option>
+                <option value="green">Real Business Lead</option>
+                <option value="yellow">Correct Contact</option>
+                <option value="red">Disconnected / Invalid</option>
+                <option value="pending">Awaiting Call</option>
               </select>
             </div>
+
+            <button
+              onClick={() => fetchGlobalLeads()}
+              disabled={isLeadsLoading}
+              className="px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-2 group whitespace-nowrap shadow-sm"
+            >
+              <RefreshCw className={`w-3 h-3 ${isLeadsLoading ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
+              Refresh Telemetry
+            </button>
           </div>
         </div>
 
@@ -309,7 +350,7 @@ export default function AppointmentLeadPage() {
                 <tr>
                   <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Protocol Address</th>
                   <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Source Stream</th>
-                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">State</th>
+                  <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Classification</th>
                   <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Intelligent Summary</th>
                   <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest text-right">Timestamp</th>
                 </tr>
@@ -325,15 +366,24 @@ export default function AppointmentLeadPage() {
                         {lead.campaign_name}
                       </span>
                     </td>
-                    <td className="px-8 py-5">
-                      <span className={`inline-flex items-center px-4 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
-                          ${lead.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
-                          lead.status === 'failed' ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
-                            lead.status === 'initiated' ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
-                              'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
-                        `}>
-                        {lead.status}
-                      </span>
+                    <td className="px-8 py-5 whitespace-nowrap">
+                      <div className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border shadow-sm transition-all
+                        ${lead.lead_score === 'green' ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
+                          lead.lead_score === 'red' ? 'bg-red-50 dark:bg-red-400/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
+                            lead.lead_score === 'yellow' ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
+                              'bg-blue-50 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
+                      `}>
+                        {lead.lead_score === 'green' ? 'Real Business Lead' :
+                          lead.lead_score === 'yellow' ? 'Correct Contact' :
+                            lead.lead_score === 'red' ? 'Disconnected / Invalid' :
+                              (lead.status === 'initiated' ? 'Calling...' :
+                                lead.status === 'ringing' ? 'Ringing...' :
+                                  lead.status === 'failed' ? 'Call Failed' :
+                                    lead.status === 'no-answer' ? 'No Answer' :
+                                      lead.status === 'busy' ? 'Busy' :
+                                        lead.status === 'voicemail' ? 'Voicemail' :
+                                          lead.status && lead.status !== 'unclassified' ? lead.status.replace(/_/g, ' ') : 'Awaiting Call')}
+                      </div>
                     </td>
                     <td className="px-8 py-5">
                       <p className="text-[11px] font-bold text-slate-500 dark:text-slate-500 max-w-xs truncate italic" title={lead.response_summary || 'No summary available'}>

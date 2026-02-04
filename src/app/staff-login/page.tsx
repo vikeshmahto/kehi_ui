@@ -1,20 +1,28 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Briefcase, Mail, Lock, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Briefcase, Mail, Lock, Loader2, ArrowLeft, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Link from 'next/link';
 
 export default function StaffLoginPage() {
+  const searchParams = useSearchParams();
+  const isExpired = searchParams.get('expired') === 'true';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { showToast } = useToast();
+
+  useEffect(() => {
+    if (isExpired) {
+      showToast('Your session has expired based on HIPAA security policy.', 'error');
+    }
+  }, [isExpired, showToast]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
