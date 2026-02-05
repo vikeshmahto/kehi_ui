@@ -105,11 +105,11 @@ export default function AnalyticsDashboard() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Call Analytics</h1>
           <p className="text-gray-500 dark:text-gray-400">Insights into your AI receptionist performance</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full md:w-auto">
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-800 dark:border-slate-600"
+            className="flex-1 md:flex-none px-3 py-2 border rounded-lg bg-white dark:bg-slate-800 dark:border-slate-600"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>

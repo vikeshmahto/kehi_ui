@@ -121,7 +121,10 @@ export default function HolidaysPage() {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+<<<<<<< HEAD
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+=======
+>>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Calendar className="w-7 h-7 text-orange-600" />
@@ -197,12 +200,18 @@ export default function HolidaysPage() {
                     )}
                     {h.is_closed ? (
                       <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+<<<<<<< HEAD
                       <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+=======
+>>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
                         <Moon className="w-3 h-3" /> Closed
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+<<<<<<< HEAD
                       <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+=======
+>>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
                         <Sun className="w-3 h-3" /> Open
                       </span>
                     )}
