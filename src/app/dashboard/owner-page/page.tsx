@@ -144,7 +144,7 @@ export default function OwnerDashboardPage() {
       </div>
 
       {/* Recent Activity */}
-      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
+      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-4 md:p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">Recent Platform Activity</h2>
           <Activity className="w-5 h-5 text-slate-400 dark:text-slate-500" />
@@ -183,7 +183,7 @@ export default function OwnerDashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <a
           href="/dashboard/owner-add-agent"
           className="block bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-all border border-slate-200/50 dark:border-slate-800 group"

@@ -152,21 +152,21 @@ export default function ConsentPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {CONSENT_TYPES.map((type) => {
           const stat = stats.find(s => s.consent_type === type.value);
           return (
-            <div key={type.value} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-lg">{type.icon}</span>
-                <span className="text-sm font-medium text-slate-600 dark:text-slate-400">{type.label}</span>
+            <div key={type.value} className="bg-white dark:bg-slate-800 p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+              <div className="flex items-start gap-2 mb-2">
+                <span className="text-lg flex-shrink-0 leading-none mt-0.5">{type.icon}</span>
+                <span className="text-sm font-medium text-slate-600 dark:text-slate-400 break-words leading-tight">{type.label}</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold text-slate-800 dark:text-white">{stat?.granted || 0}</span>
                 <span className="text-xs text-slate-500">granted</span>
               </div>
               {(stat?.revoked || 0) > 0 && (
-                <span className="text-xs text-red-500">{stat?.revoked} revoked</span>
+                <span className="text-xs text-red-500 block mt-1">{stat?.revoked} revoked</span>
               )}
             </div>
           );
@@ -257,10 +257,10 @@ export default function ConsentPage() {
       {/* Templates Tab */}
       {activeTab === 'templates' && (
         <div>
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-end mb-4 sm:mb-6">
             <button
               onClick={() => setShowTemplateForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+              className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
             >
               <Plus className="w-4 h-4" />
               New Template

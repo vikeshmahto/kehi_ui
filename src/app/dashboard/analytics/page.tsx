@@ -100,18 +100,18 @@ export default function AnalyticsDashboard() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col md:flex-row md:flex-col sm:flex-row justify-between items-start sm:items-center gap-4 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Call Analytics</h1>
           <p className="text-gray-500 dark:text-gray-400">Insights into your AI receptionist performance</p>
         </div>
 
-        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg w-full md:w-auto">
           {['7', '30', '90'].map((range) => (
             <button
               key={range}
               onClick={() => setDateRange(range)}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${dateRange === range
+              className={`flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all ${dateRange === range
                 ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
