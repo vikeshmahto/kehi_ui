@@ -212,23 +212,24 @@ export default function MessagesPage() {
       <div className={`w-full md:w-80 lg:w-96 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${selectedThread ? 'hidden md:flex' : 'flex'}`}>
         {/* Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800/50">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Messages</h2>
-            <div className="flex items-center gap-2 self-end sm:self-auto">
-              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{threads.length}</span>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Messages</h2>
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <span className="text-[10px] sm:text-xs font-bold text-slate-600 dark:text-slate-400">{threads.length}</span>
               </div>
               <button
-                className="p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20 flex items-center justify-center"
+                className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20 flex items-center justify-center"
                 onClick={() => {
                   /* Logic to start new conversation/show modal would go here */
                   alert("Compose new message feature coming soon!");
                 }}
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </div>
           </div>
+
 
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -237,7 +238,7 @@ export default function MessagesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search conversations..."
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-bold border-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white placeholder:text-slate-400"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs sm:text-sm font-bold border-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white placeholder:text-slate-400"
             />
           </div>
         </div>
@@ -258,11 +259,11 @@ export default function MessagesPage() {
                 <button
                   key={thread.patient_id}
                   onClick={() => setSelectedThread(thread)}
-                  className={`w-full p-4 flex gap-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedThread?.patient_id === thread.patient_id ? 'bg-blue-50 dark:bg-blue-900/10' : ''}`}
+                  className={`w-full p-3 sm:p-4 flex gap-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selectedThread?.patient_id === thread.patient_id ? 'bg-blue-50 dark:bg-blue-900/10' : ''}`}
                 >
                   {/* Avatar */}
                   <div className="relative flex-shrink-0">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm">
                       {thread.patient_name.charAt(0)}
                     </div>
                     {thread.unread_count > 0 && (
@@ -308,32 +309,32 @@ export default function MessagesPage() {
         ) : (
           <>
             {/* Header */}
-            <div className="h-16 px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="h-14 sm:h-16 px-4 sm:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                 <button
                   onClick={() => setSelectedThread(null)}
-                  className="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  className="md:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
-                <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-700 dark:text-slate-300">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-700 dark:text-slate-300 flex-shrink-0">
                   {selectedThread.patient_name.charAt(0)}
                 </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight truncate">
                     {selectedThread.patient_name}
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                  <p className="text-[9px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">
                     {selectedThread.phone_number}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  <Phone className="w-5 h-5" />
+              <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                <button className="p-1.5 sm:p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
-                <button className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                  <MoreVertical className="w-5 h-5" />
+                <button className="p-1.5 sm:p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                  <MoreVertical className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
             </div>
@@ -382,8 +383,9 @@ export default function MessagesPage() {
               <div ref={messagesEndRef} />
             </div>
 
+
             {/* Input Area */}
-            <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+            <div className="p-3 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
               {/* Error Toast */}
               {sendError && (
                 <div className="max-w-4xl mx-auto mb-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2">
@@ -401,8 +403,8 @@ export default function MessagesPage() {
               )}
 
               <div className="flex items-end gap-2 max-w-4xl mx-auto">
-                <button className="p-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
-                  <Paperclip className="w-5 h-5" />
+                <button className="p-2 sm:p-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+                  <Paperclip className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
                 <div className="flex-1 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
                   <textarea
@@ -415,16 +417,16 @@ export default function MessagesPage() {
                       }
                     }}
                     placeholder="Type a message..."
-                    className="w-full bg-transparent border-none p-3 max-h-32 min-h-[44px] resize-none focus:ring-0 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400"
+                    className="w-full bg-transparent border-none p-2.5 sm:p-3 max-h-32 min-h-[40px] sm:min-h-[44px] resize-none focus:ring-0 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400"
                     rows={1}
                   />
                 </div>
                 <button
                   onClick={handleSend}
                   disabled={!inputText.trim() || isSending}
-                  className="p-3 bg-blue-600 text-white rounded-xl shadow-lg shadow-blue-500/30 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105 active:scale-95"
+                  className="w-10 h-10 sm:w-11 sm:h-11 bg-blue-600 text-white rounded-xl shadow-lg shadow-blue-500/30 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105 active:scale-95 flex items-center justify-center"
                 >
-                  {isSending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                  {isSending ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" /> : <Send className="w-4 h-4 sm:w-5 sm:h-5" />}
                 </button>
               </div>
             </div>

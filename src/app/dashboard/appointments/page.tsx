@@ -334,12 +334,12 @@ export default function AppointmentsPage() {
       {/* Appointment Detail Modal */}
       {selectedAppointment && (
         <div className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between mb-8">
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4 sm:gap-0">
               <h3 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Appointment Details</h3>
               <button
                 onClick={() => setSelectedAppointment(null)}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2 font-bold text-xs uppercase tracking-wider"
+                className="w-auto px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider"
               >
                 <X className="w-4 h-4" />
                 Close

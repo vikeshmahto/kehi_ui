@@ -49,7 +49,7 @@ export default function FlowsListPage() {
           <p className="text-slate-500 dark:text-slate-400">Design complex conversation paths visually.</p>
         </div>
         <button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-bold">
-          <Plus className="w-5 h-5" /> New Flow
+          <Plus className="w-12 h-12" /> New Flow
         </button>
       </div>
 

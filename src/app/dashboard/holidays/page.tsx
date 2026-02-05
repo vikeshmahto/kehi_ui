@@ -261,7 +261,7 @@ export default function HolidaysPage() {
                     type="checkbox"
                     checked={formData.recurring}
                     onChange={(e) => setFormData({ ...formData, recurring: e.target.checked })}
-                    className="scale-75 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
+                    className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
                   />
                   Recurring yearly
                 </label>
@@ -270,7 +270,7 @@ export default function HolidaysPage() {
                     type="checkbox"
                     checked={formData.is_closed}
                     onChange={(e) => setFormData({ ...formData, is_closed: e.target.checked })}
-                    className="scale-75 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
+                    className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
                   />
                   Office closed
                 </label>

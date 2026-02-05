@@ -397,8 +397,8 @@ export default function AppointmentQualifierPage() {
                       {/* Campaign Info */}
                       <div className="flex-1 cursor-pointer" onClick={() => setSelectedCampaignId(campaign.campaign_id)}>
                         <div className="flex items-center gap-4 mb-3">
-                          <h4 className="font-black text-slate-950 dark:text-white text-lg tracking-tight uppercase">{campaign.name}</h4>
-                          <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border
+                          <h4 className="font-black text-slate-950 dark:text-white text-lg tracking-tight uppercase break-words line-clamp-2">{campaign.name.replace(/_/g, ' ')}</h4>
+                          <span className={`inline-flex items-center justify-center px-3 py-3 rounded-lg text-[10px] font-black uppercase tracking-widest border translate-y-[1px]
                             ${campaign.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50' :
                               campaign.status === 'completed' ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700' :
                                 campaign.status === 'paused' ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/50' :
@@ -516,7 +516,7 @@ export default function AppointmentQualifierPage() {
                   <select
                     value={filters.status}
                     onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                    className="pl-11 pr-10 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white cursor-pointer"
+                    className="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white cursor-pointer truncate"
                   >
                     <option value="all">Every Classification</option>
                     <option value="green">Real Business Lead</option>
@@ -607,20 +607,22 @@ export default function AppointmentQualifierPage() {
                 Showing entries <span className="text-slate-900 dark:text-white">{(currentPage - 1) * 10 + 1}</span> to <span className="text-slate-900 dark:text-white">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="text-slate-900 dark:text-white">{totalLeads}</span>
               </p>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm"
+                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm w-full sm:w-auto flex justify-center"
                 >
+                  <span className="sr-only sm:not-sr-only sm:mr-2">Previous</span>
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest px-2">Page {currentPage} of {totalPages}</span>
+                <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest px-2 whitespace-nowrap">Page {currentPage} of {totalPages}</span>
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage >= totalPages}
-                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm"
+                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm w-full sm:w-auto flex justify-center"
                 >
+                  <span className="sr-only sm:not-sr-only sm:mr-2">Next</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>

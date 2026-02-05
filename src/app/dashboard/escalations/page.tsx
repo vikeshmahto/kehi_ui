@@ -378,7 +378,7 @@ export default function EscalationsPage() {
                   <p className="text-sm text-slate-500">{rule.description || 'No description'}</p>
                 </div>
                 <div className="flex gap-2">
-                  <span className={`px-2 py-1 text-xs rounded-full ${rule.is_active ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'
+                  <span className={`inline-flex items-center justify-center px-2 py-1 text-xs rounded-full ${rule.is_active ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'
                     }`}>
                     {rule.is_active ? 'Active' : 'Inactive'}
                   </span>
