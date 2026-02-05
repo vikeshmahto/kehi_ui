@@ -93,11 +93,11 @@ export default function OwnerCallLogsPage() {
             <select
               value={selectedAgent}
               onChange={(e) => setSelectedAgent(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+              className="w-full max-w-[50vw] md:max-w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm md:text-base truncate"
             >
               <option value="" className="bg-white dark:bg-slate-800">-- Select an agent --</option>
               {agents.map((agent) => (
-                <option key={agent.user_id} value={agent.user_id} className="bg-white dark:bg-slate-800">
+                <option key={agent.user_id} value={agent.user_id} className="bg-white dark:bg-slate-800 truncate">
                   {agent.name} ({agent.email})
                 </option>
               ))}

@@ -286,11 +286,25 @@ export default function SignupPage() {
     } catch (error: any) {
       // Check for specific backend errors
       const errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
-      showToast(errorMsg, 'error');
 
-      // If critical error, alert user
-      if (errorMsg.includes('Twilio Trial Limit')) {
-        alert(errorMsg);
+      // Check if user already exists
+      if (errorMsg.toLowerCase().includes('already exists') ||
+        errorMsg.toLowerCase().includes('already registered') ||
+        errorMsg.toLowerCase().includes('email already') ||
+        errorMsg.toLowerCase().includes('user already')) {
+        showToast('This email is already registered. Redirecting to sign in...', 'error');
+
+        // Redirect to sign in page after a short delay
+        setTimeout(() => {
+          router.push('/signin');
+        }, 2000);
+      } else {
+        showToast(errorMsg, 'error');
+
+        // If critical error, alert user
+        if (errorMsg.includes('Twilio Trial Limit')) {
+          alert(errorMsg);
+        }
       }
     } finally {
       setLoading(false);
@@ -300,7 +314,7 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300">
       {/* Theme Toggle */}
-      <div className="absolute top-6 right-6 z-50">
+      <div className="absolute top-20 sm:top-10 right-6 z-50">
         <ThemeToggle />
       </div>
 
@@ -318,9 +332,9 @@ export default function SignupPage() {
       <div className="absolute bottom-[-5%] right-[-5%] w-[30%] h-[30%] bg-purple-500/5 blur-[100px] rounded-full -z-10" />
 
       <div className="max-w-4xl mx-auto relative">
-        <div className="mb-10 text-center">
-          <h1 className="text-4xl md:text-5xl font-black text-slate-950 dark:text-white mb-4 uppercase tracking-tight">Create Your Account</h1>
-          <p className="text-lg text-slate-500 dark:text-slate-400 font-medium italic">Get started with your AI secretary in minutes</p>
+        <div className="mb-10 text-center pt-4">
+          <h1 className="text-3xl md:text-4xl font-black text-slate-950 dark:text-white mb-4 uppercase tracking-tight">Create Your Account</h1>
+          <p className="text-base md:text-lg text-slate-500 dark:text-slate-400 font-medium italic">Get started with your AI secretary in minutes</p>
         </div>
 
         {/* Improved Stepper */}
