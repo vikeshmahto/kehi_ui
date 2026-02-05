@@ -281,7 +281,7 @@ export default function HipaaPage() {
 
       {/* Audit Logs */}
       <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-        <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+        <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-6 flex items-center gap-2">
           <FileText className="w-5 h-5" />
           Recent Audit Logs
         </h2>

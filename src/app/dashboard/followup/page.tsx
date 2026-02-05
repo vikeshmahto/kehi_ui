@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import {
   Send, MessageSquare, Phone, Clock, Plus, Trash2,
   Settings, Save, Loader2, List, Play, Pause,
-  CheckCircle, ArrowRight, UserPlus, FileText
+  CheckCircle, ArrowRight, UserPlus, FileText, X
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
@@ -144,7 +144,7 @@ export default function FollowUpPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Send className="w-7 h-7 text-indigo-600" />
@@ -155,7 +155,7 @@ export default function FollowUpPage() {
         {activeTab === 'list' && (
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
             <Plus className="w-4 h-4" />
             New Sequence
@@ -298,9 +298,9 @@ export default function FollowUpPage() {
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
                           <div className={`p-2 rounded-lg ${step.type === 'sms' ? 'bg-indigo-100 text-indigo-600' :
-                              step.type === 'call' ? 'bg-green-100 text-green-600' :
-                                step.type === 'email' ? 'bg-amber-100 text-amber-600' :
-                                  'bg-slate-100 text-slate-600'
+                            step.type === 'call' ? 'bg-green-100 text-green-600' :
+                              step.type === 'email' ? 'bg-amber-100 text-amber-600' :
+                                'bg-slate-100 text-slate-600'
                             }`}>
                             {step.type === 'sms' && <MessageSquare className="w-5 h-5" />}
                             {step.type === 'call' && <Phone className="w-5 h-5" />}
@@ -344,8 +344,14 @@ export default function FollowUpPage() {
       {/* New Sequence Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center gap-3 mb-6">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all animate-in fade-in zoom-in duration-200 relative">
+            <button
+              onClick={() => setShowModal(false)}
+              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3 mb-6 pr-12">
               <div className="p-3 bg-indigo-100 rounded-2xl text-indigo-600">
                 <Send className="w-6 h-6" />
               </div>

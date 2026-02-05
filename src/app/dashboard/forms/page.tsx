@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, Link2 } from 'lucide-react';
+import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, X, Link2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface FormField {
@@ -144,7 +144,7 @@ export default function FormsPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <FileText className="w-7 h-7 text-purple-600" />
@@ -154,7 +154,7 @@ export default function FormsPage() {
         </div>
         <button
           onClick={() => setShowBuilder(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+          className="flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
           New Form
@@ -164,7 +164,13 @@ export default function FormsPage() {
       {/* Form Builder Modal */}
       {showBuilder && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 overflow-y-auto py-8">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto relative">
+            <button
+              onClick={resetForm}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <h2 className="text-lg font-bold mb-4 text-slate-800 dark:text-white">
               {editingForm ? 'Edit Form' : 'Create Form'}
             </h2>
@@ -178,7 +184,7 @@ export default function FormsPage() {
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-4 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
               />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <textarea
                   placeholder="Description"
                   value={formData.description}
@@ -226,7 +232,7 @@ export default function FormsPage() {
                     <div className="flex items-start gap-3">
                       <GripVertical className="w-5 h-5 text-slate-400 mt-2 cursor-move" />
                       <div className="flex-1 space-y-2">
-                        <div className="flex gap-2">
+                        <div className="flex flex-col sm:flex-row gap-2">
                           <input
                             type="text"
                             value={field.label}
@@ -234,11 +240,11 @@ export default function FormsPage() {
                             className="flex-1 px-3 py-1.5 border rounded dark:bg-slate-700 dark:border-slate-600"
                             placeholder="Field label"
                           />
-                          <span className="px-2 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded text-sm">
+                          <span className="self-start sm:self-center px-2 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded text-sm whitespace-nowrap">
                             {field.type}
                           </span>
                         </div>
-                        <div className="flex items-center gap-4 text-sm">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-sm">
                           <label className="flex items-center gap-2">
                             <input
                               type="checkbox"
@@ -252,7 +258,7 @@ export default function FormsPage() {
                             type="text"
                             value={field.placeholder || ''}
                             onChange={(e) => updateField(index, { placeholder: e.target.value })}
-                            className="flex-1 px-2 py-1 border rounded text-sm dark:bg-slate-700 dark:border-slate-600"
+                            className="flex-1 w-full sm:w-auto px-2 py-1 border rounded text-sm dark:bg-slate-700 dark:border-slate-600"
                             placeholder="Placeholder text"
                           />
                         </div>
@@ -275,11 +281,11 @@ export default function FormsPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-3">
-              <button onClick={resetForm} className="px-4 py-2 text-slate-600 dark:text-slate-400">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-6">
+              <button onClick={resetForm} className="px-4 py-2 text-slate-600 dark:text-slate-400 w-full sm:w-auto">
                 Cancel
               </button>
-              <button onClick={handleSave} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg">
+              <button onClick={handleSave} className="flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg w-full sm:w-auto">
                 <Save className="w-4 h-4" />
                 Save Form
               </button>

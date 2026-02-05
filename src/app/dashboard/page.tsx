@@ -277,17 +277,17 @@ export default function DashboardPage() {
       {/* Two Column Layout */}
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Recent Calls */}
-        <div className="bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Recent Activity</h2>
-            <Link href="/dashboard/calls" className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-blue-600 dark:text-blue-400 hover:scale-105 transition-transform">
+        <div className="bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm w-[95%] mx-auto lg:w-full">
+          <div className="flex flex-row items-center justify-between mb-8 gap-2">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Recent Activity</h2>
+            <Link href="/dashboard/calls" className="px-3 sm:px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:scale-105 transition-transform whitespace-nowrap flex items-center justify-center">
               View All
             </Link>
           </div>
 
           <div className="space-y-4">
             {recentCalls.map((call) => (
-              <div key={call.id} className="flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group">
+              <div key={call.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group gap-3 sm:gap-0">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-blue-100/50 dark:bg-blue-900/20 flex items-center justify-center group-hover:bg-blue-600 transition-colors">
                     <Phone className="w-6 h-6 text-blue-600 dark:text-blue-400 group-hover:text-white transition-colors" />
@@ -297,8 +297,8 @@ export default function DashboardPage() {
                     <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{call.time} • {call.duration}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border ${call.outcome === 'Booked' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' :
+                <div className="flex items-center gap-3 w-full sm:w-auto mt-2 sm:mt-0">
+                  <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border w-full sm:w-auto text-center ${call.outcome === 'Booked' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' :
                     call.outcome === 'Transferred' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-100 dark:border-blue-800' :
                       'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                     }`}>
@@ -311,17 +311,17 @@ export default function DashboardPage() {
         </div>
 
         {/* Upcoming Appointments */}
-        <div className="bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Timeline</h2>
-            <Link href="/dashboard/appointments" className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-blue-600 dark:text-blue-400 hover:scale-105 transition-transform">
+        <div className="bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm w-[95%] mx-auto lg:w-full">
+          <div className="flex flex-row items-center justify-between mb-8 gap-2">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Timeline</h2>
+            <Link href="/dashboard/appointments" className="px-3 sm:px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:scale-105 transition-transform whitespace-nowrap flex items-center justify-center">
               Full Schedule
             </Link>
           </div>
 
           <div className="space-y-4">
             {upcomingAppointments.map((apt) => (
-              <div key={apt.id} className="flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group">
+              <div key={apt.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group gap-3 sm:gap-0">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-purple-100/50 dark:bg-purple-900/20 flex items-center justify-center group-hover:bg-purple-600 transition-colors">
                     <Calendar className="w-6 h-6 text-purple-600 dark:text-purple-400 group-hover:text-white transition-colors" />
@@ -334,10 +334,12 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-                <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border ${apt.status === 'Confirmed' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' : 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800'
-                  }`}>
-                  {apt.status}
-                </span>
+                <div className="w-full sm:w-auto mt-2 sm:mt-0">
+                  <span className={`block px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border text-center ${apt.status === 'Confirmed' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' : 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800'
+                    }`}>
+                    {apt.status}
+                  </span>
+                </div>
               </div>
             ))}
           </div>

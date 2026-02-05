@@ -150,17 +150,17 @@ export default function StaffManagementPage() {
 
   return (
     <div className="space-y-8 animate-fadeIn pb-10">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-row items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Staff Management</h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium">Manage your staff members and their permissions</p>
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 font-bold uppercase tracking-wider text-sm"
+          className="flex items-center gap-2 p-3 md:px-6 md:py-3 bg-blue-600 text-white rounded-full md:rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 font-bold uppercase tracking-wider text-sm"
         >
           <Plus className="w-5 h-5" />
-          Add Staff Member
+          <span className="hidden md:inline">Add Staff Member</span>
         </button>
       </div>
 
@@ -169,15 +169,15 @@ export default function StaffManagementPage() {
           <LoadingSpinner size="lg" text="Loading staff..." />
         </div>
       ) : staffList.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-12 border border-slate-200 dark:border-slate-800 text-center">
+        <div className="bg-white dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-6 md:p-12 border border-slate-200 dark:border-slate-800 text-center">
           <EmptyState
-            icon={<Users className="w-16 h-16 text-slate-300 dark:text-slate-700 mx-auto mb-6" />}
+            icon={<Users className="w-10 h-10 text-slate-300 dark:text-slate-400" />}
             title="No staff members yet"
             description="Add staff members to help manage your business"
             action={
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="px-8 py-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-black uppercase tracking-widest text-sm shadow-xl shadow-blue-500/30"
+                className="px-6 py-3 md:px-8 md:py-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-black uppercase tracking-widest text-sm shadow-xl shadow-blue-500/30"
               >
                 Add Your First Staff Member
               </button>
@@ -188,13 +188,13 @@ export default function StaffManagementPage() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {staffList.map((staff) => (
             <div key={staff.staff_id} className="group overflow-hidden bg-white dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-start justify-between mb-6">
-                <div className="flex-1">
-                  <h3 className="font-black text-slate-900 dark:text-white text-lg tracking-tight mb-1">{staff.name}</h3>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{staff.email}</p>
+              <div className="flex items-start justify-between mb-6 gap-3">
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-black text-slate-900 dark:text-white text-lg tracking-tight mb-1 truncate pr-2">{staff.name}</h3>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest break-all">{staff.email}</p>
                 </div>
                 <span
-                  className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.1em] border ${staff.status === 'active'
+                  className={`shrink-0 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.1em] border ${staff.status === 'active'
                     ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800'
                     : staff.status === 'pending'
                       ? 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800'

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Shield, Plus, Trash2, Loader2, CheckCircle, XCircle, Clock, FileCheck, AlertTriangle, Eye } from 'lucide-react';
+import { Shield, Plus, Trash2, Loader2, CheckCircle, XCircle, Clock, FileCheck, AlertTriangle, Eye, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface ConsentRecord {
@@ -152,21 +152,21 @@ export default function ConsentPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {CONSENT_TYPES.map((type) => {
           const stat = stats.find(s => s.consent_type === type.value);
           return (
-            <div key={type.value} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-lg">{type.icon}</span>
-                <span className="text-sm font-medium text-slate-600 dark:text-slate-400">{type.label}</span>
+            <div key={type.value} className="bg-white dark:bg-slate-800 p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+              <div className="flex items-start gap-2 mb-2">
+                <span className="text-lg flex-shrink-0 leading-none mt-0.5">{type.icon}</span>
+                <span className="text-sm font-medium text-slate-600 dark:text-slate-400 break-words leading-tight">{type.label}</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold text-slate-800 dark:text-white">{stat?.granted || 0}</span>
                 <span className="text-xs text-slate-500">granted</span>
               </div>
               {(stat?.revoked || 0) > 0 && (
-                <span className="text-xs text-red-500">{stat?.revoked} revoked</span>
+                <span className="text-xs text-red-500 block mt-1">{stat?.revoked} revoked</span>
               )}
             </div>
           );
@@ -257,10 +257,10 @@ export default function ConsentPage() {
       {/* Templates Tab */}
       {activeTab === 'templates' && (
         <div>
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-end mb-4 sm:mb-6">
             <button
               onClick={() => setShowTemplateForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+              className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
             >
               <Plus className="w-4 h-4" />
               New Template
@@ -270,7 +270,13 @@ export default function ConsentPage() {
           {/* Template Form Modal */}
           {showTemplateForm && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-              <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4">
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4 relative">
+                <button
+                  onClick={() => setShowTemplateForm(false)}
+                  className="absolute top-4 right-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+                >
+                  <X className="w-5 h-5" />
+                </button>
                 <h2 className="text-lg font-bold mb-4 text-slate-800 dark:text-white">New Consent Template</h2>
                 <div className="space-y-4">
                   <input
@@ -296,14 +302,29 @@ export default function ConsentPage() {
                     onChange={(e) => setTemplateData({ ...templateData, content: e.target.value })}
                     className="w-full px-4 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
                   />
-                  <label className="flex items-center gap-2">
+                  {/* <label className="flex items-center gap-2 flex-wrap">
                     <input
                       type="checkbox"
                       checked={templateData.is_required}
                       onChange={(e) => setTemplateData({ ...templateData, is_required: e.target.checked })}
+                      className="w-2 h-2 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500"
                     />
                     <span className="text-sm text-slate-600 dark:text-slate-400">Required consent</span>
+                  </label> */}
+                  <label className="flex items-center gap-2 flex-wrap">
+                    <input
+                      type="checkbox"
+                      checked={templateData.is_required}
+                      onChange={(e) =>
+                        setTemplateData({ ...templateData, is_required: e.target.checked })
+                      }
+                      className="scale-50 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500"
+                    />
+                    <span className="text-sm text-slate-600 dark:text-slate-400">
+                      Required consent
+                    </span>
                   </label>
+
                 </div>
                 <div className="flex justify-end gap-3 mt-6">
                   <button onClick={() => setShowTemplateForm(false)} className="px-4 py-2 text-slate-600 dark:text-slate-400">

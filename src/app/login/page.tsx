@@ -100,7 +100,7 @@ export default function LoginPage() {
         className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        Return to Nexus
+        back to start
       </Link>
 
       {/* Decorative Circles */}
@@ -208,7 +208,7 @@ export default function LoginPage() {
             <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
               New to the ecosystem?{' '}
               <Link href="/signup" className="text-blue-600 dark:text-blue-400 font-black hover:underline underline-offset-4 decoration-2">
-                Create Node
+                create Business account
               </Link>
             </p>
           </div>

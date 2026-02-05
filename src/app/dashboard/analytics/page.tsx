@@ -100,25 +100,21 @@ export default function AnalyticsDashboard() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Call Analytics</h1>
           <p className="text-gray-500 dark:text-gray-400">Insights into your AI receptionist performance</p>
         </div>
-
-        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
-          {['7', '30', '90'].map((range) => (
-            <button
-              key={range}
-              onClick={() => setDateRange(range)}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${dateRange === range
-                ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                }`}
-            >
-              Last {range} Days
-            </button>
-          ))}
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            className="flex-1 md:flex-none px-3 py-2 border rounded-lg bg-white dark:bg-slate-800 dark:border-slate-600"
+          >
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
           <button
             onClick={handleExport}
             className="ml-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-md flex items-center transition-colors"

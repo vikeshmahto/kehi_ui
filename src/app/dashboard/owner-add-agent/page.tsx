@@ -363,6 +363,16 @@ export default function OwnerAddAgentPage() {
 
         {/* Form Card */}
         <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-800 p-4 sm:p-6 md:p-8">
+                  {/* Close (Cross) Button */}
+                  <button
+                    onClick={() => router.push('/dashboard')}
+                    aria-label="Close"
+                    className="absolute right-4 top-4 z-10 p-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-slate-700 dark:text-slate-300">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
           {/* Step 1: Agent Details */}
           {currentStep === 1 && (
             <div className="space-y-6">
@@ -1065,21 +1075,19 @@ export default function OwnerAddAgentPage() {
           )}
 
           {/* Navigation Buttons */}
-          <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 gap-4 sm:gap-0">
             <button
               onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
-              disabled={currentStep === 1}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="flex items-center gap-2 px-6 py-3  text-slate-700 dark:text-slate-300 rounded-xl border-2 border-slate-300 dark:border-slate-700 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5 text-slate-500 dark:text-slate-400" />
               Previous
             </button>
 
             {currentStep < 6 ? (
               <button
                 onClick={() => setCurrentStep(prev => prev + 1)}
-                disabled={!validateStep(currentStep)}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-3 text-slate-900 dark:text-white rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:shadow-lg transition-all"
               >
                 Next
                 <ArrowRight className="w-5 h-5" />
@@ -1087,8 +1095,7 @@ export default function OwnerAddAgentPage() {
             ) : (
               <button
                 onClick={handleSubmit}
-                disabled={loading || !validateStep(currentStep)}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold hover:shadow-lg disabled:opacity-50 transition-all disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold hover:shadow-lg transition-all"
               >
                 {loading ? (
                   <>

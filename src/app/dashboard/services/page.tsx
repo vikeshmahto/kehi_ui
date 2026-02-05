@@ -212,8 +212,18 @@ export default function ServicesPage() {
       {/* Add/Edit Form Modal */}
       {(adding || editing) && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative">
+            <button
+              onClick={() => {
+                setAdding(false);
+                setEditing(null);
+                setFormData({ name: '', description: '', duration: 30 });
+              }}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight pr-12">
               {adding ? 'Add New Service' : 'Edit Service'}
             </h3>
 

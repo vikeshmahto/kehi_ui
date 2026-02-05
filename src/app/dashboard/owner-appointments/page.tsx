@@ -31,6 +31,16 @@ export default function OwnerAppointmentsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const { showToast } = useToast();
 
+  // Helper function to format agent display text for mobile
+  const formatAgentOption = (name: string, email: string) => {
+    // Truncate email if it's too long (for mobile display)
+    if (email.length > 25) {
+      const emailParts = email.split('@');
+      return `${name} (${emailParts[0].substring(0, 15)}...@${emailParts[1]})`;
+    }
+    return `${name} (${email})`;
+  };
+
   useEffect(() => {
     fetchAgents();
   }, []);
@@ -69,15 +79,15 @@ export default function OwnerAppointmentsPage() {
   const selectedAgentName = agents.find((a) => a.user_id === selectedAgent)?.name || 'Select Agent';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 px-1 sm:px-0">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">Appointments by Agent</h1>
-        <p className="text-slate-600 dark:text-slate-400">View all appointments for any agent on the platform</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-1 sm:mb-2">Appointments by Agent</h1>
+        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">View all appointments for any agent on the platform</p>
       </div>
 
       {/* Filters */}
-      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
-        <div className="grid md:grid-cols-2 gap-4">
+      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-4 sm:p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Agent Selector */}
           <div>
             <label className="block text-sm font-bold text-slate-900 dark:text-white mb-2">
@@ -86,14 +96,25 @@ export default function OwnerAppointmentsPage() {
             <select
               value={selectedAgent}
               onChange={(e) => setSelectedAgent(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+              className="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm sm:text-base truncate max-w-full"
+              style={{ maxWidth: '80vw' }}
             >
               <option value="" className="bg-white dark:bg-slate-800">-- Select an agent --</option>
-              {agents.map((agent) => (
-                <option key={agent.user_id} value={agent.user_id} className="bg-white dark:bg-slate-800">
-                  {agent.name} ({agent.email})
-                </option>
-              ))}
+              {agents.map((agent) => {
+                const displayText = `${agent.name} (${agent.email})`;
+                const maxLength = 28;
+                const truncated = displayText.length > maxLength ? displayText.slice(0, maxLength) + '…' : displayText;
+                return (
+                  <option
+                    key={agent.user_id}
+                    value={agent.user_id}
+                    className="bg-white dark:bg-slate-800"
+                    title={displayText}
+                  >
+                    {truncated}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -106,7 +127,7 @@ export default function OwnerAppointmentsPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               disabled={!selectedAgent}
-              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
             >
               <option value="" className="bg-white dark:bg-slate-800">All Statuses</option>
               <option value="scheduled" className="bg-white dark:bg-slate-800">Scheduled</option>
@@ -135,21 +156,21 @@ export default function OwnerAppointmentsPage() {
         />
       ) : (
         <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-            <h3 className="font-semibold text-slate-900 dark:text-white">
+          <div className="p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+            <h3 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">
               {appointments.length} appointment{appointments.length !== 1 ? 's' : ''} for {selectedAgentName}
             </h3>
           </div>
           <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {appointments.map((apt) => (
-              <div key={apt.appointment_id} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-slate-900 dark:text-white text-lg">{apt.patient_name}</h4>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{apt.patient_phone}</p>
+              <div key={apt.appointment_id} className="p-4 sm:p-6 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-slate-900 dark:text-white text-base sm:text-lg truncate">{apt.patient_name}</h4>
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 break-all">{apt.patient_phone}</p>
                   </div>
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${apt.status === 'confirmed' || apt.status === 'completed'
+                    className={`px-2 sm:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 ${apt.status === 'confirmed' || apt.status === 'completed'
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                       : apt.status === 'cancelled'
                         ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
@@ -159,20 +180,20 @@ export default function OwnerAppointmentsPage() {
                     {apt.status}
                   </span>
                 </div>
-                <div className="grid md:grid-cols-3 gap-4 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 text-sm">
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Business:</span>
-                    <p className="font-medium text-slate-900 dark:text-white">{apt.business_name}</p>
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs sm:text-sm">Business:</span>
+                    <p className="font-medium text-slate-900 dark:text-white break-words">{apt.business_name}</p>
                   </div>
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400">Date & Time:</span>
-                    <p className="font-medium text-slate-900 dark:text-white">
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs sm:text-sm">Date & Time:</span>
+                    <p className="font-medium text-slate-900 dark:text-white text-xs sm:text-sm">
                       {new Date(apt.scheduled_time).toLocaleString()}
                     </p>
                   </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400">Reason:</span>
-                    <p className="font-medium text-slate-900 dark:text-white">{apt.reason_for_visit || 'N/A'}</p>
+                  <div className="sm:col-span-2 md:col-span-1">
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs sm:text-sm">Reason:</span>
+                    <p className="font-medium text-slate-900 dark:text-white break-words">{apt.reason_for_visit || 'N/A'}</p>
                   </div>
                 </div>
               </div>

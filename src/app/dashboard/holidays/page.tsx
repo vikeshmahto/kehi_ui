@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Calendar, Plus, Trash2, Repeat, Sun, Moon, Loader2, Gift, PartyPopper } from 'lucide-react';
+import { Calendar, Plus, Trash2, Repeat, Sun, Moon, Loader2, Gift, PartyPopper, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface Holiday {
@@ -120,7 +120,11 @@ export default function HolidaysPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+<<<<<<< HEAD
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+=======
+>>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Calendar className="w-7 h-7 text-orange-600" />
@@ -128,17 +132,17 @@ export default function HolidaysPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400">Manage office holidays and custom greetings</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <button
             onClick={handleAddPresets}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-amber-200 transition-colors"
+            className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-amber-200 transition-colors"
           >
             <Gift className="w-4 h-4" />
             Add US Holidays
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Holiday
@@ -182,31 +186,39 @@ export default function HolidaysPage() {
         ) : (
           <div className="divide-y divide-slate-200 dark:divide-slate-700">
             {holidays.map((h) => (
-              <div key={h.holiday_id} className="p-4 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
-                <div className="w-12 h-12 flex items-center justify-center bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600">
+              <div key={h.holiday_id} className="p-4 flex items-start gap-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                <div className="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600">
                   <Calendar className="w-6 h-6" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-slate-800 dark:text-white">{h.name}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-slate-800 dark:text-white break-words">{h.name}</span>
                     {h.recurring && (
-                      <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded-full flex items-center gap-1">
-                        <Repeat className="w-3 h-3" /> Yearly
+                      <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+                        <Repeat className="w-2 h-2" /> Yearly
                       </span>
                     )}
                     {h.is_closed ? (
-                      <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1">
+                      <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+<<<<<<< HEAD
+                      <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+=======
+>>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
                         <Moon className="w-3 h-3" /> Closed
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1">
+                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+<<<<<<< HEAD
+                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+=======
+>>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
                         <Sun className="w-3 h-3" /> Open
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-500">{formatDate(h.date)}</p>
+                  <p className="text-sm text-slate-500 mt-1">{formatDate(h.date)}</p>
                   {h.greeting_message && (
-                    <p className="text-sm text-slate-400 mt-1 truncate max-w-md">{h.greeting_message}</p>
+                    <p className="text-sm text-slate-400 mt-1 line-clamp-2 break-words">{h.greeting_message}</p>
                   )}
                 </div>
                 <button
@@ -224,8 +236,14 @@ export default function HolidaysPage() {
       {/* Create Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl">
-            <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4">Add Holiday</h2>
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl relative">
+            <button
+              onClick={() => setShowModal(false)}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4 pr-12">Add Holiday</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Holiday Name</label>
@@ -252,7 +270,7 @@ export default function HolidaysPage() {
                     type="checkbox"
                     checked={formData.recurring}
                     onChange={(e) => setFormData({ ...formData, recurring: e.target.checked })}
-                    className="rounded"
+                    className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
                   />
                   Recurring yearly
                 </label>
@@ -261,7 +279,7 @@ export default function HolidaysPage() {
                     type="checkbox"
                     checked={formData.is_closed}
                     onChange={(e) => setFormData({ ...formData, is_closed: e.target.checked })}
-                    className="rounded"
+                    className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
                   />
                   Office closed
                 </label>
