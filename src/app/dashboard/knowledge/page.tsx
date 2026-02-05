@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import {
   BookOpen, Upload, FileText, Trash2, Loader2,
   ExternalLink, Search, Plus, CheckCircle2, AlertCircle,
-  File, Cloud, Edit, X
+  File, Cloud, Edit, X, Globe
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
@@ -24,6 +24,11 @@ export default function KnowledgePage() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+
+  // Import from URL state
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
 
   // Edit modal state
   const [editingSource, setEditingSource] = useState<KnowledgeSource | null>(null);
@@ -151,6 +156,34 @@ export default function KnowledgePage() {
     }
   };
 
+  const handleImportUrl = async () => {
+    if (!businessId || !importUrl.trim()) return;
+
+    let finalUrl = importUrl.trim();
+    if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+      finalUrl = 'https://' + finalUrl;
+    }
+
+    try {
+      setImporting(true);
+      const res = await apiClient.post(`/businesses/${businessId}/knowledge/import-url`, {
+        url: finalUrl
+      });
+
+      if (res.data.success) {
+        loadSources(businessId);
+        setShowImportModal(false);
+        setImportUrl('');
+        alert('Website crawled successfully! The AI is now learning from it.');
+      }
+    } catch (err) {
+      console.error('Import URL error:', err);
+      alert('Failed to import from website. Please ensure the URL is correct and accessible.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -189,9 +222,28 @@ export default function KnowledgePage() {
         <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">Upload PDFs, Manuals, and FAQs to train your AI assistant with business-specific information</p>
       </div>
 
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Upload Section */}
         <div className="lg:col-span-1 space-y-6">
+
+          {/* Website Import Button */}
+          <button
+            onClick={() => setShowImportModal(true)}
+            className="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-2xl p-6 shadow-lg shadow-indigo-200 dark:shadow-none transition-all transform hover:scale-[1.02] flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                <Globe className="w-6 h-6 text-white" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-bold text-lg">Import Website</h3>
+                <p className="text-indigo-100 text-xs">Crawl up to 15 pages</p>
+              </div>
+            </div>
+            <Plus className="w-5 h-5 text-indigo-100 group-hover:text-white" />
+          </button>
+
           <div
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
@@ -231,10 +283,9 @@ export default function KnowledgePage() {
               Best Practices
             </h4>
             <ul className="space-y-2 text-xs text-amber-700/80 dark:text-amber-500/80 leading-relaxed">
-              <li>• Upload detailed FAQs for better customer support</li>
-              <li>• Provide office policies and service descriptions</li>
-              <li>• Keep documents under 10MB for optimal processing</li>
-              <li>• Ensure text in PDFs is searchable (not scanned images)</li>
+              <li>• Crawl your website to auto-learn services</li>
+              <li>• Upload detailed FAQs for specific questions</li>
+              <li>• Keep uploaded documents under 10MB</li>
             </ul>
           </div>
         </div>
@@ -393,6 +444,89 @@ export default function KnowledgePage() {
           </div>
         </div>
       )}
+      {/* Import Website Modal */}
+      {showImportModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <Globe className="w-6 h-6 text-indigo-600" />
+                Import from Website
+              </h3>
+              <button
+                onClick={() => { setShowImportModal(false); setImportUrl(''); }}
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+                  Enter your business URL (e.g., https://my-clinic.com).
+                  We will crawl up to 15 pages to extract services, FAQs, and contact info.
+                </p>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Website URL
+                </label>
+                <input
+                  type="url"
+                  value={importUrl}
+                  onChange={(e) => setImportUrl(e.target.value)}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all text-slate-800 dark:text-white"
+                  placeholder="https://example.com"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 pt-4">
+                <button
+                  onClick={() => { setShowImportModal(false); setImportUrl(''); }}
+                  disabled={importing}
+                  className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl font-medium hover:bg-slate-200 dark:hover:bg-slate-600 transition-all disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleImportUrl}
+                  disabled={importing || !importUrl.trim()}
+                  className="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {importing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {importing ? 'Deep Crawling...' : 'Start Crawling'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
-}
+
+  function handleImportUrl() {
+    if (!businessId || !importUrl.trim()) return;
+
+    let finalUrl = importUrl.trim();
+    if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+      finalUrl = 'https://' + finalUrl;
+    }
+
+    setImporting(true);
+    // Use a toast or status indicator here if possible, but for now we block the modal
+    apiClient.post(`/businesses/${businessId}/knowledge/import-url`, {
+      url: finalUrl
+    }).then(res => {
+      if (res.data.success) {
+        loadSources(businessId);
+        setShowImportModal(false);
+        setImportUrl('');
+        const count = res.data.scraped_data?.pages_scraped || 0;
+        alert(`Success! The AI crawled ${count} pages from your website.`);
+      }
+    }).catch(err => {
+      console.error('Import URL error:', err);
+      alert('Failed to crawl website. Ensure it is accessible and not blocking bots.');
+    }).finally(() => {
+      setImporting(false);
+    });
+  }

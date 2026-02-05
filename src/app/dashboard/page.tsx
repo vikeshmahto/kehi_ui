@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { PhoneCall, Calendar, CheckCircle, TrendingUp, Phone, Clock, Users, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { dashboardService } from '@/lib/api';
+import TierLimitsCard from '@/components/dashboard/TierLimitsCard';
 
 export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [businessName, setBusinessName] = useState('');
+  const [businessId, setBusinessId] = useState<string>('');
 
   const handleSync = async () => {
     try {
@@ -50,6 +52,7 @@ export default function DashboardPage() {
           const business = JSON.parse(storedInfo);
           const bizId = business.id || business._id || business.business_id;
           setBusinessName(business.name || 'Your Business');
+          setBusinessId(bizId);
 
           if (!bizId) {
             console.error('No business ID found:', business);
@@ -263,6 +266,13 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Tier Limits */}
+      {businessId && (
+        <div className="animate-fadeIn">
+          <TierLimitsCard businessId={businessId} />
+        </div>
+      )}
 
       {/* Two Column Layout */}
       <div className="grid lg:grid-cols-2 gap-8">

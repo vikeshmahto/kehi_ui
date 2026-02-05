@@ -116,9 +116,11 @@ export default function SignupPage() {
     try {
       const response = await twilioService.searchNumbers(areaCode);
       if (response && response.numbers) {
-        setAvailableNumbers(response.numbers);
-      } else {
-        setSearchError('No numbers found for this area code.');
+        if (response.numbers.length === 0) {
+          setSearchError('No numbers found. Please try a different area code near your location.');
+        } else {
+          setAvailableNumbers(response.numbers);
+        }
       }
     } catch (err) {
       console.error('Search failed', err);

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { ToastProvider } from "@/components/ui/ToastProvider";
 
 export const metadata: Metadata = {
   title: "KEHi AI Secretary - Your Smart Appointment Assistant",
@@ -21,7 +20,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-import { ThemeProvider } from "@/components/ThemeProvider";
+import Providers from "@/components/Providers";
 
 export default function RootLayout({
   children,
@@ -35,13 +34,11 @@ export default function RootLayout({
         <meta name="theme-color" content="#2563eb" />
       </head>
       <body className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
-        <ThemeProvider defaultTheme="dark">
-          <ToastProvider>
-            <div className="min-h-screen-safe bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-              {children}
-            </div>
-          </ToastProvider>
-        </ThemeProvider>
+        <Providers>
+          <div className="min-h-screen-safe bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+            {children}
+          </div>
+        </Providers>
       </body>
     </html>
   );

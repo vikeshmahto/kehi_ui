@@ -52,7 +52,7 @@ const navigationByRole: Record<string, NavItem[]> = {
   owner: [
     { name: 'Owner Dashboard', href: '/dashboard/owner-page', icon: LayoutDashboard },
     { name: 'All Businesses', href: '/dashboard/owner-businesses', icon: Building2 },
-    { name: 'Add Agent/Business', href: '/dashboard/owner-add-agent', icon: Users },
+    // { name: 'Add Agent/Business', href: '/dashboard/owner-add-agent', icon: Users },
     { name: 'Appointments', href: '/dashboard/owner-appointments', icon: CalendarCheck },
     { name: 'Call Logs', href: '/dashboard/owner-calls', icon: PhoneCall },
     { name: 'DNC List', href: '/dashboard/dnc', icon: ShieldX },
@@ -80,6 +80,7 @@ const navigationByRole: Record<string, NavItem[]> = {
     { name: 'Integrations', href: '/dashboard/integrations', icon: Link2 },
     { name: 'Appointments', href: '/dashboard/appointments', icon: CalendarCheck },
     { name: 'Call Logs', href: '/dashboard/calls', icon: PhoneCall },
+    { name: 'Link Tracking', href: '/dashboard/link-tracking', icon: Link2 },
     { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
     { name: 'HIPAA Compliance', href: '/dashboard/hipaa', icon: Shield },
     { name: 'Departments', href: '/dashboard/departments', icon: Building2 },

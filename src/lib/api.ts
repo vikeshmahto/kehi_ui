@@ -126,6 +126,10 @@ export const ownerService = {
     const response = await apiClient.get('/owner/businesses', { params });
     return response.data;
   },
+  async getBusiness(businessId: string) {
+    const response = await apiClient.get(`/owner/businesses/${businessId}`);
+    return response.data;
+  },
   async updateBusiness(businessId: string, data: any) {
     const response = await apiClient.patch(`/owner/businesses/${businessId}`, data);
     return response.data;
