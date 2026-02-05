@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Users, Plus, Edit2, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
-import { staffService } from '@/lib/api';
+import { Users, Plus, Edit2, Trash2, ToggleLeft, ToggleRight, MapPin, CheckSquare, Square } from 'lucide-react';
+import { staffService, locationService } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
@@ -17,13 +17,15 @@ interface StaffMember {
   created_at: string;
   last_login: string | null;
   business_name: string;
+  location_ids?: number[];
 }
 
 export default function StaffManagementPage() {
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newStaff, setNewStaff] = useState({ name: '', email: '', businessId: '' });
+  const [locations, setLocations] = useState<any[]>([]);
+  const [newStaff, setNewStaff] = useState({ name: '', email: '', businessId: '', locationIds: [] as number[] });
   const { showToast } = useToast();
 
   // Get agent ID from localStorage
@@ -72,7 +74,17 @@ export default function StaffManagementPage() {
 
   useEffect(() => {
     fetchStaff();
+    fetchLocations();
   }, []);
+
+  const fetchLocations = async () => {
+    try {
+      const data = await locationService.list();
+      setLocations(data);
+    } catch (err) {
+      console.error('Failed to load locations', err);
+    }
+  };
 
   const fetchStaff = async () => {
     const agentId = getAgentId();
@@ -107,7 +119,7 @@ export default function StaffManagementPage() {
         'success'
       );
       setIsAddModalOpen(false);
-      setNewStaff({ name: '', email: '', businessId: '' });
+      setNewStaff({ name: '', email: '', businessId: '', locationIds: [] });
       fetchStaff();
     } catch (err: any) {
       showToast(err.response?.data?.error || 'Failed to add staff', 'error');
@@ -137,97 +149,118 @@ export default function StaffManagementPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-8 animate-fadeIn pb-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Staff Management</h1>
-          <p className="text-gray-600">Manage your staff members and their permissions</p>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Staff Management</h1>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">Manage your staff members and their permissions</p>
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
+          className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 font-bold uppercase tracking-wider text-sm"
         >
           <Plus className="w-5 h-5" />
-          Add Staff
+          Add Staff Member
         </button>
       </div>
 
       {isLoading ? (
-        <LoadingSpinner size="lg" text="Loading staff..." />
+        <div className="flex items-center justify-center py-20">
+          <LoadingSpinner size="lg" text="Loading staff..." />
+        </div>
       ) : staffList.length === 0 ? (
-        <EmptyState
-          icon={<Users className="w-12 h-12" />}
-          title="No staff members yet"
-          description="Add staff members to help manage your business"
-          action={
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
-            >
-              Add Your First Staff Member
-            </button>
-          }
-        />
+        <div className="bg-white dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <EmptyState
+            icon={<Users className="w-16 h-16 text-slate-300 dark:text-slate-700 mx-auto mb-6" />}
+            title="No staff members yet"
+            description="Add staff members to help manage your business"
+            action={
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="px-8 py-4 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-black uppercase tracking-widest text-sm shadow-xl shadow-blue-500/30"
+              >
+                Add Your First Staff Member
+              </button>
+            }
+          />
+        </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {staffList.map((staff) => (
-            <div key={staff.staff_id} className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-              <div className="flex items-start justify-between mb-4">
+            <div key={staff.staff_id} className="group overflow-hidden bg-white dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+              <div className="flex items-start justify-between mb-6">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 text-lg">{staff.name}</h3>
-                  <p className="text-sm text-gray-500">{staff.email}</p>
+                  <h3 className="font-black text-slate-900 dark:text-white text-lg tracking-tight mb-1">{staff.name}</h3>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{staff.email}</p>
                 </div>
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${staff.status === 'active'
-                    ? 'bg-green-100 text-green-700'
+                  className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.1em] border ${staff.status === 'active'
+                    ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800'
                     : staff.status === 'pending'
-                      ? 'bg-yellow-100 text-yellow-700'
-                      : 'bg-gray-100 text-gray-700'
+                      ? 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-100 dark:border-slate-700'
                     }`}
                 >
                   {staff.status}
                 </span>
               </div>
 
-              <div className="space-y-2 mb-4 text-sm">
-                <div>
-                  <span className="text-gray-500">Business:</span>
-                  <p className="font-medium text-gray-900">{staff.business_name}</p>
+              <div className="space-y-4 mb-8">
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Business</span>
+                  <p className="text-sm font-bold text-slate-700 dark:text-slate-300 truncate max-w-[140px]">{staff.business_name}</p>
                 </div>
-                <div>
-                  <span className="text-gray-500">Added:</span>
-                  <p className="font-medium text-gray-900">
-                    {new Date(staff.created_at).toLocaleDateString()}
-                  </p>
-                </div>
-                {staff.last_login && (
-                  <div>
-                    <span className="text-gray-500">Last Login:</span>
-                    <p className="font-medium text-gray-900">
-                      {new Date(staff.last_login).toLocaleDateString()}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Joined</span>
+                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                      {new Date(staff.created_at).toLocaleDateString()}
                     </p>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Last seen</span>
+                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                      {staff.last_login ? new Date(staff.last_login).toLocaleDateString() : 'Never'}
+                    </p>
+                  </div>
+                </div>
+
+                {staff.location_ids && staff.location_ids.length > 0 && (
+                  <div className="p-3 rounded-2xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20">
+                    <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest block mb-1">Assigned Locations</span>
+                    <div className="flex flex-wrap gap-1">
+                      {staff.location_ids.map(locId => {
+                        const loc = locations.find(l => l.id === locId);
+                        return loc ? (
+                          <span key={locId} className="px-2 py-0.5 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-400 rounded-lg border border-slate-100 dark:border-slate-700">
+                            {loc.name}
+                          </span>
+                        ) : null;
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex gap-2 pt-4 border-t border-gray-200">
+              <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/50">
                 <button
                   onClick={() => handleToggleStatus(staff.staff_id)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold text-xs uppercase tracking-widest border border-slate-200 dark:border-slate-700"
                   title={staff.status === 'active' ? 'Deactivate' : 'Activate'}
                 >
                   {staff.status === 'active' ? (
-                    <ToggleRight className="w-4 h-4" />
+                    <><ToggleRight className="w-5 h-5 text-blue-500" /> ACTIVE</>
                   ) : (
-                    <ToggleLeft className="w-4 h-4" />
+                    <><ToggleLeft className="w-5 h-5" /> INACTIVE</>
                   )}
                 </button>
                 <button
                   onClick={() => handleDeleteStaff(staff.staff_id, staff.name)}
-                  className="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                  className="px-4 py-3 bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/20 transition-all border border-red-100 dark:border-red-900/20"
                   title="Delete staff"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -244,29 +277,67 @@ export default function StaffManagementPage() {
       >
         <form onSubmit={handleAddStaff} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
               Full Name
             </label>
             <input
               type="text"
               value={newStaff.name}
               onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-800 dark:text-white"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
               Email Address
             </label>
             <input
               type="email"
               value={newStaff.email}
               onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-800 dark:text-white"
               required
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-widest">
+              Assign to Locations
+            </label>
+            <div className="space-y-2 max-h-48 overflow-y-auto p-1 bg-slate-50 dark:bg-slate-800/20 rounded-xl border border-slate-100 dark:border-slate-800">
+              {locations.length === 0 ? (
+                <p className="text-xs text-slate-500 italic p-3">No locations found. Add locations first.</p>
+              ) : (
+                locations.map((loc) => (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => {
+                      const ids = newStaff.locationIds.includes(loc.id)
+                        ? newStaff.locationIds.filter(id => id !== loc.id)
+                        : [...newStaff.locationIds, loc.id];
+                      setNewStaff({ ...newStaff, locationIds: ids });
+                    }}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all ${newStaff.locationIds.includes(loc.id)
+                      ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400'
+                      : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-500'
+                      }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MapPin className="w-4 h-4" />
+                      <span className="text-sm font-bold">{loc.name}</span>
+                    </div>
+                    {newStaff.locationIds.includes(loc.id) ? (
+                      <CheckSquare className="w-5 h-5 text-blue-500" />
+                    ) : (
+                      <Square className="w-5 h-5 opacity-20" />
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
           </div>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

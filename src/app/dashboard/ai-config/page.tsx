@@ -166,8 +166,8 @@ export default function AIConfigPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">AI Voice Configuration</h1>
-          <p className="text-gray-600 text-sm md:text-base">Customize your AI secretary's voice, tone, and greetings</p>
+          <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tight">AI Voice Configuration</h1>
+          <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base font-medium">Customize your AI secretary's voice, tone, and greetings</p>
         </div>
         <button
           onClick={handleTestGreeting}
@@ -194,76 +194,80 @@ export default function AIConfigPage() {
       )}
 
       {/* Greetings Section */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Phone className="w-6 h-6 text-blue-600" />
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6 flex items-center gap-3 uppercase tracking-wider">
+          <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+            <Phone className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          </div>
           Greeting Messages
         </h2>
 
         <div className="space-y-6">
           {/* Welcome Greeting */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Welcome Greeting (Business Hours)
             </label>
             <textarea
               value={config.welcomeGreeting}
               onChange={(e) => handleChange('welcomeGreeting', e.target.value)}
               rows={3}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
               placeholder="Thank you for calling..."
             />
-            <p className="text-xs text-gray-500 mt-1">This message plays when patients call during business hours</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">This message plays when patients call during business hours</p>
           </div>
 
           {/* After Hours Greeting */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               After-Hours Greeting
             </label>
             <textarea
               value={config.afterHoursGreeting}
               onChange={(e) => handleChange('afterHoursGreeting', e.target.value)}
               rows={3}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
               placeholder="We are currently closed..."
             />
           </div>
 
           {/* Holiday Greeting */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Holiday Greeting
             </label>
             <textarea
               value={config.holidayGreeting}
               onChange={(e) => handleChange('holidayGreeting', e.target.value)}
               rows={2}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
               placeholder="Our office is closed for the holiday..."
             />
-            <p className="text-xs text-gray-500 mt-1">Use [DATE] placeholder for dynamic date insertion</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">Use [DATE] placeholder for dynamic date insertion</p>
           </div>
         </div>
       </div>
 
       {/* Voice Persona Section */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Volume2 className="w-6 h-6 text-purple-600" />
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6 flex items-center gap-3 uppercase tracking-wider">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
+            <Volume2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+          </div>
           Voice Persona
         </h2>
 
         <div className="grid md:grid-cols-3 gap-6">
           {/* Tone */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Tone
             </label>
             <select
               value={config.tone}
               onChange={(e) => handleChange('tone', e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
             >
               <option value="formal">Formal</option>
               <option value="professional">Professional</option>
@@ -274,13 +278,13 @@ export default function AIConfigPage() {
 
           {/* Pacing */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Speaking Pace
             </label>
             <select
               value={config.pacing}
               onChange={(e) => handleChange('pacing', e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
             >
               <option value="slow">Slow</option>
               <option value="medium">Medium</option>
@@ -290,13 +294,13 @@ export default function AIConfigPage() {
 
           {/* Formality */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Formality Level
             </label>
             <select
               value={config.formality}
               onChange={(e) => handleChange('formality', e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
             >
               <option value="veryFormal">Very Formal</option>
               <option value="balanced">Balanced</option>
@@ -307,94 +311,94 @@ export default function AIConfigPage() {
       </div>
 
       {/* Pronunciation Guide Section */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">Pronunciation Guide</h2>
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-wider">Pronunciation Guide</h2>
 
         <div className="space-y-6">
           {/* Business Name */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Business Name Pronunciation
             </label>
             <input
               type="text"
               value={config.businessNamePronunciation}
               onChange={(e) => handleChange('businessNamePronunciation', e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
               placeholder="e.g., A-B-C Dental Clinic"
             />
           </div>
 
           {/* Doctor Names */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Doctor/Staff Names Pronunciation
             </label>
             <textarea
               value={config.doctorNamesPronunciation}
               onChange={(e) => handleChange('doctorNamesPronunciation', e.target.value)}
               rows={4}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
               placeholder="One per line: Dr. John Doe: Doctor John Doe"
             />
-            <p className="text-xs text-gray-500 mt-1">Format: Name: Pronunciation (one per line)</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">Format: Name: Pronunciation (one per line)</p>
           </div>
 
           {/* Custom Terms */}
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Medical/Technical Terms
             </label>
             <textarea
               value={config.customTerms}
               onChange={(e) => handleChange('customTerms', e.target.value)}
               rows={4}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
               placeholder="term: pronunciation (one per line)"
             />
-            <p className="text-xs text-gray-500 mt-1">Format: term: pronunciation (one per line)</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">Format: term: pronunciation (one per line)</p>
           </div>
         </div>
       </div>
 
       {/* Department-Specific Greetings */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <h2 className="text-xl font-bold text-gray-900 mb-6">Department-Specific Greetings</h2>
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm">
+        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-wider">Department-Specific Greetings</h2>
 
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Front Desk
             </label>
             <textarea
               value={config.departmentGreetings.frontDesk}
               onChange={(e) => handleDepartmentChange('frontDesk', e.target.value)}
               rows={2}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Billing
             </label>
             <textarea
               value={config.departmentGreetings.billing}
               onChange={(e) => handleDepartmentChange('billing', e.target.value)}
               rows={2}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
+            <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">
               Appointments
             </label>
             <textarea
               value={config.departmentGreetings.appointments}
               onChange={(e) => handleDepartmentChange('appointments', e.target.value)}
               rows={2}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none dark:text-white font-medium"
             />
           </div>
         </div>

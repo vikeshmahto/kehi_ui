@@ -75,11 +75,11 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-500">
       <Sidebar />
-      <div className="lg:ml-64">
+      <div className="lg:ml-64 relative min-h-screen flex flex-col">
         <DashboardHeader />
-        <main className="p-6">
+        <main className="p-6 md:p-8 flex-1">
           {children}
         </main>
       </div>

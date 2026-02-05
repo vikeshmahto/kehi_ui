@@ -1,13 +1,33 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { PhoneCall, Calendar, CheckCircle, TrendingUp, Phone, Clock, Users, AlertCircle, Loader2 } from 'lucide-react';
+import { PhoneCall, Calendar, CheckCircle, TrendingUp, Phone, Clock, Users, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { dashboardService } from '@/lib/api';
+import TierLimitsCard from '@/components/dashboard/TierLimitsCard';
 
 export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [businessName, setBusinessName] = useState('');
+  const [businessId, setBusinessId] = useState<string>('');
+
+  const handleSync = async () => {
+    try {
+      setIsSyncing(true);
+      const storedInfo = localStorage.getItem('business_info');
+      if (storedInfo) {
+        const business = JSON.parse(storedInfo);
+        const bizId = business.id || business._id || business.business_id;
+        await dashboardService.syncCalls(bizId, 168); // Sync last 7 days
+        // Reload page to reflect changes
+        window.location.reload();
+      }
+    } catch (err) {
+      console.error('Sync failed', err);
+      setIsSyncing(false);
+    }
+  };
 
   const [stats, setStats] = useState({
     callsToday: 0,
@@ -32,6 +52,7 @@ export default function DashboardPage() {
           const business = JSON.parse(storedInfo);
           const bizId = business.id || business._id || business.business_id;
           setBusinessName(business.name || 'Your Business');
+          setBusinessId(bizId);
 
           if (!bizId) {
             console.error('No business ID found:', business);
@@ -149,123 +170,171 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fadeIn pb-10">
       {/* Welcome Section */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Welcome Back{businessName ? `, ${businessName}` : ''}!
-        </h1>
-        <p className="text-gray-600">Here's what's happening with your AI Secretary today</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white mb-2 tracking-tight">
+            Welcome Back{businessName ? `, ${businessName}` : ''}!
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">Here's your business activity at a glance</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSync}
+            disabled={isSyncing}
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-2xl transition-all shadow-lg hover:shadow-blue-500/30 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95 duration-200"
+          >
+            <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+            <span className="font-bold text-sm">{isSyncing ? 'Syncing...' : 'Sync Data'}</span>
+          </button>
+
+          <div className="flex items-center gap-3 bg-white/50 dark:bg-slate-800/50 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Live Dashboard</span>
+          </div>
+        </div>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Calls Today */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-              <PhoneCall className="w-6 h-6 text-blue-600" />
-            </div>
-            <span className="text-sm font-semibold text-green-600">{stats.callsChange}</span>
+        <div className="group relative overflow-hidden bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+            <PhoneCall className="w-20 h-20 -rotate-12" />
           </div>
-          <h3 className="text-3xl font-bold text-gray-900 mb-1">{stats.callsToday}</h3>
-          <p className="text-sm text-gray-600">Calls Today</p>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center border border-blue-100 dark:border-blue-800">
+                <PhoneCall className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-xs font-bold text-green-600 dark:text-green-400 border border-green-100 dark:border-green-800">{stats.callsChange}</span>
+            </div>
+            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-1">{stats.callsToday}</h3>
+            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Calls Today</p>
+          </div>
         </div>
 
         {/* Appointments */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-purple-600" />
-            </div>
-            <span className="text-sm font-semibold text-green-600">{stats.appointmentsChange}</span>
+        <div className="group relative overflow-hidden bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Calendar className="w-20 h-20 -rotate-12" />
           </div>
-          <h3 className="text-3xl font-bold text-gray-900 mb-1">{stats.appointmentsToday}</h3>
-          <p className="text-sm text-gray-600">Appointments Booked</p>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center border border-purple-100 dark:border-purple-800">
+                <Calendar className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-xs font-bold text-green-600 dark:text-green-400 border border-green-100 dark:border-green-800">{stats.appointmentsChange}</span>
+            </div>
+            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-1">{stats.appointmentsToday}</h3>
+            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Appointments</p>
+          </div>
         </div>
 
         {/* Total Patients */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-              <Users className="w-6 h-6 text-green-600" />
-            </div>
-            <span className="text-sm font-semibold text-green-600">{stats.patientsChange}</span>
+        <div className="group relative overflow-hidden bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Users className="w-20 h-20 -rotate-12" />
           </div>
-          <h3 className="text-3xl font-bold text-gray-900 mb-1">{stats.totalPatients}</h3>
-          <p className="text-sm text-gray-600">Total Patients</p>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-800">
+                <Users className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-xs font-bold text-green-600 dark:text-green-400 border border-green-100 dark:border-green-800">{stats.patientsChange}</span>
+            </div>
+            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-1">{stats.totalPatients}</h3>
+            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Total Patients</p>
+          </div>
         </div>
 
         {/* Avg Call Duration */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center">
-              <Clock className="w-6 h-6 text-orange-600" />
-            </div>
-            <span className="text-sm font-semibold text-red-600">{stats.durationChange}</span>
+        <div className="group relative overflow-hidden bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Clock className="w-20 h-20 -rotate-12" />
           </div>
-          <h3 className="text-3xl font-bold text-gray-900 mb-1">{stats.avgCallDuration}</h3>
-          <p className="text-sm text-gray-600">Avg Call Duration</p>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center border border-orange-100 dark:border-orange-800">
+                <Clock className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-900/20 text-xs font-bold text-red-600 dark:text-red-400 border border-red-100 dark:border-red-800">{stats.durationChange}</span>
+            </div>
+            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-1">{stats.avgCallDuration}</h3>
+            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Avg Duration</p>
+          </div>
         </div>
       </div>
 
+      {/* Tier Limits */}
+      {businessId && (
+        <div className="animate-fadeIn">
+          <TierLimitsCard businessId={businessId} />
+        </div>
+      )}
+
       {/* Two Column Layout */}
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-2 gap-8">
         {/* Recent Calls */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-900">Recent Calls</h2>
-            <Link href="/dashboard/calls" className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+        <div className="bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Recent Activity</h2>
+            <Link href="/dashboard/calls" className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-blue-600 dark:text-blue-400 hover:scale-105 transition-transform">
               View All
             </Link>
           </div>
 
           <div className="space-y-4">
             {recentCalls.map((call) => (
-              <div key={call.id} className="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-all">
+              <div key={call.id} className="flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                    <Phone className="w-5 h-5 text-blue-600" />
+                  <div className="w-12 h-12 rounded-2xl bg-blue-100/50 dark:bg-blue-900/20 flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                    <Phone className="w-6 h-6 text-blue-600 dark:text-blue-400 group-hover:text-white transition-colors" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">{call.caller}</p>
-                    <p className="text-sm text-gray-500">{call.time} • {call.duration}</p>
+                    <p className="font-bold text-slate-900 dark:text-white">{call.caller}</p>
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{call.time} • {call.duration}</p>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${call.outcome === 'Booked' ? 'bg-green-100 text-green-700' :
-                  call.outcome === 'Transferred' ? 'bg-blue-100 text-blue-700' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
-                  {call.outcome}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border ${call.outcome === 'Booked' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' :
+                    call.outcome === 'Transferred' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-100 dark:border-blue-800' :
+                      'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                    }`}>
+                    {call.outcome}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
         {/* Upcoming Appointments */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-900">Upcoming Appointments</h2>
-            <Link href="/dashboard/appointments" className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-              View All
+        <div className="bg-card dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Timeline</h2>
+            <Link href="/dashboard/appointments" className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-blue-600 dark:text-blue-400 hover:scale-105 transition-transform">
+              Full Schedule
             </Link>
           </div>
 
           <div className="space-y-4">
             {upcomingAppointments.map((apt) => (
-              <div key={apt.id} className="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-all">
+              <div key={apt.id} className="flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-purple-600" />
+                  <div className="w-12 h-12 rounded-2xl bg-purple-100/50 dark:bg-purple-900/20 flex items-center justify-center group-hover:bg-purple-600 transition-colors">
+                    <Calendar className="w-6 h-6 text-purple-600 dark:text-purple-400 group-hover:text-white transition-colors" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">{apt.patient}</p>
-                    <p className="text-sm text-gray-500">{apt.time}</p>
-                    <p className="text-xs text-gray-400">{apt.reason}</p>
+                    <p className="font-bold text-slate-900 dark:text-white">{apt.patient}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{apt.time}</p>
+                    </div>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${apt.status === 'Confirmed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border ${apt.status === 'Confirmed' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' : 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800'
                   }`}>
                   {apt.status}
                 </span>
@@ -275,31 +344,40 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl">
-        <h2 className="text-2xl font-bold mb-4">Quick Actions</h2>
-        <div className="grid md:grid-cols-3 gap-4">
-          <Link
-            href="/dashboard/ai-config"
-            className="bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-xl p-4 transition-all flex items-center gap-3"
-          >
-            <Phone className="w-6 h-6" />
-            <span className="font-semibold">Configure AI Voice</span>
-          </Link>
-          <Link
-            href="/dashboard/services"
-            className="bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-xl p-4 transition-all flex items-center gap-3"
-          >
-            <CheckCircle className="w-6 h-6" />
-            <span className="font-semibold">Manage Services</span>
-          </Link>
-          <Link
-            href="/dashboard/schedule"
-            className="bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-xl p-4 transition-all flex items-center gap-3"
-          >
-            <Clock className="w-6 h-6" />
-            <span className="font-semibold">Update Schedule</span>
-          </Link>
+      {/* Modern CTA Section */}
+      <div className="relative group overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-[2.5rem] p-10 text-white shadow-2xl border border-white/10 transition-all duration-500 hover:shadow-blue-500/20">
+        {/* Animated Background blobs */}
+        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-white/10 rounded-full blur-[80px] group-hover:scale-110 transition-transform duration-700"></div>
+        <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-80 h-80 bg-blue-400/20 rounded-full blur-[80px] group-hover:scale-110 transition-transform duration-700"></div>
+
+        <div className="relative z-10">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-xl">
+              <h2 className="text-4xl font-black mb-4 flex items-center gap-4">
+                <TrendingUp className="w-10 h-10" />
+                Power Up Your Business
+              </h2>
+              <p className="text-lg text-blue-100 font-medium">
+                Optimize your AI receptionist, add new services, or fine-tune your schedule to maximize efficiency and customer satisfaction.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/dashboard/ai-config"
+                className="bg-white/20 hover:bg-white/30 backdrop-blur-xl px-6 py-4 rounded-2xl transition-all flex items-center gap-3 font-black uppercase tracking-wider text-sm border border-white/20 whitespace-nowrap"
+              >
+                <Phone className="w-5 h-5" />
+                Configure AI
+              </Link>
+              <Link
+                href="/dashboard/services"
+                className="bg-white text-blue-700 hover:bg-blue-50 px-6 py-4 rounded-2xl transition-all flex items-center gap-3 font-black uppercase tracking-wider text-sm shadow-xl whitespace-nowrap"
+              >
+                <CheckCircle className="w-5 h-5" />
+                Add Services
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Phone, Search, Filter, Download, Eye, PhoneCall, Clock, User, Loader2 } from 'lucide-react';
+import { Phone, Search, Filter, Download, Eye, PhoneCall, Clock, User, Loader2, CheckCircle } from 'lucide-react';
 import { dashboardService } from '@/lib/api';
 
 interface Call {
@@ -67,8 +67,8 @@ export default function CallLogsPage() {
               caller: c.phone_number || c.caller_phone || '',
               // Prioritize patient name, then fallback
               callerName: c.patient_name || c.caller_name || c.caller_phone || 'Unknown Caller',
-              time: c.start_time ? new Date(c.start_time).toLocaleString() : 'Unknown',
-              duration: formatDuration(c.duration_seconds || 0),
+              time: (c.started_at || c.start_time) ? new Date(c.started_at || c.start_time).toLocaleString() : 'Unknown',
+              duration: formatDuration(c.duration_seconds || c.call_duration || 0),
               outcome: mapOutcome(c.outcome),
               transcript: c.transcript || c.summary,
               appointmentBooked: c.outcome === 'booked',
@@ -114,116 +114,118 @@ export default function CallLogsPage() {
   const getOutcomeColor = (outcome: string) => {
     switch (outcome) {
       case 'Booked':
-        return 'bg-green-100 text-green-700';
+        return 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20';
       case 'Transferred':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20';
       case 'FAQ':
-        return 'bg-purple-100 text-purple-700';
+        return 'bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-500/20';
       case 'Voicemail':
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
       case 'Failed':
-        return 'bg-red-100 text-red-700';
+        return 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20';
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
     }
   };
 
   return (
-    <div className="max-w-7xl space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Call Logs</h1>
-          <p className="text-gray-600">View all calls handled by your AI secretary</p>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Call logs</h1>
+          <p className="text-slate-500 dark:text-slate-400 font-medium italic">Review conversations and outcomes handled by your AI agent</p>
         </div>
-        <button className="flex items-center gap-2 px-6 py-3 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition-all">
+        <button className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
           <Download className="w-5 h-5" />
-          Export CSV
+          Export Dataset
         </button>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
+      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
         <div className="grid md:grid-cols-2 gap-4">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-slate-600" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by phone or name..."
-              className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+              placeholder="Search by phone, name or transcript..."
+              className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[11px] font-black uppercase tracking-widest focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400"
             />
           </div>
 
           {/* Filter by Outcome */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-gray-400" />
-            <select
-              value={filterOutcome}
-              onChange={(e) => setFilterOutcome(e.target.value)}
-              className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-            >
-              <option value="all">All Outcomes</option>
-              <option value="Booked">Booked</option>
-              <option value="Transferred">Transferred</option>
-              <option value="FAQ">FAQ</option>
-              <option value="Voicemail">Voicemail</option>
-              <option value="Failed">Failed</option>
-            </select>
+          <div className="flex items-center gap-4">
+            <div className="flex-1 relative">
+              <Filter className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-slate-600" />
+              <select
+                value={filterOutcome}
+                onChange={(e) => setFilterOutcome(e.target.value)}
+                className="w-full pl-14 pr-10 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[11px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white cursor-pointer"
+              >
+                <option value="all">Global Outcomes</option>
+                <option value="Booked">Confirmed Bookings</option>
+                <option value="Transferred">Live Transfers</option>
+                <option value="FAQ">AI Information Assistance</option>
+                <option value="Voicemail">Voicemail Capture</option>
+                <option value="Failed">Technical Failure</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Calls List */}
-      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+      <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Caller</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Time</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Duration</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Outcome</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Client Identity</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Call Timestamp</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Duration</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">Outcome</th>
+                <th className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest text-right">Insight</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
               {filteredCalls.map((call) => (
-                <tr key={call.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                        <User className="w-5 h-5 text-blue-600" />
+                <tr key={call.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                  <td className="px-8 py-5">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-blue-500/5 flex items-center justify-center border border-blue-500/10 group-hover:scale-110 transition-transform">
+                        <User className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-900">{call.callerName || 'Unknown'}</p>
-                        <p className="text-sm text-gray-500">{call.caller}</p>
+                        <p className="font-black text-slate-950 dark:text-white uppercase tracking-tight">{call.callerName || 'Unknown Caller'}</p>
+                        <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{call.caller}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Clock className="w-4 h-4" />
+                  <td className="px-8 py-5">
+                    <div className="flex items-center gap-2.5 text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
+                      <Clock className="w-3.5 h-3.5 text-blue-500" />
                       {call.time}
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="text-sm text-gray-600">{call.duration}</span>
+                  <td className="px-8 py-5">
+                    <span className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">{call.duration}</span>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getOutcomeColor(call.outcome)}`}>
+                  <td className="px-8 py-5">
+                    <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${getOutcomeColor(call.outcome)}`}>
                       {call.outcome}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-8 py-5 text-right">
                     <button
                       onClick={() => setSelectedCall(call)}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold hover:bg-blue-100 transition-all"
+                      className="inline-flex items-center gap-2 px-6 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-105"
                     >
-                      <Eye className="w-4 h-4" />
-                      View
+                      <Eye className="w-3.5 h-3.5" />
+                      Record
                     </button>
                   </td>
                 </tr>
@@ -232,33 +234,34 @@ export default function CallLogsPage() {
           </table>
 
           {filteredCalls.length === 0 && (
-            <div className="text-center py-12">
-              <PhoneCall className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500">No calls found matching your criteria</p>
+            <div className="text-center py-24 border-2 border-dashed border-slate-50 dark:border-slate-800/50 rounded-[2.5rem] m-8">
+              <PhoneCall className="w-16 h-16 text-slate-100 dark:text-slate-800 mx-auto mb-6" />
+              <p className="text-sm font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">No matching call records found</p>
+              <p className="text-xs font-bold text-slate-300 dark:text-slate-700 italic mt-2">Historical data may still be processing</p>
             </div>
           )}
         </div>
 
         {/* Pagination Controls */}
-        <div className="px-6 py-4 flex items-center justify-between border-t border-gray-100">
-          <div className="text-sm text-gray-500">
-            Showing <span className="font-medium">{calls.length}</span> of <span className="font-medium">{pagination?.total || 0}</span> results
+        <div className="px-8 py-6 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/40 backdrop-blur-md">
+          <div className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">
+            Found <span className="text-slate-900 dark:text-white">{calls.length}</span> datasets in <span className="text-slate-900 dark:text-white">{pagination?.total || 0}</span> logs
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-4">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="px-4 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm"
             >
               Previous
             </button>
-            <span className="px-4 py-2 text-sm font-medium border rounded-lg bg-gray-50">
+            <div className="px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.15em] border border-blue-500/30 dark:border-blue-500/20 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)] min-w-[120px] text-center">
               Page {currentPage} of {pagination?.totalPages || 1}
-            </span>
+            </div>
             <button
               onClick={() => setCurrentPage(p => Math.min(pagination?.totalPages || 1, p + 1))}
               disabled={currentPage >= (pagination?.totalPages || 1)}
-              className="px-4 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm"
             >
               Next
             </button>
@@ -268,60 +271,65 @@ export default function CallLogsPage() {
 
       {/* Call Detail Modal */}
       {selectedCall && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-bold text-gray-900">Call Details</h3>
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between mb-8">
+              <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Call Insight</h3>
               <button
                 onClick={() => setSelectedCall(null)}
-                className="px-4 py-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition-all"
+                className="px-6 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-all font-black"
               >
-                Close
+                Dismiss
               </button>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-8">
               {/* Caller Info */}
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid md:grid-cols-2 gap-8 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-800">
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">Caller</p>
-                  <p className="text-lg font-bold text-gray-900">{selectedCall.callerName || 'Unknown'}</p>
-                  <p className="text-sm text-gray-500">{selectedCall.caller}</p>
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Subject</p>
+                  <p className="text-xl font-black text-slate-900 dark:text-white tracking-tight uppercase">{selectedCall.callerName || 'Unknown Identity'}</p>
+                  <p className="text-xs font-bold text-blue-600 dark:text-blue-400 mt-1">{selectedCall.caller}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">Outcome</p>
-                  <span className={`inline-block px-4 py-2 rounded-xl text-sm font-semibold ${getOutcomeColor(selectedCall.outcome)}`}>
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Operation Result</p>
+                  <span className={`inline-block px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border ${getOutcomeColor(selectedCall.outcome)}`}>
                     {selectedCall.outcome}
                   </span>
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid md:grid-cols-2 gap-8">
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">Time</p>
-                  <p className="text-gray-900">{selectedCall.time}</p>
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Session Start</p>
+                  <p className="text-sm font-bold text-slate-700 dark:text-slate-300 italic">{selectedCall.time}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">Duration</p>
-                  <p className="text-gray-900">{selectedCall.duration}</p>
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">Duration</p>
+                  <p className="text-sm font-black text-slate-900 dark:text-slate-100 uppercase tracking-widest">{selectedCall.duration}</p>
                 </div>
               </div>
 
               {/* Transcript */}
               {selectedCall.transcript && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-2">Transcript</p>
-                  <div className="bg-gray-50 rounded-xl p-4 border-2 border-gray-200">
-                    <p className="text-gray-700">{selectedCall.transcript}</p>
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Communication Log</p>
+                  <div className="bg-slate-50 dark:bg-slate-950/50 rounded-3xl p-6 border border-slate-100 dark:border-slate-800">
+                    <p className="text-sm text-slate-700 dark:text-slate-400 leading-relaxed font-semibold italic">{selectedCall.transcript}</p>
                   </div>
                 </div>
               )}
 
               {/* Appointment Info */}
               {selectedCall.appointmentBooked && (
-                <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4">
-                  <p className="text-green-800 font-semibold">✓ Appointment Booked</p>
-                  <p className="text-sm text-green-700 mt-1">This call resulted in a successful appointment booking</p>
+                <div className="bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20 rounded-3xl p-6 flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+                    <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Appointment Confirmed</p>
+                    <p className="text-[10px] font-bold text-emerald-600/70 dark:text-emerald-500/60 uppercase tracking-tight mt-0.5">Automated conversion successful via AI Agent</p>
+                  </div>
                 </div>
               )}
             </div>

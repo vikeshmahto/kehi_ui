@@ -1,303 +1,985 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, Mail, Lock, User, Phone, Eye, EyeOff, Loader2, CheckCircle } from 'lucide-react';
-import { authService } from '@/lib/api';
+import {
+  User, Building2, Volume2, Calendar, Check, ArrowRight, ArrowLeft,
+  Loader2, Plus, Trash2, Play, Square, Eye, EyeOff, Globe, Clock, Settings, Info, Search
+} from 'lucide-react';
+import { authService, aiConfigService, servicesService, twilioService } from '@/lib/api';
+import { useToast } from '@/components/ui/ToastProvider';
+import { ThemeToggle } from '@/components/ThemeToggle';
+
+// Available Voices
+const AVAILABLE_VOICES = [
+  { id: 'jennifer', name: 'Jennifer', provider: 'playht', gender: 'female', description: 'Professional, Warm' },
+  { id: 'michael', name: 'Michael', provider: 'playht', gender: 'male', description: 'Trustworthy, Clear' },
+  { id: 'sarah', name: 'Sarah', provider: 'playht', gender: 'female', description: 'Friendly, Energetic' },
+  { id: 'david', name: 'David', provider: 'playht', gender: 'male', description: 'Calm, Authoritative' },
+];
 
 export default function SignupPage() {
   const router = useRouter();
+  const { showToast } = useToast();
+  const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+
+  // Form Data State
   const [formData, setFormData] = useState({
-    businessName: '',
-    ownerName: '',
-    email: '',
-    phone: '',
+    // Step 1: Agent Details (User Table)
+    agentName: '',
+    email: '', // agentEmail
     password: '',
     confirmPassword: '',
+
+    // Step 2: Business Details (Businesses Table)
+    businessName: '',
+    businessPhone: '',
+    businessEmail: '',
+    businessAddress: '',
+    businessCity: '',
+    businessState: '',
+    businessZip: '',
+    businessWebsite: '',
+    businessTimezone: 'America/New_York',
+
+    // Step 3: AI Configuration
+    aiWelcomeGreeting: '',
+    aiAfterHoursMessage: '',
+    aiHolidayGreeting: '',
+    aiTone: 'professional',
+    aiPacing: 'medium',
+    aiFormality: 'balanced',
+    businessNamePronunciation: '',
+    doctorNamesPronunciation: '',
+    customTerms: '',
+    aiVoiceId: 'jennifer',
+    aiVoiceProvider: 'playht',
+
+    // Step 4: Schedule
+    weeklyHours: {
+      monday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
+      tuesday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
+      wednesday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
+      thursday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
+      friday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
+      saturday: { open: '10:00', close: '14:00', closed: false, breaks: [] },
+      sunday: { open: '', close: '', closed: true, breaks: [] }
+    },
+    holidays: [] as { id: string; date: string; name: string }[],
+    bufferTime: 15,
+    services: [{ id: '1', name: 'General Consultation', description: 'Standard consultation', duration: 30, price: 100, active: true }],
+
+    // Step 5: Phone Config
+    twilioPhoneNumber: '',
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // UI States
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null);
+
+  // Service Management State
+  const [showServiceForm, setShowServiceForm] = useState(false);
+  const [newService, setNewService] = useState({ name: '', description: '', duration: 30 });
+
+  const steps = [
+    { number: 1, title: 'Account Details', icon: User },
+    { number: 2, title: 'Business Info', icon: Building2 },
+    { number: 3, title: 'AI Config', icon: Volume2 },
+    { number: 4, title: 'Schedule', icon: Calendar },
+    { number: 5, title: 'Services', icon: Plus },
+    { number: 6, title: 'Phone Setup', icon: Check }
+  ];
+
+  const handleInputChange = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Twilio Search State
+  const [areaCode, setAreaCode] = useState('');
+  const [availableNumbers, setAvailableNumbers] = useState<any[]>([]);
+  const [searchingNumbers, setSearchingNumbers] = useState(false);
+  const [searchError, setSearchError] = useState('');
+
+  const handleSearchNumbers = async () => {
+    if (!areaCode || areaCode.length < 3) {
+      setSearchError('Please enter a valid 3-digit area code.');
+      return;
+    }
+
+    setSearchingNumbers(true);
+    setSearchError('');
+    setAvailableNumbers([]);
+
+    try {
+      const response = await twilioService.searchNumbers(areaCode);
+      if (response && response.numbers) {
+        if (response.numbers.length === 0) {
+          setSearchError('No numbers found. Please try a different area code near your location.');
+        } else {
+          setAvailableNumbers(response.numbers);
+        }
+      }
+    } catch (err) {
+      console.error('Search failed', err);
+      setSearchError('Failed to search numbers. Please try again.');
+    } finally {
+      setSearchingNumbers(false);
+    }
+  };
+
+  const handleSelectNumber = (number: string) => {
+    handleInputChange('twilioPhoneNumber', number);
+  };
+
+  const nextStep = () => {
+    if (validateStep(currentStep)) {
+      setCurrentStep(prev => prev + 1);
+    } else {
+      showToast('Please fill in all required fields to continue', 'error');
+    }
+  };
+
+
+  // Helper validation
+  const validateStep = (step: number) => {
+    switch (step) {
+      case 1: // Account
+        return !!(formData.agentName && formData.email && formData.password &&
+          formData.password.length >= 6 && formData.password === formData.confirmPassword);
+      case 2: // Business
+        return !!formData.businessName;
+      case 3: // AI
+        return !!(formData.aiWelcomeGreeting && formData.aiAfterHoursMessage);
+      case 4: // Schedule
+        return true;
+      case 5: // Services
+        return formData.services.length > 0 && formData.services.every((s: any) => s.name.trim() !== '');
+      case 6: // Phone
+        return !!formData.twilioPhoneNumber;
+      default:
+        return false;
+    }
+  };
+
+  const addBreak = (day: string) => {
+    setFormData(prev => {
+      const hours = { ...prev.weeklyHours } as any;
+      if (hours[day]) {
+        hours[day] = {
+          ...hours[day],
+          breaks: [...(hours[day].breaks || []), { start: '12:00', end: '13:00' }],
+        };
+      }
+      return { ...prev, weeklyHours: hours };
+    });
+  };
+
+  const removeBreak = (day: string, index: number) => {
+    setFormData(prev => {
+      const hours = { ...prev.weeklyHours } as any;
+      if (hours[day]) {
+        hours[day] = {
+          ...hours[day],
+          breaks: (hours[day].breaks || []).filter((_: any, i: number) => i !== index),
+        };
+      }
+      return { ...prev, weeklyHours: hours };
+    });
+  };
+
+  const addService = () => {
+    if (!newService.name) return;
+    const service = {
+      id: Date.now().toString(),
+      ...newService,
+      price: 0,
+      active: true
+    };
+    setFormData(prev => ({ ...prev, services: [...prev.services, service] }));
+    setShowServiceForm(false);
+    setNewService({ name: '', description: '', duration: 30 });
+  };
+
+  const removeService = (id: string) => {
     setFormData(prev => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      services: prev.services.filter(s => s.id !== id)
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess(false); // Reset success state on new submission
+  // Schedule helpers
 
-    // Validation
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
+  const addHoliday = () => {
+    setFormData(prev => ({
+      ...prev,
+      holidays: [...prev.holidays, { id: Date.now().toString(), date: '', name: '' }]
+    }));
+  };
+
+  const removeHoliday = (id: string) => {
+    setFormData(prev => ({
+      ...prev,
+      holidays: prev.holidays.filter(h => h.id !== id)
+    }));
+  };
+
+  const handlePlayVoice = (voiceId: string) => {
+    if (isPlayingVoice === voiceId) {
+      setIsPlayingVoice(null);
+      // Stop audio logic here (mock)
+    } else {
+      setIsPlayingVoice(voiceId);
+      // Play audio logic here (mock)
+      setTimeout(() => setIsPlayingVoice(null), 3000);
     }
+  };
 
-    if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters');
-      return;
-    }
-
+  const handleSubmit = async () => {
     setLoading(true);
-
     try {
-      // --- REAL API INTEGRATION ---
-      const response = await authService.signup({
-        business_name: formData.businessName,
-        owner_name: formData.ownerName,
-        email: formData.email,
-        phone: formData.phone,
-        password: formData.password
-      });
+      // Use selected Twilio phone number as the primary business phone
+      const finalFormData = {
+        ...formData,
+        businessPhone: formData.twilioPhoneNumber
+      };
+      const response = await authService.signup(finalFormData);
 
-      if (response && response.token) {
-        // Save token and business info
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('auth_token', response.token);
+      if (typeof window !== 'undefined' && response.token) {
+        // 1. Clear any stale session
+        localStorage.clear();
 
-          // Normalize business info to ensure id field exists
-          const business = (response.business || {}) as any;
-          const normalizedBusiness = {
-            ...business,
-            id: business.id || business._id || business.business_id,
-            name: business.name || business.business_name || formData.businessName,
-            email: business.email || formData.email,
-          };
-          localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
+        // 2. Store new session data
+        localStorage.setItem('auth_token', response.token);
+
+        const business = (response.business || {}) as any;
+        const normalizedBusiness = {
+          ...business,
+          id: business.id || business._id || business.business_id || '',
+          name: business.name || business.business_name || 'System',
+          email: business.email || formData.email,
+        };
+        localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
+
+        if (response.role) {
+          localStorage.setItem('user_role', response.role);
+          // Set cookies for middleware/SSR support
+          document.cookie = `user_role=${response.role}; path=/; max-age=86400`;
+          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`;
         }
 
-        setSuccess(true);
+        if (response.user) {
+          localStorage.setItem('user_info', JSON.stringify(response.user));
+        }
 
-        // Redirect to onboarding/dashboard after delay
-        setTimeout(() => router.push('/onboarding'), 1500);
+        showToast('Account created successfully! Redirecting...', 'success');
+
+        // 3. Redirect to dashboard
+        setTimeout(() => {
+          router.push('/dashboard');
+        }, 1500);
+      } else {
+        throw new Error('No token received from server after signup');
       }
-    } catch (err: any) {
-      console.error('Signup Error:', err);
-      // Display error message from API
-      setError(err.response?.data?.message || err.message || 'Signup failed. Please try again.');
+    } catch (error: any) {
+      // Check for specific backend errors
+      const errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
+      showToast(errorMsg, 'error');
+
+      // If critical error, alert user
+      if (errorMsg.includes('Twilio Trial Limit')) {
+        alert(errorMsg);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-2xl">
-        {/* Logo/Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 mb-4 shadow-xl">
-            <Building2 className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Create Your Business Account
-          </h1>
-          <p className="text-gray-600">
-            Get started with KEHi AI Secretary in minutes
-          </p>
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300">
+      {/* Theme Toggle */}
+      <div className="absolute top-6 right-6 z-50">
+        <ThemeToggle />
+      </div>
+
+      {/* Back to Home */}
+      <Link
+        href="/"
+        className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+      >
+        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        Home
+      </Link>
+
+      {/* Decorative Elements */}
+      <div className="absolute top-[-5%] left-[-5%] w-[30%] h-[30%] bg-blue-500/5 blur-[100px] rounded-full -z-10" />
+      <div className="absolute bottom-[-5%] right-[-5%] w-[30%] h-[30%] bg-purple-500/5 blur-[100px] rounded-full -z-10" />
+
+      <div className="max-w-4xl mx-auto relative">
+        <div className="mb-10 text-center">
+          <h1 className="text-4xl md:text-5xl font-black text-slate-950 dark:text-white mb-4 uppercase tracking-tight">Create Your Account</h1>
+          <p className="text-lg text-slate-500 dark:text-slate-400 font-medium italic">Get started with your AI secretary in minutes</p>
         </div>
 
-        {/* Signup Card */}
-        <div className="bg-white rounded-3xl shadow-2xl p-8">
-          {success && (
-            <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 mb-6 flex items-center gap-3">
-              <CheckCircle className="w-5 h-5 text-green-600" />
-              <div>
-                <p className="text-green-800 font-semibold">Account created successfully!</p>
-                <p className="text-green-700 text-sm">Redirecting to setup...</p>
-              </div>
-            </div>
-          )}
-          {error && (
-            <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 mb-6">
-              <p className="text-red-800 text-sm">{error}</p>
-            </div>
-          )}
+        {/* Improved Stepper */}
+        <div className="mb-10">
+          <div className="flex items-center justify-between relative">
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 dark:bg-slate-800 -z-10 rounded-full" />
+            <div
+              className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-blue-600 to-purple-600 -z-10 rounded-full transition-all duration-500 ease-in-out"
+              style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
+            />
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Business Name */}
-            <div>
-              <label htmlFor="businessName" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                <Building2 className="w-4 h-4 text-blue-600" />
-                Business Name *
-              </label>
-              <input
-                type="text"
-                id="businessName"
-                name="businessName"
-                value={formData.businessName}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                placeholder="ABC Dental Clinic"
-              />
-            </div>
+            {steps.map((step) => {
+              const Icon = step.icon;
+              const isActive = step.number === currentStep;
+              const isCompleted = step.number < currentStep;
 
-            {/* Owner Name */}
-            <div>
-              <label htmlFor="ownerName" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                <User className="w-4 h-4 text-blue-600" />
-                Your Full Name *
-              </label>
-              <input
-                type="text"
-                id="ownerName"
-                name="ownerName"
-                value={formData.ownerName}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                placeholder="Dr. John Doe"
-              />
-            </div>
-
-            {/* Email and Phone Row */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {/* Email */}
-              <div>
-                <label htmlFor="email" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                  <Mail className="w-4 h-4 text-blue-600" />
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                  placeholder="you@business.com"
-                />
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label htmlFor="phone" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                  <Phone className="w-4 h-4 text-blue-600" />
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                  placeholder="+1 (234) 567-8900"
-                />
-              </div>
-            </div>
-
-            {/* Password and Confirm Password Row */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {/* Password */}
-              <div>
-                <label htmlFor="password" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                  <Lock className="w-4 h-4 text-blue-600" />
-                  Password *
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    id="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                    minLength={8}
-                    className="w-full px-4 py-3 pr-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                    placeholder="••••••••"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              return (
+                <div key={step.number} className="flex flex-col items-center gap-2 bg-transparent px-2">
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${isActive
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20 scale-110 ring-4 ring-blue-500/10'
+                      : isCompleted
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800'
+                      }`}
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    {isCompleted ? <Check className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
+                  </div>
+                  <span className={`text-[10px] font-black uppercase tracking-widest hidden sm:block ${isActive ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : 'text-slate-400 dark:text-slate-600'
+                    }`}>
+                    {step.title}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Main Content Card */}
+        <div className="bg-white dark:bg-slate-900/40 dark:backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-8 md:p-12 border border-slate-200 dark:border-slate-800 relative">
+
+          {/* Step 1: Account Details */}
+          {currentStep === 1 && (
+            <div className="space-y-6 animate-fadeIn">
+              <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
+                <User className="w-6 h-6 text-blue-600" />
+                Account Details
+              </h2>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={formData.agentName}
+                    onChange={(e) => handleInputChange('agentName', e.target.value)}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                    placeholder="John Doe"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Email Address</label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                    placeholder="john@example.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Password</label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      value={formData.password}
+                      onChange={(e) => handleInputChange('password', e.target.value)}
+                      className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                      placeholder="Min 6 characters"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Confirm Password</label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={formData.confirmPassword}
+                      onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                      className={`w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border rounded-2xl focus:ring-4 outline-none transition-all dark:text-white font-medium ${formData.confirmPassword && formData.password !== formData.confirmPassword
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10'
+                        : 'border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-blue-500/10'
+                        }`}
+                      placeholder="Confirm password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Business Info */}
+          {currentStep === 2 && (
+            <div className="space-y-6 animate-fadeIn">
+              <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
+                <Building2 className="w-6 h-6 text-blue-600" />
+                Business Information
+              </h2>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Business Name</label>
+                  <input
+                    type="text"
+                    value={formData.businessName}
+                    onChange={(e) => handleInputChange('businessName', e.target.value)}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                    placeholder="Acme Corp"
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Street Address</label>
+                  <input
+                    type="text"
+                    value={formData.businessAddress}
+                    onChange={(e) => handleInputChange('businessAddress', e.target.value)}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                    placeholder="123 Main St"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">City</label>
+                  <input type="text" value={formData.businessCity} onChange={(e) => handleInputChange('businessCity', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">State</label>
+                  <input type="text" value={formData.businessState} onChange={(e) => handleInputChange('businessState', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Zip Code</label>
+                  <input type="text" value={formData.businessZip} onChange={(e) => handleInputChange('businessZip', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Website (Optional)</label>
+                  <input type="url" value={formData.businessWebsite} onChange={(e) => handleInputChange('businessWebsite', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: AI Config */}
+          {currentStep === 3 && (
+            <div className="space-y-6 animate-fadeIn">
+              <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
+                <Volume2 className="w-6 h-6 text-blue-600" />
+                AI Configuration
+              </h2>
+
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Welcome Greeting</label>
+                  <textarea
+                    rows={3}
+                    value={formData.aiWelcomeGreeting}
+                    onChange={(e) => handleInputChange('aiWelcomeGreeting', e.target.value)}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white placeholder:text-slate-400 font-medium"
+                    placeholder="Hello, thanks for calling..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">After-Hours Message</label>
+                  <textarea
+                    rows={2}
+                    value={formData.aiAfterHoursMessage}
+                    onChange={(e) => handleInputChange('aiAfterHoursMessage', e.target.value)}
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white placeholder:text-slate-400 font-medium"
+                    placeholder="We are currently closed..."
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Tone of Voice</label>
+                    <select value={formData.aiTone} onChange={(e) => handleInputChange('aiTone', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-medium uppercase text-xs tracking-widest">
+                      <option value="professional">Professional</option>
+                      <option value="friendly">Friendly</option>
+                      <option value="empathetic">Empathetic</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">AI Pacing</label>
+                    <select value={formData.aiPacing} onChange={(e) => handleInputChange('aiPacing', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-medium uppercase text-xs tracking-widest">
+                      <option value="slow">Slow</option>
+                      <option value="medium">Medium</option>
+                      <option value="fast">Fast</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Select AI Voice</label>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {AVAILABLE_VOICES.map((voice) => (
+                      <div
+                        key={voice.id}
+                        onClick={() => handleInputChange('aiVoiceId', voice.id)}
+                        className={`
+                            relative p-5 rounded-2xl border transition-all hover:shadow-lg group
+                            ${formData.aiVoiceId === voice.id
+                            ? 'border-blue-500 bg-blue-500/5 dark:bg-blue-500/10 ring-2 ring-blue-500/20'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500/30'
+                          }
+                          `}
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <span className={`font-black uppercase tracking-tight ${formData.aiVoiceId === voice.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-950 dark:text-white'}`}>{voice.name}</span>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); handlePlayVoice(voice.id); }}
+                            className={`p-2.5 rounded-xl transition-all ${isPlayingVoice === voice.id
+                              ? 'bg-blue-600 text-white animate-pulse'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white'
+                              }`}
+                          >
+                            {isPlayingVoice === voice.id ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600">
+                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md italic">{voice.gender}</span>
+                          <span>•</span>
+                          <span>{voice.description}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {currentStep === 4 && (
+            <div className="space-y-6">
+              {/* Weekly Schedule */}
+              <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
+                <h2 className="text-xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
+                  <Calendar className="w-6 h-6 text-blue-600" />
+                  Weekly Schedule
+                </h2>
+
+                <div className="space-y-6">
+                  {Object.entries(formData.weeklyHours).map(([day, times]: [string, any]) => (
+                    <div key={day} className="border-b border-slate-100 dark:border-slate-800 pb-6 last:border-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
+                        <div className="min-w-[120px]">
+                          <p className="font-black text-slate-950 dark:text-white uppercase tracking-widest text-xs">{day}</p>
+                        </div>
+
+                        {times.closed ? (
+                          <div className="flex-1">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full italic">Closed</span>
+                          </div>
+                        ) : (
+                          <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+                            <input
+                              type="time"
+                              value={times.open}
+                              onChange={(e) => {
+                                const newHours: any = { ...formData.weeklyHours };
+                                newHours[day] = { ...times, open: e.target.value };
+                                handleInputChange('weeklyHours', newHours);
+                              }}
+                              className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none text-sm font-black dark:text-white"
+                            />
+                            <span className="text-slate-400 dark:text-slate-600 font-bold text-xs uppercase">to</span>
+                            <input
+                              type="time"
+                              value={times.close}
+                              onChange={(e) => {
+                                const newHours: any = { ...formData.weeklyHours };
+                                newHours[day] = { ...times, close: e.target.value };
+                                handleInputChange('weeklyHours', newHours);
+                              }}
+                              className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none text-sm font-black dark:text-white"
+                            />
+                          </div>
+                        )}
+
+                        <button
+                          onClick={() => {
+                            const newHours: any = { ...formData.weeklyHours };
+                            newHours[day] = { ...times, closed: !times.closed };
+                            handleInputChange('weeklyHours', newHours);
+                          }}
+                          className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${times.closed
+                            ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20'
+                            : 'bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-500/20'
+                            }`}
+                        >
+                          {times.closed ? 'Open' : 'Close'}
+                        </button>
+                      </div>
+
+                      {!times.closed && (
+                        <div className="ml-0 sm:ml-[136px] space-y-4 mt-6 p-4 rounded-2xl bg-blue-500/5 dark:bg-blue-500/[0.02] border border-blue-500/10">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">Daily Breaks</p>
+                          {times.breaks?.map((brk: any, index: number) => (
+                            <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                              <input
+                                type="time"
+                                value={brk.start}
+                                onChange={(e) => {
+                                  const newHours: any = { ...formData.weeklyHours };
+                                  const newBreaks = [...times.breaks];
+                                  newBreaks[index].start = e.target.value;
+                                  newHours[day] = { ...times, breaks: newBreaks };
+                                  handleInputChange('weeklyHours', newHours);
+                                }}
+                                className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold dark:text-white"
+                              />
+                              <span className="text-[10px] text-slate-400 dark:text-slate-600 font-black uppercase tracking-widest">to</span>
+                              <input
+                                type="time"
+                                value={brk.end}
+                                onChange={(e) => {
+                                  const newHours: any = { ...formData.weeklyHours };
+                                  const newBreaks = [...times.breaks];
+                                  newBreaks[index].end = e.target.value;
+                                  newHours[day] = { ...times, breaks: newBreaks };
+                                  handleInputChange('weeklyHours', newHours);
+                                }}
+                                className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold dark:text-white"
+                              />
+                              <button
+                                onClick={() => removeBreak(day, index)}
+                                className="w-full sm:w-auto p-2 bg-red-500/10 text-red-600 rounded-lg hover:bg-red-500/20 transition-all"
+                              >
+                                <Trash2 className="w-4 h-4 mx-auto" />
+                              </button>
+                            </div>
+                          ))}
+                          <button
+                            onClick={() => addBreak(day)}
+                            className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+                          >
+                            <Plus className="w-4 h-4" />
+                            Add Break
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Holidays */}
+              <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
+                <div className="flex items-center justify-between mb-8">
+                  <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Holidays</h2>
+                  <button
+                    onClick={addHoliday}
+                    className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
+                  >
+                    <Plus className="w-5 h-5" />
+                    Add Holiday
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Minimum 8 characters</p>
+
+                <div className="space-y-4">
+                  {formData.holidays.map((holiday: any) => (
+                    <div key={holiday.id} className="flex flex-col sm:flex-row items-center gap-4 bg-white/50 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                      <input
+                        type="date"
+                        value={holiday.date}
+                        onChange={(e) => {
+                          const newHolidays = formData.holidays.map((h: any) => h.id === holiday.id ? { ...h, date: e.target.value } : h);
+                          handleInputChange('holidays', newHolidays);
+                        }}
+                        className="w-full sm:w-auto px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none transition-all dark:text-white font-bold"
+                      />
+                      <input
+                        type="text"
+                        value={holiday.name}
+                        onChange={(e) => {
+                          const newHolidays = formData.holidays.map((h: any) => h.id === holiday.id ? { ...h, name: e.target.value } : h);
+                          handleInputChange('holidays', newHolidays);
+                        }}
+                        placeholder="Holiday Name"
+                        className="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none transition-all dark:text-white placeholder:text-slate-400 font-bold"
+                      />
+                      <button
+                        onClick={() => removeHoliday(holiday.id)}
+                        className="w-full sm:w-auto px-6 py-3 bg-red-500/10 text-red-600 rounded-xl hover:bg-red-500/20 transition-all border border-red-500/10"
+                      >
+                        <Trash2 className="w-5 h-5 mx-auto" />
+                      </button>
+                    </div>
+                  ))}
+                  {formData.holidays.length === 0 && (
+                    <p className="text-slate-400 dark:text-slate-600 font-bold text-center py-8 uppercase tracking-widest text-[10px] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-3xl">No holidays added</p>
+                  )}
+                </div>
               </div>
 
-              {/* Confirm Password */}
-              <div>
-                <label htmlFor="confirmPassword" className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
-                  <CheckCircle className="w-4 h-4 text-blue-600" />
-                  Confirm Password *
-                </label>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                  placeholder="••••••••"
-                />
+              {/* Buffer Time */}
+              <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
+                <h2 className="text-xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">Buffer Time</h2>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 italic">Minutes between appointments</p>
+                <select
+                  value={formData.bufferTime}
+                  onChange={(e) => handleInputChange('bufferTime', parseInt(e.target.value))}
+                  className="w-full max-w-xs px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black uppercase text-xs tracking-widest"
+                >
+                  <option value={0}>0 minutes</option>
+                  <option value={5}>5 minutes</option>
+                  <option value={10}>10 minutes</option>
+                  <option value={15}>15 minutes</option>
+                  <option value={30}>30 minutes</option>
+                </select>
               </div>
             </div>
+          )}
 
-            {/* Terms */}
-            <div className="flex items-start gap-3 text-sm text-gray-600">
-              <input
-                type="checkbox"
-                id="terms"
-                required
-                className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <label htmlFor="terms">
-                I agree to the{' '}
-                <Link href="/terms" className="text-blue-600 hover:underline">
-                  Terms of Service
-                </Link>{' '}
-                and{' '}
-                <Link href="/privacy" className="text-blue-600 hover:underline">
-                  Privacy Policy
-                </Link>
-              </label>
-            </div>
+          {currentStep === 5 && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Active Services</h2>
+                <button
+                  onClick={() => setShowServiceForm(true)}
+                  className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
+                >
+                  <Plus className="w-5 h-5" />
+                  Add Service
+                </button>
+              </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Creating Account...
-                </>
-              ) : (
-                'Create Account'
+              {showServiceForm && (
+                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border-2 border-blue-500/20 mb-8 animate-in fade-in slide-in-from-top-4">
+                  <h3 className="text-sm font-black text-slate-950 dark:text-white mb-6 uppercase tracking-widest">Service Details</h3>
+                  <div className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Service Name</label>
+                        <input
+                          type="text"
+                          value={newService.name}
+                          onChange={(e) => setNewService({ ...newService, name: e.target.value })}
+                          className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
+                          placeholder="Standard Consultation"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Duration (min)</label>
+                        <input
+                          type="number"
+                          value={newService.duration}
+                          onChange={(e) => setNewService({ ...newService, duration: parseInt(e.target.value) })}
+                          className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Description</label>
+                      <textarea
+                        value={newService.description}
+                        onChange={(e) => setNewService({ ...newService, description: e.target.value })}
+                        className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
+                        rows={2}
+                      />
+                    </div>
+                    <div className="flex gap-4">
+                      <button
+                        onClick={addService}
+                        className="flex-1 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
+                      >
+                        Save Service
+                      </button>
+                      <button
+                        onClick={() => setShowServiceForm(false)}
+                        className="px-8 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-300 dark:hover:bg-slate-600 transition-all"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
               )}
-            </button>
-          </form>
 
-          {/* Sign In Link */}
-          <div className="mt-6 text-center">
-            <p className="text-gray-600">
-              Already have an account?{' '}
-              <Link href="/login" className="text-blue-600 font-semibold hover:text-blue-700">
-                Sign In
-              </Link>
-            </p>
-          </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {formData.services.map((service: any) => (
+                  <div key={service.id} className="bg-white/50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all group relative">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-600 group-hover:scale-110 transition-transform">
+                        <Settings className="w-6 h-6" />
+                      </div>
+                      <button onClick={() => removeService(service.id)} className="p-2 text-slate-400 hover:text-red-500 transition-colors">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <h3 className="font-black text-slate-950 dark:text-white uppercase tracking-tight mb-2">{service.name}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4 line-clamp-2 italic">{service.description}</p>
+                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/5 dark:bg-blue-500/10 px-3 py-1.5 rounded-full w-fit">
+                      <Clock className="w-3.5 h-3.5" />
+                      {service.duration} minutes
+                    </div>
+                  </div>
+                ))}
+                {formData.services.length === 0 && !showServiceForm && (
+                  <p className="col-span-full text-slate-400 dark:text-slate-600 font-bold text-center py-12 uppercase tracking-widest text-[10px] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-[2.5rem]">No services added yet</p>
+                )}
+              </div>
+            </div>
+          )}
+          {/* Step 6: Phone Setup */}
+          {currentStep === 6 && (
+            <div className="space-y-6 animate-fadeIn">
+              <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
+                <Globe className="w-6 h-6 text-blue-600" />
+                Phone Number Setup
+              </h2>
+
+              <div className="bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 rounded-[2rem] p-8 mb-10">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 bg-blue-600 text-white rounded-2xl shadow-lg">
+                    <Info className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-blue-900 dark:text-blue-300 uppercase tracking-tight mb-2">Twilio Requirement</h3>
+                    <p className="text-sm text-blue-700 dark:text-blue-400 font-medium italic">You need a dedicated phone number for your AI secretary. Search by area code below.</p>
+                  </div>
+                </div>
+              </div>
+
+              {availableNumbers.length === 0 ? (
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Area Code</label>
+                    <div className="flex gap-4">
+                      <input
+                        type="text"
+                        maxLength={3}
+                        value={areaCode}
+                        onChange={(e) => setAreaCode(e.target.value.replace(/\D/g, ''))}
+                        className="flex-1 px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black text-xl tracking-widest placeholder:text-slate-300"
+                        placeholder="e.g. 212"
+                      />
+                      <button
+                        onClick={handleSearchNumbers}
+                        disabled={searchingNumbers || areaCode.length < 3}
+                        className="px-8 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/25 disabled:opacity-50 flex items-center gap-3 min-w-[180px] justify-center"
+                      >
+                        {searchingNumbers ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                        Search
+                      </button>
+                    </div>
+                    {searchError && <p className="text-[10px] font-black uppercase text-red-500 mt-2 ml-1">{searchError}</p>}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">Available Numbers</h3>
+                    <button
+                      onClick={() => { setAvailableNumbers([]); setAreaCode(''); }}
+                      className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest hover:underline"
+                    >
+                      New Search
+                    </button>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
+                    {availableNumbers.map((num: any) => (
+                      <div
+                        key={num.phoneNumber}
+                        onClick={() => handleSelectNumber(num.phoneNumber)}
+                        className={`
+                            p-5 rounded-2xl border-2 transition-all cursor-pointer group flex items-center justify-between
+                            ${formData.twilioPhoneNumber === num.phoneNumber
+                            ? 'border-blue-600 bg-blue-600 text-white shadow-xl shadow-blue-600/20'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600/30'
+                          }
+                          `}
+                      >
+                        <span className={`text-xl font-black tracking-widest ${formData.twilioPhoneNumber === num.phoneNumber ? 'text-white' : 'text-slate-950 dark:text-white'}`}>
+                          {num.phoneNumber}
+                        </span>
+                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${formData.twilioPhoneNumber === num.phoneNumber ? 'border-white bg-white text-blue-600' : 'border-slate-200 dark:border-slate-700'}`}>
+                          {formData.twilioPhoneNumber === num.phoneNumber && <Check className="w-4 h-4" />}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-sm text-gray-500 mt-6">
-          &copy; 2026 KEHi AI Secretary. All rights reserved.
+        {/* Navigation */}
+        <div className="flex gap-4 mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
+          {currentStep > 1 && (
+            <button
+              onClick={() => setCurrentStep(currentStep - 1)}
+              className="px-10 py-5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Previous
+            </button>
+          )}
+          <button
+            onClick={currentStep === steps.length ? handleSubmit : nextStep}
+            disabled={loading}
+            className="flex-1 py-5 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-3"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Saving...
+              </>
+            ) : currentStep === steps.length ? (
+              <>
+                Create Account
+                <ArrowRight className="w-4 h-4" />
+              </>
+            ) : (
+              <>
+                Next Step
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Improved Step Legend in Footer */}
+        <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-600 mt-10">
+          &copy; 2026 KEHi AI Intelligence Systems • Step {currentStep} of 6
         </p>
-      </div>
-    </div>
+
+        {/* Login Link */}
+        <div className="mt-8 text-center">
+          <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
+            Already have an account?{' '}
+            <Link href="/login" className="text-blue-600 dark:text-blue-400 font-black hover:underline underline-offset-4 decoration-2">
+              Sign In
+            </Link>
+          </p>
+        </div>
+      </div >
+    </div >
   );
 }

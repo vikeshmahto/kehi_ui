@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Building2, Mail, Phone, MapPin, Clock, Save, Loader2, CheckCircle, Upload, Volume2, Calendar, Plus, Trash2, Edit2, ChevronRight, ChevronLeft, AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { Building2, Mail, Phone, MapPin, Clock, Save, Loader2, CheckCircle, Upload, Volume2, Calendar, Plus, Trash2, Edit2, ChevronRight, ChevronLeft, AlertTriangle, Eye, EyeOff, Globe } from 'lucide-react';
 import { businessService, scheduleService, aiConfigService, servicesService, Service as ApiService } from '@/lib/api';
 
 interface Service {
@@ -13,12 +15,14 @@ interface Service {
 }
 
 export default function BusinessProfilePage() {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   // Step 1: Business Details
   const [profile, setProfile] = useState({
@@ -99,11 +103,18 @@ export default function BusinessProfilePage() {
     { number: 2, title: 'AI Configuration', icon: Volume2 },
     { number: 3, title: 'Schedule', icon: Calendar },
     { number: 4, title: 'Services', icon: Plus },
-    { number: 5, title: 'Integrations', icon: CheckCircle },
   ];
+
+  const filteredSteps = steps.filter(step => {
+    if (userRole === 'Owner' && step.number === 5) return false;
+    return true;
+  });
 
   // Load all data on mount
   useEffect(() => {
+    const role = localStorage.getItem('user_role');
+    setUserRole(role);
+
     const loadAllData = async () => {
       try {
         const storedInfo = localStorage.getItem('business_info');
@@ -221,7 +232,7 @@ export default function BusinessProfilePage() {
             const servicesData = Array.isArray(servicesResponse) ? servicesResponse : ((servicesResponse as any)?.data || (servicesResponse as any)?.services || []);
             if (Array.isArray(servicesData)) {
               setServices(servicesData.map((s: any, idx: number) => ({
-                id: s.id || s._id || `temp-${idx}`,
+                id: s.service_id || s.id || s._id || `temp-${idx}`,
                 name: s.name || 'Unnamed Service',
                 description: s.description || '',
                 duration: s.duration_minutes || s.duration || 30,
@@ -391,6 +402,55 @@ export default function BusinessProfilePage() {
     }
   };
 
+  // Auto-Populate Handler
+  const [autoPopulateUrl, setAutoPopulateUrl] = useState('');
+  const [scraping, setScraping] = useState(false);
+
+  const handleAutoPopulate = async () => {
+    if (!businessId) return;
+    if (!autoPopulateUrl) {
+      setError('Please enter a website URL');
+      return;
+    }
+
+    setScraping(true);
+    setError(null);
+    setSuccess(false);
+
+    try {
+      const result = await businessService.autoPopulate(businessId, autoPopulateUrl);
+      if (result.success) {
+        // Update local state with scraped data
+        const biz = result.business;
+
+        let address = biz.address_json || biz.address || {};
+        if (typeof address === 'string') {
+          try { address = JSON.parse(address); } catch (e) { address = { street: address }; }
+        }
+
+        setProfile(prev => ({
+          ...prev,
+          // Only overwrite if we got data back, though scraping service usually fills gaps
+          website: biz.website_url || autoPopulateUrl,
+          // We can also potentially fill phone/email if scraped
+          phone: result.scraped_data.detected_phones?.[0] || prev.phone,
+          email: result.scraped_data.detected_emails?.[0] || prev.email,
+        }));
+
+        setSuccess(true); // Show success message
+        // Don't auto-save immediately? The user should review.
+        // Although the backend ALREADY saved it to DB.
+        // So we just reflect it here.
+        setTimeout(() => setSuccess(false), 3000);
+      }
+    } catch (err: any) {
+      console.error('Auto-Populate Failed:', err);
+      setError(err.response?.data?.error || 'Failed to scrape website');
+    } finally {
+      setScraping(false);
+    }
+  };
+
   // Service handlers
   const handleAddService = async () => {
     if (!businessId) return;
@@ -405,7 +465,7 @@ export default function BusinessProfilePage() {
       });
 
       const newService: Service = {
-        id: created.id,
+        id: created.service_id || created.id,
         name: created.name,
         description: created.description || '',
         duration: created.duration_minutes,
@@ -548,17 +608,23 @@ export default function BusinessProfilePage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-20">
+    <div className="max-w-6xl mx-auto space-y-8 animate-fadeIn pb-20">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Business Profile</h1>
-        <p className="text-gray-600">Manage your business information and settings</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Business Profile</h1>
+          <p className="text-slate-500 dark:text-slate-400 font-medium italic">Configure your AI Secretary specifically for your needs</p>
+        </div>
+        <div className="flex items-center gap-3 bg-white/50 dark:bg-slate-800/50 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+          <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">Configuration Active</span>
+        </div>
       </div>
 
       {/* Step Navigation */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+      <div className="bg-white/70 dark:bg-slate-900/40 backdrop-blur-xl rounded-3xl p-6 border border-slate-200/50 dark:border-slate-800 shadow-sm">
         <div className="flex items-center justify-between">
-          {steps.map((step, index) => {
+          {filteredSteps.map((step, index) => {
             const Icon = step.icon;
             const isActive = currentStep === step.number;
             const isCompleted = currentStep > step.number;
@@ -567,30 +633,29 @@ export default function BusinessProfilePage() {
               <div key={step.number} className="flex items-center flex-1">
                 <button
                   onClick={() => setCurrentStep(step.number)}
-                  className={`flex items-center gap-3 transition-all ${isActive ? 'text-blue-600' : isCompleted ? 'text-green-600' : 'text-gray-400'
-                    }`}
+                  className={`flex items-center gap-3 transition-all ${isActive ? 'scale-105' : 'hover:opacity-75'}`}
                 >
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all ${isActive
-                      ? 'bg-blue-600 text-white ring-4 ring-blue-100'
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black transition-all duration-500 ${isActive
+                      ? 'bg-blue-600 text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-500/20'
                       : isCompleted
-                        ? 'bg-green-600 text-white'
-                        : 'bg-gray-100 text-gray-400'
+                        ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600'
                       }`}
                   >
-                    {isCompleted ? <CheckCircle className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+                    {isCompleted ? <CheckCircle className="w-6 h-6" /> : <Icon className={`w-6 h-6 ${isActive ? 'text-white' : ''}`} />}
                   </div>
                   <div className="hidden md:block text-left">
-                    <p className={`text-xs font-semibold ${isActive ? 'text-blue-600' : 'text-gray-500'}`}>
+                    <p className={`text-[10px] font-black uppercase tracking-widest ${isActive ? 'text-blue-600' : 'text-slate-500'}`}>
                       Step {step.number}
                     </p>
-                    <p className={`text-sm font-bold ${isActive ? 'text-blue-600' : isCompleted ? 'text-green-600' : 'text-gray-400'}`}>
+                    <p className={`text-sm font-black tracking-tight ${isActive ? 'text-slate-900 dark:text-white' : isCompleted ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-600'}`}>
                       {step.title}
                     </p>
                   </div>
                 </button>
-                {index < steps.length - 1 && (
-                  <div className={`flex-1 h-1 mx-4 rounded transition-all ${isCompleted ? 'bg-green-600' : 'bg-gray-200'}`} />
+                {index < filteredSteps.length - 1 && (
+                  <div className={`flex-1 h-0.5 mx-6 rounded-full transition-all duration-700 ${isCompleted ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50' : 'bg-slate-100 dark:bg-slate-800'}`} />
                 )}
               </div>
             );
@@ -615,106 +680,143 @@ export default function BusinessProfilePage() {
 
       {/* Step Content */}
       {currentStep === 1 && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <Building2 className="w-6 h-6 text-blue-600" />
-              Business Details
+        <div className="space-y-8 animate-fadeIn">
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
+              <Building2 className="w-40 h-40 rotate-12" />
+            </div>
+
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 flex items-center gap-3 tracking-tight">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <Building2 className="w-6 h-6 text-blue-500" />
+              </div>
+              BUSINESS DETAILS
             </h2>
 
-            <div className="space-y-5">
-              <div className="grid md:grid-cols-2 gap-4">
+            {/* Auto-Populate Section */}
+            <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-6">
+              <div className="flex items-start gap-4">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Globe className="w-5 h-5 text-blue-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-gray-900 mb-1">Import from Website</h3>
+                  <p className="text-xs text-blue-700 mb-3">
+                    Enter your business URL to automatically fill details like phone, email, and description.
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      placeholder="https://example.com"
+                      value={autoPopulateUrl}
+                      onChange={(e) => setAutoPopulateUrl(e.target.value)}
+                      className="flex-1 px-3 py-2 text-sm border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-200 outline-none"
+                    />
+                    <button
+                      onClick={handleAutoPopulate}
+                      disabled={scraping || !autoPopulateUrl}
+                      className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {scraping ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Fetch'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Business Name</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Business Name</label>
                   <input
                     type="text"
                     value={profile.businessName}
                     onChange={(e) => setProfile({ ...profile, businessName: e.target.value })}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Email</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Email</label>
                   <input
                     type="email"
                     value={profile.email}
                     onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Phone Number</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Phone Number</label>
                   <input
                     type="tel"
                     value={profile.phone}
                     onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Website</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Website</label>
                   <input
                     type="url"
                     value={profile.website}
                     onChange={(e) => setProfile({ ...profile, website: e.target.value })}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Street Address</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Street Address</label>
                 <input
                   type="text"
                   value={profile.address}
                   onChange={(e) => setProfile({ ...profile, address: e.target.value })}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                 />
               </div>
 
-              <div className="grid md:grid-cols-3 gap-4">
+              <div className="grid md:grid-cols-3 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">City</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">City</label>
                   <input
                     type="text"
                     value={profile.city}
                     onChange={(e) => setProfile({ ...profile, city: e.target.value })}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">State</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">State</label>
                   <input
                     type="text"
                     value={profile.state}
                     onChange={(e) => setProfile({ ...profile, state: e.target.value })}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm md:text-base border-2 border-gray-200 rounded-lg md:rounded-xl focus:border-blue-500 focus:ring-2 md:focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">ZIP Code</label>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">ZIP Code</label>
                   <input
                     type="text"
                     value={profile.zip}
                     onChange={(e) => setProfile({ ...profile, zip: e.target.value })}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Timezone</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Timezone</label>
                 <select
                   value={profile.timezone}
                   onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                 >
                   <option value="America/New_York">Eastern Time (ET)</option>
                   <option value="America/Chicago">Central Time (CT)</option>
@@ -725,13 +827,13 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center mt-10">
             <div></div>
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <button
                 onClick={handleSaveBusinessDetails}
                 disabled={loading}
-                className="flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50"
+                className="flex items-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -741,15 +843,15 @@ export default function BusinessProfilePage() {
                 ) : (
                   <>
                     <Save className="w-5 h-5" />
-                    Save Changes
+                    Save Progress
                   </>
                 )}
               </button>
               <button
                 onClick={() => setCurrentStep(2)}
-                className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105"
+                className="flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
               >
-                Next
+                Continue
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
@@ -758,50 +860,52 @@ export default function BusinessProfilePage() {
       )}
 
       {currentStep === 2 && (
-        <div className="space-y-6">
+        <div className="space-y-8 animate-fadeIn">
           {/* Greetings Section */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <Phone className="w-6 h-6 text-blue-600" />
-              Greeting Messages
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 flex items-center gap-3 tracking-tight">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <Phone className="w-6 h-6 text-blue-500" />
+              </div>
+              GREETING MESSAGES
             </h2>
 
-            <div className="space-y-6">
+            <div className="space-y-8">
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">
                   Welcome Greeting (Business Hours)
                 </label>
                 <textarea
                   value={aiConfig.welcomeGreeting}
                   onChange={(e) => handleAiConfigChange('welcomeGreeting', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 resize-none"
                   placeholder="Thank you for calling..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">
                   After-Hours Greeting
                 </label>
                 <textarea
                   value={aiConfig.afterHoursGreeting}
                   onChange={(e) => handleAiConfigChange('afterHoursGreeting', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 resize-none"
                   placeholder="We are currently closed..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">
                   Holiday Greeting
                 </label>
                 <textarea
                   value={aiConfig.holidayGreeting}
                   onChange={(e) => handleAiConfigChange('holidayGreeting', e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 resize-none"
                   placeholder="Our office is closed for the holiday..."
                 />
               </div>
@@ -809,19 +913,21 @@ export default function BusinessProfilePage() {
           </div>
 
           {/* Voice Persona Section */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <Volume2 className="w-6 h-6 text-purple-600" />
-              Voice Persona
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 flex items-center gap-3 tracking-tight">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
+                <Volume2 className="w-6 h-6 text-purple-500" />
+              </div>
+              VOICE PERSONA
             </h2>
 
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-3 gap-8">
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Tone</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">Tone</label>
                 <select
                   value={aiConfig.tone}
                   onChange={(e) => handleAiConfigChange('tone', e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                 >
                   <option value="formal">Formal</option>
                   <option value="professional">Professional</option>
@@ -831,11 +937,11 @@ export default function BusinessProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Speaking Pace</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">Speaking Pace</label>
                 <select
                   value={aiConfig.pacing}
                   onChange={(e) => handleAiConfigChange('pacing', e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                 >
                   <option value="slow">Slow</option>
                   <option value="medium">Medium</option>
@@ -844,11 +950,11 @@ export default function BusinessProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Formality Level</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">Formality Level</label>
                 <select
                   value={aiConfig.formality}
                   onChange={(e) => handleAiConfigChange('formality', e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                 >
                   <option value="veryFormal">Very Formal</option>
                   <option value="balanced">Balanced</option>
@@ -859,58 +965,58 @@ export default function BusinessProfilePage() {
           </div>
 
           {/* Pronunciation Guide */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Pronunciation Guide</h2>
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 tracking-tight uppercase">Pronunciation Guide</h2>
 
-            <div className="space-y-6">
+            <div className="space-y-8">
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Business Name Pronunciation</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">Business Name Pronunciation</label>
                 <input
                   type="text"
                   value={aiConfig.businessNamePronunciation}
                   onChange={(e) => handleAiConfigChange('businessNamePronunciation', e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   placeholder="e.g., A-B-C Dental Clinic"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Doctor/Staff Names Pronunciation</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">Doctor/Staff Names Pronunciation</label>
                 <textarea
                   value={aiConfig.doctorNamesPronunciation}
                   onChange={(e) => handleAiConfigChange('doctorNamesPronunciation', e.target.value)}
                   rows={4}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 resize-none"
                   placeholder="One per line: Dr. John Doe: Doctor John Doe"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Medical/Technical Terms</label>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-widest">Medical/Technical Terms</label>
                 <textarea
                   value={aiConfig.customTerms}
                   onChange={(e) => handleAiConfigChange('customTerms', e.target.value)}
                   rows={4}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 resize-none"
                   placeholder="term: pronunciation (one per line)"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center mt-10">
             <button
               onClick={() => setCurrentStep(1)}
-              className="flex items-center gap-2 px-8 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
+              className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
             >
               <ChevronLeft className="w-5 h-5" />
               Previous
             </button>
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <button
                 onClick={handleSaveAIConfig}
                 disabled={loading}
-                className="flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50"
+                className="flex items-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -920,15 +1026,15 @@ export default function BusinessProfilePage() {
                 ) : (
                   <>
                     <Save className="w-5 h-5" />
-                    Save Changes
+                    Save Progress
                   </>
                 )}
               </button>
               <button
                 onClick={() => setCurrentStep(3)}
-                className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105"
+                className="flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
               >
-                Next
+                Continue
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
@@ -937,12 +1043,14 @@ export default function BusinessProfilePage() {
       )}
 
       {currentStep === 3 && (
-        <div className="space-y-6">
+        <div className="space-y-8 animate-fadeIn">
           {/* Weekly Schedule */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <Calendar className="w-6 h-6 text-blue-600" />
-              Weekly Business Hours
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 flex items-center gap-3 tracking-tight">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <Calendar className="w-6 h-6 text-blue-500" />
+              </div>
+              WEEKLY BUSINESS HOURS
             </h2>
 
             <div className="space-y-6">
@@ -951,86 +1059,94 @@ export default function BusinessProfilePage() {
                 if (!times) return null;
 
                 return (
-                  <div key={day} className="border-b border-gray-100 pb-6 last:border-0">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-3">
-                      <div className="min-w-[100px]">
-                        <p className="font-bold text-gray-900 capitalize">{day}</p>
+                  <div key={day} className="group border-b border-slate-100 dark:border-slate-800/50 pb-8 last:border-0 hover:bg-slate-50/50 dark:hover:bg-slate-800/10 -mx-4 px-4 rounded-3xl transition-all">
+                    <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+                      <div className="min-w-[140px]">
+                        <p className="font-black text-slate-900 dark:text-white capitalize text-lg tracking-tight">{day}</p>
                       </div>
 
                       {times.closed ? (
-                        <div className="flex-1">
-                          <span className="text-gray-500">Closed</span>
+                        <div className="flex-1 flex items-center">
+                          <span className="px-4 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700/50">CLOSED</span>
                         </div>
                       ) : (
-                        <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+                        <div className="flex-1 flex flex-wrap items-center gap-4">
                           <input
                             type="time"
                             value={times.open}
                             onChange={(e) => setSchedule({ ...schedule, [day]: { ...times, open: e.target.value } })}
-                            className="w-full sm:w-auto px-3 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-sm"
+                            className="px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold text-sm"
                           />
-                          <span className="text-gray-500 hidden sm:inline">to</span>
+                          <span className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">to</span>
                           <input
                             type="time"
                             value={times.close}
                             onChange={(e) => setSchedule({ ...schedule, [day]: { ...times, close: e.target.value } })}
-                            className="w-full sm:w-auto px-3 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-sm"
+                            className="px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold text-sm"
                           />
                         </div>
                       )}
 
                       <button
                         onClick={() => setSchedule({ ...schedule, [day]: { ...times, closed: !times.closed } })}
-                        className={`w-full sm:w-auto px-4 py-2 rounded-xl font-semibold transition-all text-sm ${times.closed
-                          ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                          : 'bg-red-100 text-red-700 hover:bg-red-200'
+                        className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-[0.2em] transition-all border ${times.closed
+                          ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
+                          : 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800/50 hover:bg-red-100'
                           }`}
                       >
-                        {times.closed ? 'Open' : 'Close'}
+                        {times.closed ? 'OPEN DAY' : 'CLOSE DAY'}
                       </button>
                     </div>
 
                     {!times.closed && (
-                      <div className="ml-0 sm:ml-[116px] space-y-2 mt-4">
-                        <p className="text-sm font-semibold text-gray-700 mb-2">Break Times</p>
-                        {times.breaks?.map((brk: any, index: number) => (
-                          <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
-                            <input
-                              type="time"
-                              value={brk.start}
-                              onChange={(e) => {
-                                const newBreaks = [...times.breaks];
-                                newBreaks[index].start = e.target.value;
-                                setSchedule({ ...schedule, [day]: { ...times, breaks: newBreaks } });
-                              }}
-                              className="w-full sm:w-auto px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            />
-                            <span className="text-sm text-gray-500 hidden sm:inline">to</span>
-                            <input
-                              type="time"
-                              value={brk.end}
-                              onChange={(e) => {
-                                const newBreaks = [...times.breaks];
-                                newBreaks[index].end = e.target.value;
-                                setSchedule({ ...schedule, [day]: { ...times, breaks: newBreaks } });
-                              }}
-                              className="w-full sm:w-auto px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
-                            />
-                            <button
-                              onClick={() => removeBreak(day, index)}
-                              className="w-full sm:w-auto px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all"
-                            >
-                              <Trash2 className="w-4 h-4 mx-auto sm:mx-0" />
-                            </button>
-                          </div>
-                        ))}
-                        <button
-                          onClick={() => addBreak(day)}
-                          className="flex items-center justify-center gap-2 w-full sm:w-auto px-3 py-2 bg-blue-50 text-blue-600 rounded-lg text-sm font-semibold hover:bg-blue-100 transition-all"
-                        >
-                          <Plus className="w-4 h-4" />
-                          Add Break
-                        </button>
+                      <div className="mt-8 lg:ml-[164px] p-6 bg-slate-50 dark:bg-slate-800/30 rounded-3xl border border-slate-100 dark:border-slate-800/50">
+                        <div className="flex items-center justify-between mb-6">
+                          <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                            <Clock className="w-4 h-4" />
+                            Break Times
+                          </p>
+                          <button
+                            onClick={() => addBreak(day)}
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-100 transition-all border border-blue-100 dark:border-blue-800/30"
+                          >
+                            <Plus className="w-4 h-4" />
+                            Add Break
+                          </button>
+                        </div>
+
+                        <div className="space-y-3">
+                          {times.breaks?.map((brk: any, index: number) => (
+                            <div key={index} className="flex items-center gap-4 animate-fadeIn">
+                              <input
+                                type="time"
+                                value={brk.start}
+                                onChange={(e) => {
+                                  const newBreaks = [...times.breaks];
+                                  newBreaks[index].start = e.target.value;
+                                  setSchedule({ ...schedule, [day]: { ...times, breaks: newBreaks } });
+                                }}
+                                className="px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                              />
+                              <span className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">to</span>
+                              <input
+                                type="time"
+                                value={brk.end}
+                                onChange={(e) => {
+                                  const newBreaks = [...times.breaks];
+                                  newBreaks[index].end = e.target.value;
+                                  setSchedule({ ...schedule, [day]: { ...times, breaks: newBreaks } });
+                                }}
+                                className="px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                              />
+                              <button
+                                onClick={() => removeBreak(day, index)}
+                                className="p-2.5 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 transition-all border border-red-100 dark:border-red-800/50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1040,75 +1156,82 @@ export default function BusinessProfilePage() {
           </div>
 
           {/* Holidays */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Holidays</h2>
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase">Holidays</h2>
               <button
                 onClick={addHoliday}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition-all"
+                className="flex items-center gap-2 px-6 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-100 transition-all border border-blue-100 dark:border-blue-800/30"
               >
                 <Plus className="w-5 h-5" />
                 Add Holiday
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               {holidays.map((holiday) => (
-                <div key={holiday.id} className="flex items-center gap-4">
+                <div key={holiday.id} className="flex flex-col sm:flex-row items-center gap-4 animate-fadeIn">
                   <input
                     type="date"
                     value={holiday.date}
                     onChange={(e) => setHolidays(holidays.map(h => h.id === holiday.id ? { ...h, date: e.target.value } : h))}
-                    className="px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    className="w-full sm:w-auto px-5 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
                   />
                   <input
                     type="text"
                     value={holiday.name}
                     onChange={(e) => setHolidays(holidays.map(h => h.id === holiday.id ? { ...h, name: e.target.value } : h))}
-                    placeholder="Holiday name"
-                    className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                    placeholder="Holiday name (e.g., Christmas)"
+                    className="flex-1 w-full px-5 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                   <button
                     onClick={() => removeHoliday(holiday.id)}
-                    className="px-4 py-2 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all"
+                    className="p-3 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 rounded-2xl hover:bg-red-100 transition-all border border-red-100 dark:border-red-800/50"
                   >
                     <Trash2 className="w-5 h-5" />
                   </button>
                 </div>
               ))}
+              {holidays.length === 0 && (
+                <div className="py-10 text-center border-2 border-dashed border-slate-100 dark:border-slate-800/50 rounded-[2rem]">
+                  <p className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.3em]">No custom holidays added</p>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Buffer Time */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Buffer Time Between Appointments</h2>
-            <p className="text-sm text-gray-600 mb-4">Add buffer time between appointments for preparation and cleanup</p>
-            <select
-              value={bufferTime}
-              onChange={(e) => setBufferTime(parseInt(e.target.value))}
-              className="w-full max-w-xs px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-            >
-              <option value={0}>No buffer</option>
-              <option value={5}>5 minutes</option>
-              <option value={10}>10 minutes</option>
-              <option value={15}>15 minutes</option>
-              <option value={30}>30 minutes</option>
-            </select>
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Buffer Time</h2>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-8 italic">Preparation time between appointments</p>
+            <div className="max-w-xs">
+              <select
+                value={bufferTime}
+                onChange={(e) => setBufferTime(parseInt(e.target.value))}
+                className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+              >
+                <option value={0}>No buffer</option>
+                <option value={5}>5 minutes</option>
+                <option value={10}>10 minutes</option>
+                <option value={15}>15 minutes</option>
+                <option value={30}>30 minutes</option>
+              </select>
+            </div>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center mt-10">
             <button
               onClick={() => setCurrentStep(2)}
-              className="flex items-center gap-2 px-8 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
+              className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
             >
               <ChevronLeft className="w-5 h-5" />
               Previous
             </button>
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <button
                 onClick={handleSaveSchedule}
                 disabled={loading}
-                className="flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50"
+                className="flex items-center gap-3 px-8 py-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-lg hover:shadow-emerald-500/20 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -1118,15 +1241,15 @@ export default function BusinessProfilePage() {
                 ) : (
                   <>
                     <Save className="w-5 h-5" />
-                    Save Changes
+                    Save Progress
                   </>
                 )}
               </button>
               <button
                 onClick={() => setCurrentStep(4)}
-                className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105"
+                className="flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105"
               >
-                Next
+                Continue
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
@@ -1135,138 +1258,69 @@ export default function BusinessProfilePage() {
       )}
 
       {currentStep === 4 && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="space-y-8 animate-fadeIn">
+          <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-10">
               <div className="flex-1">
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Services Management</h2>
-                <p className="text-gray-600 text-sm">Manage the services your AI secretary can book</p>
+                <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Services Management</h2>
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400 italic">Manage the services your AI secretary can book</p>
               </div>
               <button
                 onClick={() => setAdding(true)}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 whitespace-nowrap"
+                className="flex items-center justify-center gap-3 px-8 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:scale-105 whitespace-nowrap"
               >
                 <Plus className="w-5 h-5" />
                 Add Service
               </button>
             </div>
 
-            {/* Add/Edit Form Modal */}
-            {(adding || editing) && (
-              <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">
-                    {adding ? 'Add New Service' : 'Edit Service'}
-                  </h3>
-
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">Service Name</label>
-                      <input
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                        placeholder="General Checkup"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">Description</label>
-                      <textarea
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        rows={3}
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
-                        placeholder="Brief description of the service"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">Duration (minutes)</label>
-                      <select
-                        value={formData.duration}
-                        onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                      >
-                        <option value={15}>15 minutes</option>
-                        <option value={30}>30 minutes</option>
-                        <option value={45}>45 minutes</option>
-                        <option value={60}>1 hour</option>
-                        <option value={90}>1.5 hours</option>
-                        <option value={120}>2 hours</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-3 mt-6">
-                    <button
-                      onClick={() => {
-                        setAdding(false);
-                        setEditing(null);
-                        setFormData({ name: '', description: '', duration: 30 });
-                      }}
-                      className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={adding ? handleAddService : handleSaveEditService}
-                      disabled={!formData.name}
-                      className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50"
-                    >
-                      {adding ? 'Add' : 'Save'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Modal removed effectively by Portal logic above, ensuring it's not double rendered */}
 
             {/* Services Grid */}
             <div className="grid md:grid-cols-2 gap-6">
               {services.map((service, index) => (
                 <div
                   key={service.id || `service-${index}`}
-                  className={`bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all border-2 ${!service.active ? 'opacity-60 border-gray-200' : 'border-blue-100'
+                  className={`group relative bg-white dark:bg-slate-800/20 rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-all border ${!service.active ? 'opacity-50 border-slate-100 dark:border-slate-800/50' : 'border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500/50'
                     }`}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-gray-900 mb-1">{service.name}</h3>
-                      <p className="text-sm text-gray-600">{service.description}</p>
+                      <h3 className="text-lg font-black text-slate-900 dark:text-white mb-1 tracking-tight">{service.name}</h3>
+                      <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest line-clamp-1">{service.description}</p>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${service.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                    <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${service.active ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50' : 'bg-slate-50 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
                       }`}>
                       {service.active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold">
+                  <div className="flex items-center gap-2 mb-8">
+                    <div className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-[10px] font-black uppercase tracking-widest border border-blue-100 dark:border-blue-800/30">
                       {service.duration} min
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-3">
                     <button
                       onClick={() => handleEditService(service.id)}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-semibold hover:bg-blue-100 transition-all"
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-all border border-slate-200 dark:border-slate-700"
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-3.5 h-3.5" />
                       Edit
                     </button>
                     <button
                       onClick={() => handleToggleActiveService(service.id)}
-                      className={`flex-1 px-4 py-2 rounded-xl font-semibold transition-all ${service.active
-                        ? 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100'
-                        : 'bg-green-50 text-green-700 hover:bg-green-100'
+                      className={`flex-1 px-4 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all border ${service.active
+                        ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/50 hover:bg-amber-100'
+                        : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
                         }`}
                     >
                       {service.active ? 'Deactivate' : 'Activate'}
                     </button>
                     <button
                       onClick={() => handleDeleteService(service.id)}
-                      className="px-4 py-2 bg-red-50 text-red-700 rounded-xl font-semibold hover:bg-red-100 transition-all"
+                      className="p-2.5 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 transition-all border border-red-100 dark:border-red-800/50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1276,207 +1330,116 @@ export default function BusinessProfilePage() {
             </div>
 
             {services.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-gray-500 mb-4">No services yet. Add your first service to get started!</p>
+              <div className="text-center py-20 border-2 border-dashed border-slate-100 dark:border-slate-800/50 rounded-[2.5rem]">
+                <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Building2 className="w-8 h-8 text-slate-300 dark:text-slate-700" />
+                </div>
+                <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mb-2">No services yet.</p>
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-600 uppercase tracking-widest mb-6 italic">Add your first service to get started</p>
+                <button
+                  onClick={() => setAdding(true)}
+                  className="px-8 py-3 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-blue-500/20"
+                >
+                  Add Service
+                </button>
               </div>
             )}
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center mt-10">
             <button
               onClick={() => setCurrentStep(3)}
-              className="flex items-center gap-2 px-8 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
+              className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all font-bold"
             >
               <ChevronLeft className="w-5 h-5" />
               Previous
             </button>
             <button
-              onClick={() => setCurrentStep(5)}
-              className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105"
+              onClick={() => {
+                router.push('/dashboard');
+              }}
+              className="flex items-center gap-4 px-12 py-4 bg-emerald-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-emerald-500/30 hover:bg-emerald-600 transition-all hover:scale-105"
             >
-              Next
-              <ChevronRight className="w-5 h-5" />
+              Finish Configuration
+              <CheckCircle className="w-5 h-5" />
             </button>
           </div>
         </div>
       )}
 
-      {currentStep === 5 && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <CheckCircle className="w-6 h-6 text-blue-600" />
-              Integrations (Twilio, VAPI, SMTP)
-            </h2>
+      {/* Add/Edit Form Modal - Portal */}
+      {(adding || editing) && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-scaleIn max-h-[85vh] overflow-y-auto m-4">
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
+              {adding ? 'Add New Service' : 'Edit Service'}
+            </h3>
 
-            {/* Twilio */}
-            <div className="mb-8 border-b border-gray-100 pb-8">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">Twilio Configuration</h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Account SID</label>
-                  <input
-                    type="text"
-                    value={integrations.twilioAccountSid}
-                    onChange={(e) => setIntegrations({ ...integrations, twilioAccountSid: e.target.value })}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                    placeholder="AC..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Auth Token</label>
-                  <div className="relative">
-                    <input
-                      type={showPasswords.twilioAuthToken ? "text" : "password"}
-                      value={integrations.twilioAuthToken}
-                      onChange={(e) => setIntegrations({ ...integrations, twilioAuthToken: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                      placeholder="Twilio Auth Token"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasswords({ ...showPasswords, twilioAuthToken: !showPasswords.twilioAuthToken })}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
-                    >
-                      {showPasswords.twilioAuthToken ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* VAPI */}
-            <div className="mb-8 border-b border-gray-100 pb-8">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">VAPI Configuration</h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Private API Key</label>
-                  <div className="relative">
-                    <input
-                      type={showPasswords.vapiKey ? "text" : "password"}
-                      value={integrations.vapiKey}
-                      onChange={(e) => setIntegrations({ ...integrations, vapiKey: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                      placeholder="VAPI Private API Key"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasswords({ ...showPasswords, vapiKey: !showPasswords.vapiKey })}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
-                    >
-                      {showPasswords.vapiKey ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Assistant ID</label>
-                  <input
-                    type="text"
-                    value={integrations.vapiAssistantId}
-                    onChange={(e) => setIntegrations({ ...integrations, vapiAssistantId: e.target.value })}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                    placeholder="VAPI Assistant ID"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* SMTP */}
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-4">SMTP Configuration</h3>
-              <div className="grid md:grid-cols-2 gap-6 mb-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Host</label>
-                  <input
-                    type="text"
-                    value={integrations.smtpHost}
-                    onChange={(e) => setIntegrations({ ...integrations, smtpHost: e.target.value })}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                    placeholder="smtp.gmail.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Port</label>
-                  <input
-                    type="text"
-                    value={integrations.smtpPort}
-                    onChange={(e) => setIntegrations({ ...integrations, smtpPort: e.target.value })}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                    placeholder="587"
-                  />
-                </div>
-              </div>
-              <div className="grid md:grid-cols-2 gap-6 mb-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">User</label>
-                  <input
-                    type="text"
-                    value={integrations.smtpUser}
-                    onChange={(e) => setIntegrations({ ...integrations, smtpUser: e.target.value })}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                    placeholder="email@example.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">Password</label>
-                  <div className="relative">
-                    <input
-                      type={showPasswords.smtpPass ? "text" : "password"}
-                      value={integrations.smtpPass}
-                      onChange={(e) => setIntegrations({ ...integrations, smtpPass: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
-                      placeholder="App specific password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPasswords({ ...showPasswords, smtpPass: !showPasswords.smtpPass })}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
-                    >
-                      {showPasswords.smtpPass ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
+            <div className="space-y-6">
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Service Name</label>
                 <input
-                  type="checkbox"
-                  checked={integrations.smtpSecure}
-                  onChange={(e) => setIntegrations({ ...integrations, smtpSecure: e.target.checked })}
-                  className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500"
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                  placeholder="General Checkup"
                 />
-                <label className="text-gray-900 font-medium">Use Secure Connection (TLS/SSL)</label>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  rows={3}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold resize-none"
+                  placeholder="Brief description of the service"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Duration (minutes)</label>
+                <select
+                  value={formData.duration}
+                  onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                >
+                  <option value={15}>15 minutes</option>
+                  <option value={30}>30 minutes</option>
+                  <option value={45}>45 minutes</option>
+                  <option value={60}>1 hour</option>
+                  <option value={90}>1.5 hours</option>
+                  <option value={120}>2 hours</option>
+                </select>
               </div>
             </div>
-          </div>
 
-          <div className="flex justify-between">
-            <button
-              onClick={() => setCurrentStep(4)}
-              className="flex items-center gap-2 px-8 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
-            >
-              <ChevronLeft className="w-5 h-5" />
-              Previous
-            </button>
-            <button
-              onClick={handleSaveIntegrations}
-              disabled={loading}
-              className="flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-5 h-5" />
-                  Save Changes
-                </>
-              )}
-            </button>
+            <div className="flex gap-4 mt-8">
+              <button
+                onClick={() => {
+                  setAdding(false);
+                  setEditing(null);
+                  setFormData({ name: '', description: '', duration: 30 });
+                }}
+                className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-all border border-slate-200 dark:border-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={adding ? handleAddService : handleSaveEditService}
+                disabled={!formData.name}
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-bold uppercase tracking-widest text-[10px] hover:shadow-lg transition-all disabled:opacity-50"
+              >
+                {adding ? 'Add Service' : 'Save Changes'}
+              </button>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
+
+
     </div>
   );
 }

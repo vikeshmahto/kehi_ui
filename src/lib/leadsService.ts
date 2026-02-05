@@ -34,6 +34,8 @@ export interface LeadsResponse {
   total: number;
   page: number;
   limit: number;
+  lead_status?: string;
+  lead_score?: string;
 }
 
 const CAMPAIGN_API_CONFIG = {
@@ -99,5 +101,15 @@ export const leadsService = {
   // Start a campaign
   startCampaign: async (id: string): Promise<void> => {
     await apiClient.post(`/campaigns/${id}/start`, {}, CAMPAIGN_API_CONFIG);
+  },
+
+  // Update lead classification manually
+  updateLeadClassification: async (leadId: string, score: string, status: string) => {
+    const response = await apiClient.patch('/campaigns/leads/classification', {
+      lead_id: leadId,
+      lead_score: score,
+      lead_status: status
+    }, CAMPAIGN_API_CONFIG);
+    return response.data;
   }
 };
