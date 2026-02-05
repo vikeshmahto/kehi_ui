@@ -192,7 +192,7 @@ export default function HolidaysPage() {
                     <span className="font-medium text-slate-800 dark:text-white break-words">{h.name}</span>
                     {h.recurring && (
                       <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-                        <Repeat className="w-3 h-3" /> Yearly
+                        <Repeat className="w-2 h-2" /> Yearly
                       </span>
                     )}
                     {h.is_closed ? (
