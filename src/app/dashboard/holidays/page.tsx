@@ -121,6 +121,7 @@ export default function HolidaysPage() {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Calendar className="w-7 h-7 text-orange-600" />
@@ -191,14 +192,16 @@ export default function HolidaysPage() {
                     <span className="font-medium text-slate-800 dark:text-white break-words">{h.name}</span>
                     {h.recurring && (
                       <span className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-                        <Repeat className="w-2 h-2" /> Yearly
+                        <Repeat className="w-3 h-3" /> Yearly
                       </span>
                     )}
                     {h.is_closed ? (
                       <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
+                      <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
                         <Moon className="w-3 h-3" /> Closed
                       </span>
                     ) : (
+                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
                       <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
                         <Sun className="w-3 h-3" /> Open
                       </span>
