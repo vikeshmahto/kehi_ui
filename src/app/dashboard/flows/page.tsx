@@ -69,7 +69,7 @@ export default function FlowsListPage() {
 
             <div className="flex gap-2">
               <button
-                onClick={() => router.push(`/dashboard/flows/${flow.flow_id}`)}
+                onClick={() => router.push(`/dashboard/flows/editor?id=${flow.flow_id}`)}
                 className="flex-1 py-2 bg-slate-900 dark:bg-slate-800 text-white rounded-lg text-sm font-bold flex items-center justify-center gap-2"
               >
                 <Edit className="w-4 h-4" /> Edit

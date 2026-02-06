@@ -1,17 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { apiClient } from '@/lib/api';
 import FlowEditor from '@/components/flow/FlowEditor';
 
-export default function FlowEditPage() {
-  const { id } = useParams();
+function FlowEditorContent() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const [flow, setFlow] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchFlow();
+    if (id) fetchFlow();
   }, [id]);
 
   const fetchFlow = async () => {
@@ -53,5 +54,13 @@ export default function FlowEditPage() {
         onSave={handleSave}
       />
     </div>
+  );
+}
+
+export default function FlowEditPage() {
+  return (
+    <Suspense fallback={<div>Loading editor...</div>}>
+      <FlowEditorContent />
+    </Suspense>
   );
 }

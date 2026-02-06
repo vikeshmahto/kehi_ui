@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams, useParams } from 'next/navigation';
 import { FileText, Loader2, CheckCircle, AlertCircle, Save } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
@@ -22,10 +22,10 @@ interface IntakeForm {
   business_id: string;
 }
 
-export default function PublicFormPage() {
-  const params = useParams();
+function PublicFormContent() {
   const searchParams = useSearchParams();
-  const formId = params.formId as string;
+  // Support both param (if we could) or search param. Here we prioritize search param.
+  const formId = searchParams.get('formId');
   const patientId = searchParams.get('patientId');
   const appointmentId = searchParams.get('appointmentId');
   const callId = searchParams.get('callId');
@@ -40,6 +40,9 @@ export default function PublicFormPage() {
   useEffect(() => {
     if (formId) {
       loadForm();
+    } else {
+      setError('No form ID provided.');
+      setLoading(false);
     }
   }, [formId]);
 
@@ -261,5 +264,17 @@ export default function PublicFormPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function PublicFormPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+      </div>
+    }>
+      <PublicFormContent />
+    </Suspense>
   );
 }

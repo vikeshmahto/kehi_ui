@@ -1,0 +1,16 @@
+
+> kehi-frontend@0.1.0 build
+> next build
+
+ ⚠ Invalid next.config.ts options detected: 
+ ⚠     Unrecognized key(s) in object: 'allowedOrigins' at "experimental"
+ ⚠ See more info here: https://nextjs.org/docs/messages/invalid-next-config
+   ▲ Next.js 15.5.9
+   - Environments: .env.local
+   - Experiments (use with caution):
+     · allowedOrigins
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 2.3min
+   Linting and checking validity of types ...
+Terminate batch job (Y/N)? 

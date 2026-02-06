@@ -312,7 +312,7 @@ export default function FormsPage() {
                 <div className="flex gap-1">
                   <button
                     onClick={() => {
-                      const url = `${window.location.origin}/f/${form.form_id}`;
+                      const url = `${window.location.origin}/f/view?formId=${form.form_id}`;
                       navigator.clipboard.writeText(url);
                       alert('Public form link copied to clipboard!');
                     }}
