@@ -103,6 +103,7 @@ export default function BusinessProfilePage() {
     { number: 2, title: 'AI Configuration', icon: Volume2 },
     { number: 3, title: 'Schedule', icon: Calendar },
     { number: 4, title: 'Services', icon: Plus },
+    { number: 5, title: 'Integrations', icon: Plus },
   ];
 
   const filteredSteps = steps.filter(step => {
