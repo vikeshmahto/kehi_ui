@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { Building2, Mail, Phone, MapPin, Clock, Save, Loader2, CheckCircle, Upload, Volume2, Calendar, Plus, Trash2, Edit2, ChevronRight, ChevronLeft, AlertTriangle, Eye, EyeOff, Globe } from 'lucide-react';
+import { Building2, Mail, Phone, MapPin, Clock, Save, Loader2, CheckCircle, Upload, Volume2, Calendar, Plus, Trash2, Edit2, ChevronRight, ChevronLeft, AlertTriangle, Eye, EyeOff, Globe, X } from 'lucide-react';
 import { businessService, scheduleService, aiConfigService, servicesService, Service as ApiService } from '@/lib/api';
 
 interface Service {
@@ -282,7 +282,7 @@ export default function BusinessProfilePage() {
         address_json: addressData,
         ...addressData
       } as any);
-      
+
 
       const storedInfo = localStorage.getItem('business_info');
       if (storedInfo) {
@@ -1159,11 +1159,11 @@ export default function BusinessProfilePage() {
 
           {/* Holidays */}
           <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm relative overflow-hidden">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-7 mb-8">
               <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase">Holidays</h2>
               <button
                 onClick={addHoliday}
-                className="flex items-center gap-2 px-6 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-100 transition-all border border-blue-100 dark:border-blue-800/30"
+                className="mt-2 sm:mt-0 w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-100 transition-all border border-blue-100 dark:border-blue-800/30"
               >
                 <Plus className="w-5 h-5" />
                 Add Holiday
@@ -1184,7 +1184,7 @@ export default function BusinessProfilePage() {
                     value={holiday.name}
                     onChange={(e) => setHolidays(holidays.map(h => h.id === holiday.id ? { ...h, name: e.target.value } : h))}
                     placeholder="Holiday name (e.g., Christmas)"
-                    className="flex-1 w-full px-5 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
+                    className="flex-1 w-full px-3 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
                   <button
                     onClick={() => removeHoliday(holiday.id)}
@@ -1372,7 +1372,17 @@ export default function BusinessProfilePage() {
       {/* Add/Edit Form Modal - Portal */}
       {(adding || editing) && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-scaleIn max-h-[85vh] overflow-y-auto m-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-scaleIn max-h-[85vh] overflow-y-auto m-4 relative">
+            <button
+              onClick={() => {
+                setAdding(false);
+                setEditing(null);
+                setFormData({ name: '', description: '', duration: 30 });
+              }}
+              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">
               {adding ? 'Add New Service' : 'Edit Service'}
             </h3>

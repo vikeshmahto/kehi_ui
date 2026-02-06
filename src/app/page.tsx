@@ -21,7 +21,7 @@ export default function HomePage() {
         </div>
 
         <div className="max-w-4xl mx-auto relative">
-          <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-600 to-purple-600 mb-8 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-600 to-purple-600 mb-8 mt-10 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
             <Building2 className="w-12 h-12 text-white" />
           </div>
 

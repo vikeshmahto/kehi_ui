@@ -405,7 +405,7 @@ export default function OwnerBusinessesPage() {
           </div>
           {/* Pagination (Simplified for brevity) */}
           <div className="p-4 border-t border-slate-200 dark:border-slate-700 flex justify-between">
-            <button disabled={currentPage === 1} onClick={() => setCurrentPage(c => c - 1)} className="px-3 py-1 bg-slate-500 rounded disabled:opacity-50">Prev</button>
+            <button disabled={currentPage === 1} onClick={() => setCurrentPage(c => c - 1)} className="px-3 py-1 bg-slate-500 rounded disabled:opacity-50">Previous</button>
             <span className="text-slate-500">Page {currentPage} of {totalPages}</span>
             <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(c => c + 1)} className="px-3 py-1 bg-slate-500 rounded disabled:opacity-50">Next</button>
           </div>

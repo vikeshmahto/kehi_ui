@@ -455,7 +455,7 @@ export default function KnowledgePage() {
               </h3>
               <button
                 onClick={() => { setShowImportModal(false); setImportUrl(''); }}
-                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all"
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all border border-slate-200 dark:border-slate-700"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -503,6 +503,4 @@ export default function KnowledgePage() {
     </div>
   );
 
-
 }
-

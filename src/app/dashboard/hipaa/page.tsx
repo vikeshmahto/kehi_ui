@@ -291,27 +291,27 @@ export default function HipaaPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-slate-500 dark:text-slate-400 border-b dark:border-slate-700">
-                  <th className="pb-2">Action</th>
-                  <th className="pb-2">Resource</th>
-                  <th className="pb-2">Role</th>
-                  <th className="pb-2">PHI</th>
-                  <th className="pb-2">Time</th>
+                  <th className="pb-2 px-4">Action</th>
+                  <th className="pb-2 px-4">Resource</th>
+                  <th className="pb-2 px-4">Role</th>
+                  <th className="pb-2 px-4">PHI</th>
+                  <th className="pb-2 px-4">Time</th>
                 </tr>
               </thead>
               <tbody>
                 {auditLogs.map((log) => (
                   <tr key={log.log_id} className="border-b dark:border-slate-700">
-                    <td className="py-2 text-slate-800 dark:text-white">{log.action}</td>
-                    <td className="py-2 text-slate-600 dark:text-slate-400">{log.resource_type}</td>
-                    <td className="py-2 text-slate-600 dark:text-slate-400">{log.user_role}</td>
-                    <td className="py-2">
+                    <td className="py-2 px-4 text-slate-800 dark:text-white">{log.action}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{log.resource_type}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{log.user_role}</td>
+                    <td className="py-2 px-4">
                       {log.phi_accessed ? (
                         <span className="text-red-500">●</span>
                       ) : (
                         <span className="text-green-500">○</span>
                       )}
                     </td>
-                    <td className="py-2 text-slate-500 text-xs">
+                    <td className="py-2 px-4 text-slate-500 text-xs">
                       {new Date(log.created_at).toLocaleString()}
                     </td>
                   </tr>

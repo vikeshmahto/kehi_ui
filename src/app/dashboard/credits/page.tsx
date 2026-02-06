@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { DollarSign, CreditCard, TrendingUp, History, Plus, Loader2, AlertCircle, Settings, Shield } from 'lucide-react';
+import { DollarSign, CreditCard, TrendingUp, History, Plus, Loader2, AlertCircle, Settings, Shield, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import { loadStripe } from '@stripe/stripe-js';
@@ -241,7 +241,13 @@ export default function CreditsPage() {
       {/* Billing Logic Modals */}
       {showTopUpModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scaleIn">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scaleIn relative">
+            <button
+              onClick={() => setShowTopUpModal(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
               <CreditCard className="w-5 h-5 text-blue-500" />
               Add Credits
@@ -419,14 +425,16 @@ export default function CreditsPage() {
                 </div>
               </div>
 
-              {/* Tier Upgrade Button */}
-              <div className="mt-6 w-full relative z-10">
-                <div className="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 backdrop-blur-sm">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs font-bold uppercase text-slate-400">Current Plan</span>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${tier === 'tier1' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-purple-500/20 text-purple-400'}`}>
-                      {tier === 'tier1' ? 'Basic (Tier 1)' : 'Pro (Tier 2)'}
-                    </span>
+              <div className="relative z-10 w-full pt-6 border-t border-slate-700/50">
+                <div className="flex items-center justify-between gap-4 bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+                  <div>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-0.5">Current Plan</p>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <p className="font-bold text-white text-sm">
+                        {tier === 'tier1' ? 'Basic (Tier 1)' : 'Advanced (Tier 2)'}
+                      </p>
+                    </div>
                   </div>
                   <button className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-bold transition shadow-lg shadow-blue-500/20">
                     {tier === 'tier1' ? 'Upgrade to Tier 2' : 'Upgrade to Tier 1'}
@@ -463,6 +471,7 @@ export default function CreditsPage() {
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wide
                       ${tx.amount >= 0 ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>
+                      {tx.type ? tx.type.replace('_', ' ') : 'TRANSACTION'}
                       {(tx.type || tx.status || 'payment').replace('_', ' ')}
                     </span>
                   </td>

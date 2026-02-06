@@ -273,7 +273,7 @@ export default function CallLogsPage() {
       {selectedCall && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between gap-4 mb-8">
               <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Call Insight</h3>
               <button
                 onClick={() => setSelectedCall(null)}
