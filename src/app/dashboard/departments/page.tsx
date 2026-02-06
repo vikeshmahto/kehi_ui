@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building, Users, Plus, Trash2, Edit2, Loader2, ChevronRight, Phone, Settings, X, ArrowLeft } from 'lucide-react';
@@ -202,22 +204,12 @@ export default function DepartmentsPage() {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="group flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-700 hover:from-indigo-50 hover:to-blue-50 dark:hover:from-indigo-900/30 dark:hover:to-blue-900/30 border border-slate-200 dark:border-slate-600 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105"
-            title="Back to Dashboard"
-          >
-            <ArrowLeft className="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
-            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">Back</span>
-          </button>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Building className="w-7 h-7 text-indigo-600" />
-              Departments
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400">Manage department structure and routing</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <Building className="w-7 h-7 text-indigo-600" />
+            Departments
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400">Manage department structure and routing</p>
         </div>
         <button
           onClick={() => setShowForm(true)}

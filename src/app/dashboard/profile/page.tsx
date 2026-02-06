@@ -103,13 +103,9 @@ export default function BusinessProfilePage() {
     { number: 2, title: 'AI Configuration', icon: Volume2 },
     { number: 3, title: 'Schedule', icon: Calendar },
     { number: 4, title: 'Services', icon: Plus },
-    { number: 5, title: 'Integrations', icon: Plus },
   ];
 
-  const filteredSteps = steps.filter(step => {
-    if (userRole === 'Owner' && step.number === 5) return false;
-    return true;
-  });
+  const filteredSteps = steps;
 
   // Load all data on mount
   useEffect(() => {
@@ -648,9 +644,6 @@ export default function BusinessProfilePage() {
                     {isCompleted ? <CheckCircle className="w-6 h-6" /> : <Icon className={`w-6 h-6 ${isActive ? 'text-white' : ''}`} />}
                   </div>
                   <div className="hidden md:block text-left">
-                    <p className={`text-[10px] font-black uppercase tracking-widest ${isActive ? 'text-blue-600' : 'text-slate-500'}`}>
-                      Step {step.number}
-                    </p>
                     <p className={`text-sm font-black tracking-tight ${isActive ? 'text-slate-900 dark:text-white' : isCompleted ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-600'}`}>
                       {step.title}
                     </p>

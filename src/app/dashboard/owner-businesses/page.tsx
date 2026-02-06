@@ -424,7 +424,7 @@ export default function OwnerBusinessesPage() {
         ) : (
           <div className="flex flex-col h-[70vh]">
             {/* Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 px-6">
+            <div className="flex border-b border-slate-200 dark:border-slate-800 px-2 sm:px-6 overflow-x-auto">
               {[
                 { id: 'overview', label: 'Overview', icon: Building2 },
                 { id: 'ai', label: 'AI Configuration', icon: Volume2 },
@@ -434,13 +434,14 @@ export default function OwnerBusinessesPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-2 px-6 py-4 text-sm font-bold border-b-2 transition-all ${activeTab === tab.id
+                  className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap ${activeTab === tab.id
                     ? 'border-blue-600 text-blue-600'
                     : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                 >
-                  <tab.icon className="w-4 h-4" />
-                  {tab.label}
+                  <tab.icon className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="sm:hidden">{tab.id === 'ai' ? 'AI' : tab.label}</span>
                 </button>
               ))}
             </div>
