@@ -33,12 +33,25 @@ export default function OwnerAppointmentsPage() {
 
   // Helper function to format agent display text for mobile
   const formatAgentOption = (name: string, email: string) => {
-    // Truncate email if it's too long (for mobile display)
-    if (email.length > 25) {
-      const emailParts = email.split('@');
-      return `${name} (${emailParts[0].substring(0, 15)}...@${emailParts[1]})`;
-    }
-    return `${name} (${email})`;
+    // Aggressive truncation to prevent overflow on mobile
+    const maxWidth = 18; // Approx characters that fit on narrow mobile screens
+    let display = `${name} (${email})`;
+
+    if (display.length <= maxWidth) return display;
+
+    // Try truncating email first
+    const emailParts = email.split('@');
+    const domain = emailParts[1] || '';
+    const local = emailParts[0];
+
+    // Keep very short abbreviated email: local(4)...@domain
+    const shortEmail = `${local.substring(0, 4)}...@${domain}`;
+    display = `${name} (${shortEmail})`;
+
+    if (display.length <= maxWidth) return display;
+
+    // If still too long (e.g. very long name), truncate the whole string
+    return `${display.substring(0, maxWidth - 3)}...`;
   };
 
   useEffect(() => {
@@ -111,13 +124,7 @@ export default function OwnerAppointmentsPage() {
               <select
                 value={selectedAgent}
                 onChange={(e) => setSelectedAgent(e.target.value)}
-                className="w-full px-2 py-2.5 sm:px-4 sm:py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-xs sm:text-base"
-                style={{
-                  maxWidth: 'calc(100vw - 2rem)',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap'
-                }}
+                className="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm sm:text-base"
               >
                 <option value="" className="bg-white dark:bg-slate-800">-- Select agent --</option>
                 {agents.map((agent) => (

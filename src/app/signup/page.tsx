@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   User, Building2, Volume2, Calendar, Check, ArrowRight, ArrowLeft,
-  Loader2, Plus, Trash2, Play, Square, Eye, EyeOff, Globe, Clock, Settings, Info, Search
+  Loader2, Plus, Trash2, Play, Square, Eye, EyeOff, Globe, Clock, Settings, Info, Search, X
 } from 'lucide-react';
 import { authService, aiConfigService, servicesService, twilioService } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -19,7 +19,7 @@ const AVAILABLE_VOICES = [
   { id: 'david', name: 'David', provider: 'playht', gender: 'male', description: 'Calm, Authoritative' },
 ];
 
-export default function SignupPage() {
+export default function Page() {
   const router = useRouter();
   const { showToast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
@@ -338,8 +338,8 @@ export default function SignupPage() {
         </div>
 
         {/* Improved Stepper */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between relative">
+        <div className="mb-10 overflow-x-auto -mx-4 px-4 pb-2 scrollbar-hide">
+          <div className="flex items-center justify-between relative min-w-[360px] sm:min-w-0">
             <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 dark:bg-slate-800 -z-10 rounded-full" />
             <div
               className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-blue-600 to-purple-600 -z-10 rounded-full transition-all duration-500 ease-in-out"
@@ -352,7 +352,7 @@ export default function SignupPage() {
               const isCompleted = step.number < currentStep;
 
               return (
-                <div key={step.number} className="flex flex-col items-center gap-2 bg-transparent px-2">
+                <div key={step.number} className="flex flex-col items-center gap-2 bg-transparent px-2 flex-shrink-0">
                   <div
                     className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${isActive
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20 scale-110 ring-4 ring-blue-500/10'
@@ -704,11 +704,11 @@ export default function SignupPage() {
 
               {/* Holidays */}
               <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
-                <div className="flex items-center justify-between mb-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                   <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Holidays</h2>
                   <button
                     onClick={addHoliday}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
                   >
                     <Plus className="w-5 h-5" />
                     Add Holiday
@@ -735,7 +735,7 @@ export default function SignupPage() {
                           handleInputChange('holidays', newHolidays);
                         }}
                         placeholder="Holiday Name"
-                        className="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none transition-all dark:text-white placeholder:text-slate-400 font-bold"
+                        className="w-full sm:flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none transition-all dark:text-white placeholder:text-slate-400 font-bold"
                       />
                       <button
                         onClick={() => removeHoliday(holiday.id)}
@@ -784,7 +784,13 @@ export default function SignupPage() {
               </div>
 
               {showServiceForm && (
-                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border-2 border-blue-500/20 mb-8 animate-in fade-in slide-in-from-top-4">
+                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border-2 border-blue-500/20 mb-8 animate-in fade-in slide-in-from-top-4 relative">
+                  <button
+                    onClick={() => setShowServiceForm(false)}
+                    className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                   <h3 className="text-sm font-black text-slate-950 dark:text-white mb-6 uppercase tracking-widest">Service Details</h3>
                   <div className="space-y-6">
                     <div className="grid md:grid-cols-2 gap-6">
@@ -820,7 +826,7 @@ export default function SignupPage() {
                     <div className="flex gap-4">
                       <button
                         onClick={addService}
-                        className="flex-1 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
+                        className="flex-1 px-10 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg flex items-center justify-center whitespace-nowrap"
                       >
                         Save Service
                       </button>
@@ -890,13 +896,13 @@ export default function SignupPage() {
                         maxLength={3}
                         value={areaCode}
                         onChange={(e) => setAreaCode(e.target.value.replace(/\D/g, ''))}
-                        className="flex-1 px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black text-xl tracking-widest placeholder:text-slate-300"
+                        className="flex-1 min-w-[100px] px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black text-xl tracking-widest placeholder:text-slate-300"
                         placeholder="e.g. 212"
                       />
                       <button
                         onClick={handleSearchNumbers}
                         disabled={searchingNumbers || areaCode.length < 3}
-                        className="px-8 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/25 disabled:opacity-50 flex items-center gap-3 min-w-[180px] justify-center"
+                        className="px-6 sm:px-8 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/25 disabled:opacity-50 flex items-center gap-3 min-w-[120px] sm:min-w-[180px] justify-center"
                       >
                         {searchingNumbers ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
                         Search
@@ -945,11 +951,11 @@ export default function SignupPage() {
         </div>
 
         {/* Navigation */}
-        <div className="flex gap-4 mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-4 mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
           {currentStep > 1 && (
             <button
               onClick={() => setCurrentStep(currentStep - 1)}
-              className="px-10 py-5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2"
+              className="w-full sm:w-auto px-6 py-4 sm:px-10 sm:py-5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Previous
@@ -958,7 +964,7 @@ export default function SignupPage() {
           <button
             onClick={currentStep === steps.length ? handleSubmit : nextStep}
             disabled={loading}
-            className="flex-1 py-5 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-3"
+            className="ml-auto w-full sm:w-auto px-6 py-4 sm:px-10 sm:py-5 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-3 whitespace-nowrap"
           >
             {loading ? (
               <>

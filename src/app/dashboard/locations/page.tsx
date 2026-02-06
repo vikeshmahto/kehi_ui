@@ -390,7 +390,7 @@ export default function LocationsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-row gap-3">
                   <div className="relative flex-shrink-0">
                     <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-mono font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>+1</span>
                     <input
@@ -399,7 +399,7 @@ export default function LocationsPage() {
                       maxLength={3}
                       value={searchAreaCode}
                       onChange={(e) => setSearchAreaCode(e.target.value.replace(/\D/g, ''))}
-                      className={`w-full sm:w-32 pl-12 pr-4 py-3.5 rounded-xl border-2 outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono font-bold text-xl ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
+                      className={`w-36 pl-12 pr-4 py-3.5 rounded-xl border-2 outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono font-bold text-xl ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
                     />
                   </div>
                   <button
