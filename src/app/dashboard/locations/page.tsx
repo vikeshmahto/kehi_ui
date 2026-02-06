@@ -51,7 +51,7 @@ export default function LocationsPage() {
       if (role === 'owner') {
         setLoadingBusinesses(true);
         try {
-          const bizData = await ownerService.listBusinesses({ limit: 100 });
+          const bizData = await ownerService.listBusinesses({ pageSize: 100 });
           console.log('[Locations] Businesses fetched:', bizData);
           setBusinesses(bizData.businesses || bizData || []);
         } catch (bizErr) {
@@ -438,10 +438,10 @@ export default function LocationsPage() {
                             type="button"
                             onClick={() => selectNumber(phoneNumber)}
                             className={`p-4 rounded-xl border-2 text-left transition-all hover:scale-[1.02] ${isSelected
-                                ? (isDark ? 'border-emerald-500 bg-emerald-900/40 ring-2 ring-emerald-500/50' : 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/30')
-                                : isDark
-                                  ? 'bg-slate-700/50 border-slate-600 hover:border-blue-500 hover:bg-slate-700'
-                                  : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-md'
+                              ? (isDark ? 'border-emerald-500 bg-emerald-900/40 ring-2 ring-emerald-500/50' : 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/30')
+                              : isDark
+                                ? 'bg-slate-700/50 border-slate-600 hover:border-blue-500 hover:bg-slate-700'
+                                : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-md'
                               }`}
                           >
                             <div className={`font-mono font-bold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>

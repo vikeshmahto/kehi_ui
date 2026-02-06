@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   // Output configuration for Capacitor
-  output: process.env.CAPACITOR_BUILD === 'true' ? 'export' : undefined,
+  output: 'export',
 
   // Image optimization (disabled for static export when building for Capacitor)
   images: {

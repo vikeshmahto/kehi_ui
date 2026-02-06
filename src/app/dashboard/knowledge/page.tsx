@@ -503,30 +503,6 @@ export default function KnowledgePage() {
     </div>
   );
 
-  function handleImportUrl() {
-    if (!businessId || !importUrl.trim()) return;
 
-    let finalUrl = importUrl.trim();
-    if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
-      finalUrl = 'https://' + finalUrl;
-    }
+}
 
-    setImporting(true);
-    // Use a toast or status indicator here if possible, but for now we block the modal
-    apiClient.post(`/businesses/${businessId}/knowledge/import-url`, {
-      url: finalUrl
-    }).then(res => {
-      if (res.data.success) {
-        loadSources(businessId);
-        setShowImportModal(false);
-        setImportUrl('');
-        const count = res.data.scraped_data?.pages_scraped || 0;
-        alert(`Success! The AI crawled ${count} pages from your website.`);
-      }
-    }).catch(err => {
-      console.error('Import URL error:', err);
-      alert('Failed to crawl website. Ensure it is accessible and not blocking bots.');
-    }).finally(() => {
-      setImporting(false);
-    });
-  }

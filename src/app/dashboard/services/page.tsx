@@ -217,7 +217,7 @@ export default function ServicesPage() {
               onClick={() => {
                 setAdding(false);
                 setEditing(null);
-                setFormData({ name: '', description: '', duration: 30 });
+                setFormData({ name: '', description: '', duration: 30, locationIds: [] });
               }}
               className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
             >

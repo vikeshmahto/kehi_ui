@@ -7,7 +7,9 @@ import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft, ShieldAlert } f
 import { authService } from '@/lib/api';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-export default function LoginPage() {
+import { Suspense } from 'react';
+
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isExpired = searchParams.get('expired') === 'true';
@@ -220,5 +222,17 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }
