@@ -8,7 +8,9 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Link from 'next/link';
 
-export default function StaffLoginPage() {
+import { Suspense } from 'react';
+
+function StaffLoginForm() {
   const searchParams = useSearchParams();
   const isExpired = searchParams.get('expired') === 'true';
   const [email, setEmail] = useState('');
@@ -177,5 +179,17 @@ export default function StaffLoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function StaffLoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      </div>
+    }>
+      <StaffLoginForm />
+    </Suspense>
   );
 }

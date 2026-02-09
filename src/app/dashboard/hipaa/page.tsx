@@ -65,22 +65,36 @@ export default function HipaaPage() {
     }
   }, []);
 
-  const loadData = async (bizId: string) => {
-    setLoading(true);
+  const loadData = async (bizId: string, background = false) => {
+    if (!background) setLoading(true);
     try {
-      const [settingsRes, complianceRes, logsRes] = await Promise.all([
-        apiClient.get(`/businesses/${bizId}/hipaa/settings`),
+      const promises: Promise<any>[] = [
         apiClient.get(`/businesses/${bizId}/hipaa/compliance`),
         apiClient.get(`/businesses/${bizId}/hipaa/audit-logs`)
-      ]);
+      ];
 
-      if (settingsRes.data.success) setSettings(settingsRes.data.data);
+      // Only fetch settings if NOT a background refresh (to avoid overwriting optimistic updates with stale/cached data)
+      if (!background) {
+        promises.unshift(apiClient.get(`/businesses/${bizId}/hipaa/settings`));
+      }
+
+      const results = await Promise.all(promises);
+
+      let settingsRes, complianceRes, logsRes;
+
+      if (!background) {
+        [settingsRes, complianceRes, logsRes] = results;
+      } else {
+        [complianceRes, logsRes] = results;
+      }
+
+      if (!background && settingsRes.data.success) setSettings(settingsRes.data.data);
       if (complianceRes.data.success) setCompliance(complianceRes.data.data);
       if (logsRes.data.success) setAuditLogs(logsRes.data.data.slice(0, 10));
     } catch (err) {
       console.error('HIPAA load error:', err);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
 
@@ -88,11 +102,19 @@ export default function HipaaPage() {
     if (!businessId || !settings) return;
     setSaving(true);
     try {
+      // Optimistic updatestart
+      const newSettings = { ...settings, [key]: value };
+      setSettings(newSettings);
+
       await apiClient.patch(`/businesses/${businessId}/hipaa/settings`, { [key]: value });
-      setSettings({ ...settings, [key]: value });
-      loadData(businessId); // Refresh compliance score
+
+      // Refresh compliance score in background, passing true
+      loadData(businessId, true);
     } catch (err) {
       console.error('Update setting error:', err);
+      // Revert on error
+      setSettings(settings); // Revert to old valid state
+      alert('Failed to update setting');
     } finally {
       setSaving(false);
     }
@@ -291,27 +313,27 @@ export default function HipaaPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-slate-500 dark:text-slate-400 border-b dark:border-slate-700">
-                  <th className="pb-2">Action</th>
-                  <th className="pb-2">Resource</th>
-                  <th className="pb-2">Role</th>
-                  <th className="pb-2">PHI</th>
-                  <th className="pb-2">Time</th>
+                  <th className="pb-2 px-4">Action</th>
+                  <th className="pb-2 px-4">Resource</th>
+                  <th className="pb-2 px-4">Role</th>
+                  <th className="pb-2 px-4">PHI</th>
+                  <th className="pb-2 px-4">Time</th>
                 </tr>
               </thead>
               <tbody>
                 {auditLogs.map((log) => (
                   <tr key={log.log_id} className="border-b dark:border-slate-700">
-                    <td className="py-2 text-slate-800 dark:text-white">{log.action}</td>
-                    <td className="py-2 text-slate-600 dark:text-slate-400">{log.resource_type}</td>
-                    <td className="py-2 text-slate-600 dark:text-slate-400">{log.user_role}</td>
-                    <td className="py-2">
+                    <td className="py-2 px-4 text-slate-800 dark:text-white">{log.action}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{log.resource_type}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{log.user_role}</td>
+                    <td className="py-2 px-4">
                       {log.phi_accessed ? (
                         <span className="text-red-500">●</span>
                       ) : (
                         <span className="text-green-500">○</span>
                       )}
                     </td>
-                    <td className="py-2 text-slate-500 text-xs">
+                    <td className="py-2 px-4 text-slate-500 text-xs">
                       {new Date(log.created_at).toLocaleString()}
                     </td>
                   </tr>

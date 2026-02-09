@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Phone, Save, Volume2, Play, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Phone, Save, Volume2, Play, Loader2, CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
 import { aiConfigService } from '@/lib/api';
 
 export default function AIConfigPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +164,17 @@ export default function AIConfigPage() {
   };
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="max-w-5xl space-y-6 relative">
+      {/* Back Button - Top Left Corner */}
+      <button
+        onClick={() => router.push('/dashboard')}
+        className="absolute -top-12 -left-2 group flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-700 hover:from-indigo-50 hover:to-blue-50 dark:hover:from-indigo-900/30 dark:hover:to-blue-900/30 border border-slate-200 dark:border-slate-600 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 z-10"
+        title="Back to Dashboard"
+      >
+        <ArrowLeft className="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
+        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">Back</span>
+      </button>
+
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex-1">

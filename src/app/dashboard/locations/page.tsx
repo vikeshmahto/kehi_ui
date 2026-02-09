@@ -51,7 +51,7 @@ export default function LocationsPage() {
       if (role === 'owner') {
         setLoadingBusinesses(true);
         try {
-          const bizData = await ownerService.listBusinesses({ limit: 100 });
+          const bizData = await ownerService.listBusinesses({ pageSize: 100 });
           console.log('[Locations] Businesses fetched:', bizData);
           setBusinesses(bizData.businesses || bizData || []);
         } catch (bizErr) {
@@ -390,7 +390,7 @@ export default function LocationsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-row gap-3">
                   <div className="relative flex-shrink-0">
                     <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-mono font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>+1</span>
                     <input
@@ -399,7 +399,7 @@ export default function LocationsPage() {
                       maxLength={3}
                       value={searchAreaCode}
                       onChange={(e) => setSearchAreaCode(e.target.value.replace(/\D/g, ''))}
-                      className={`w-full sm:w-32 pl-12 pr-4 py-3.5 rounded-xl border-2 outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono font-bold text-xl ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
+                      className={`w-36 pl-12 pr-4 py-3.5 rounded-xl border-2 outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono font-bold text-xl ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
                     />
                   </div>
                   <button
@@ -438,10 +438,10 @@ export default function LocationsPage() {
                             type="button"
                             onClick={() => selectNumber(phoneNumber)}
                             className={`p-4 rounded-xl border-2 text-left transition-all hover:scale-[1.02] ${isSelected
-                                ? (isDark ? 'border-emerald-500 bg-emerald-900/40 ring-2 ring-emerald-500/50' : 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/30')
-                                : isDark
-                                  ? 'bg-slate-700/50 border-slate-600 hover:border-blue-500 hover:bg-slate-700'
-                                  : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-md'
+                              ? (isDark ? 'border-emerald-500 bg-emerald-900/40 ring-2 ring-emerald-500/50' : 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/30')
+                              : isDark
+                                ? 'bg-slate-700/50 border-slate-600 hover:border-blue-500 hover:bg-slate-700'
+                                : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-md'
                               }`}
                           >
                             <div className={`font-mono font-bold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>

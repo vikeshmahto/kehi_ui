@@ -455,7 +455,7 @@ export default function KnowledgePage() {
               </h3>
               <button
                 onClick={() => { setShowImportModal(false); setImportUrl(''); }}
-                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all"
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all border border-slate-200 dark:border-slate-700"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -503,30 +503,4 @@ export default function KnowledgePage() {
     </div>
   );
 
-  function handleImportUrl() {
-    if (!businessId || !importUrl.trim()) return;
-
-    let finalUrl = importUrl.trim();
-    if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
-      finalUrl = 'https://' + finalUrl;
-    }
-
-    setImporting(true);
-    // Use a toast or status indicator here if possible, but for now we block the modal
-    apiClient.post(`/businesses/${businessId}/knowledge/import-url`, {
-      url: finalUrl
-    }).then(res => {
-      if (res.data.success) {
-        loadSources(businessId);
-        setShowImportModal(false);
-        setImportUrl('');
-        const count = res.data.scraped_data?.pages_scraped || 0;
-        alert(`Success! The AI crawled ${count} pages from your website.`);
-      }
-    }).catch(err => {
-      console.error('Import URL error:', err);
-      alert('Failed to crawl website. Ensure it is accessible and not blocking bots.');
-    }).finally(() => {
-      setImporting(false);
-    });
-  }
+}

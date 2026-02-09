@@ -7,7 +7,9 @@ import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft, ShieldAlert } f
 import { authService } from '@/lib/api';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-export default function LoginPage() {
+import { Suspense } from 'react';
+
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isExpired = searchParams.get('expired') === 'true';
@@ -88,19 +90,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden transition-colors duration-300">
+    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 relative overflow-hidden transition-colors duration-300">
       {/* Theme Toggle */}
-      <div className="absolute top-6 right-6 z-50">
+      <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-50">
         <ThemeToggle />
       </div>
 
       {/* Back to Home */}
       <Link
         href="/"
-        className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+        className="absolute top-4 sm:top-6 left-4 sm:left-6 text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        back to start
       </Link>
 
       {/* Decorative Circles */}
@@ -109,21 +110,21 @@ export default function LoginPage() {
 
       <div className="w-full max-w-md relative">
         {/* Logo/Branding */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-blue-600 to-purple-600 mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
-            <Building2 className="w-10 h-10 text-white" />
+        <div className="text-center mb-6 sm:mb-10">
+          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-blue-600 to-purple-600 mb-4 sm:mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
+            <Building2 className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
           </div>
-          <h1 className="text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
             KEHi <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Secretary</span>
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium italic">
+          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium italic">
             Autonomous Intelligence Gateway
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-10 border border-slate-200/50 dark:border-slate-800 relative">
-          <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 text-center uppercase tracking-tight">
+        <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-10 border border-slate-200/50 dark:border-slate-800 relative">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white mb-6 sm:mb-8 text-center uppercase tracking-tight">
             Authentication Required
           </h2>
 
@@ -190,35 +191,50 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-2xl font-black text-lg shadow-xl shadow-blue-500/10 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-3 uppercase tracking-widest"
+              className="w-full py-4 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-2xl font-black text-base sm:text-lg shadow-xl shadow-blue-500/10 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2 sm:gap-3 uppercase tracking-widest"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-6 h-6 animate-spin" />
-                  Processing...
+                  <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" />
+                  <span className="text-sm sm:text-base">Processing...</span>
                 </>
               ) : (
-                'Initialize Session'
+                <span className="text-sm sm:text-base">Initialize Session</span>
               )}
             </button>
           </form>
 
           {/* Sign Up Link */}
           <div className="mt-10 pt-8 border-t border-slate-100 dark:border-slate-800 text-center">
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
-              New to the ecosystem?{' '}
-              <Link href="/signup" className="text-blue-600 dark:text-blue-400 font-black hover:underline underline-offset-4 decoration-2">
-                create Business account
-              </Link>
+            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-4">
+              New to the ecosystem?
             </p>
+            <Link
+              href="/signup"
+              className="inline-block w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl font-black text-sm sm:text-base shadow-xl shadow-blue-500/20 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all uppercase tracking-widest"
+            >
+              Create Business Account
+            </Link>
           </div>
         </div>
 
         {/* Footer */}
-        <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-600 mt-10">
+        <p className="text-center text-[8px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] text-slate-400 dark:text-slate-600 mt-6 sm:mt-10 px-4">
           &copy; 2026 KEHi AI Intelligence Systems
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }

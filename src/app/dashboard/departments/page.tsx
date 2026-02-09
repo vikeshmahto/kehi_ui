@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Building, Users, Plus, Trash2, Edit2, Loader2, ChevronRight, Phone, Settings, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Building, Users, Plus, Trash2, Edit2, Loader2, ChevronRight, Phone, Settings, X, ArrowLeft } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 interface Department {
@@ -25,6 +26,7 @@ interface DepartmentMember {
 }
 
 export default function DepartmentsPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [selectedDept, setSelectedDept] = useState<Department | null>(null);
@@ -202,10 +204,6 @@ export default function DepartmentsPage() {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-<<<<<<< HEAD
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-=======
->>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Building className="w-7 h-7 text-indigo-600" />

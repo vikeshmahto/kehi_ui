@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { DollarSign, CreditCard, TrendingUp, History, Plus, Loader2, AlertCircle, Settings, Shield } from 'lucide-react';
+import { DollarSign, CreditCard, TrendingUp, History, Plus, Loader2, AlertCircle, Settings, Shield, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import { loadStripe } from '@stripe/stripe-js';
@@ -11,7 +11,7 @@ import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-
 // Initialize Stripe outside component to avoid recreation
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
 
-function CheckoutForm({ clientSecret, onSuccess, onCancel }: { clientSecret: string, onSuccess: () => void, onCancel: () => void }) {
+function CheckoutForm({ clientSecret, onSuccess, onCancel }: { clientSecret: string, onSuccess: (paymentIntent?: any) => void, onCancel: () => void }) {
   const stripe = useStripe();
   const elements = useElements();
   const { showToast } = useToast();
@@ -32,7 +32,7 @@ function CheckoutForm({ clientSecret, onSuccess, onCancel }: { clientSecret: str
       return;
     }
 
-    const { error: confirmError } = await stripe.confirmPayment({
+    const { error: confirmError, paymentIntent } = await stripe.confirmPayment({
       elements,
       clientSecret,
       confirmParams: {
@@ -43,9 +43,11 @@ function CheckoutForm({ clientSecret, onSuccess, onCancel }: { clientSecret: str
 
     if (confirmError) {
       setError(confirmError.message || 'Payment failed');
-    } else {
+    } else if (paymentIntent && paymentIntent.status === 'succeeded') {
       showToast('Payment successful!', 'success');
-      onSuccess();
+      onSuccess(paymentIntent);
+    } else {
+      setError('Payment processing...');
     }
     setLoading(false);
   };
@@ -79,6 +81,7 @@ export default function CreditsPage() {
   const [balance, setBalance] = useState<number>(0);
   const [tier, setTier] = useState<string>('tier1');
   const [transactions, setTransactions] = useState<any[]>([]);
+  const [totalPaid, setTotalPaid] = useState<number>(0);
   const [usageData, setUsageData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -112,7 +115,12 @@ export default function CreditsPage() {
         apiClient.get(`/billing/usage?business_id=${businessId}`),
         apiClient.get(`/businesses/${businessId}`) // Check existing autorecharge settings
       ]);
-      setBalance(balRes.data.balance);
+      setTotalPaid(balRes.data.total_paid || 0);
+
+      // Calculate real balance: Total Paid - Total Estimated Cost
+      const realBalance = (balRes.data.total_paid || 0) - (usageRes.data.summary.total_estimated_cost || 0);
+      setBalance(realBalance);
+
       setTier(balRes.data.tier || usageRes.data.summary.components.subscription.tier || 'tier1');
       setTransactions(transRes.data.transactions);
       setUsageData(usageRes.data);
@@ -148,10 +156,25 @@ export default function CreditsPage() {
     }
   };
 
-  const handlePaymentSuccess = () => {
-    setShowTopUpModal(false);
-    setClientSecret(null);
-    fetchData(); // Refresh balance
+  const handlePaymentSuccess = async (paymentIntent: any) => {
+    try {
+      // Call backend to confirm and record transaction
+      if (paymentIntent && paymentIntent.id) {
+        await apiClient.post('/billing/confirm-payment', {
+          paymentIntentId: paymentIntent.id
+        });
+        showToast('Payment confirmed and recorded', 'success');
+      } else {
+        showToast('Payment successful but verification pending', 'info');
+      }
+    } catch (err) {
+      console.error('Payment confirmation error', err);
+      showToast('Payment recorded but notification failed', 'warning');
+    } finally {
+      setShowTopUpModal(false);
+      setClientSecret(null);
+      fetchData(); // Refresh balance
+    }
   };
 
   const saveAutoRecharge = async () => {
@@ -218,7 +241,13 @@ export default function CreditsPage() {
       {/* Billing Logic Modals */}
       {showTopUpModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scaleIn">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scaleIn relative">
+            <button
+              onClick={() => setShowTopUpModal(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
               <CreditCard className="w-5 h-5 text-blue-500" />
               Add Credits
@@ -370,20 +399,34 @@ export default function CreditsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between items-center bg-slate-900 text-white rounded-2xl p-6 relative overflow-hidden h-full">
+            <div className="flex flex-col justify-center items-center bg-slate-900 text-white rounded-2xl p-6 relative overflow-hidden h-full">
               <div className="absolute top-0 right-0 p-4 opacity-5">
                 <TrendingUp className="w-32 h-32" />
               </div>
 
-              <div className="relative z-10 text-center flex-1 flex flex-col justify-center mb-6">
-                <p className="text-slate-400 text-xs font-black uppercase tracking-widest mb-1">Total Due Cost till today:-</p>
-                <p className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
-                  ${usageData.summary.total_estimated_cost.toFixed(2)}
-                </p>
+              <div className="relative z-10 w-full space-y-4">
+                <div className="flex justify-between items-center text-slate-300">
+                  <span className="text-sm font-bold uppercase tracking-wider">Total Cost</span>
+                  <span className="text-xl font-bold">${usageData.summary.total_estimated_cost.toFixed(2)}</span>
+                </div>
+
+                <div className="flex justify-between items-center text-slate-300">
+                  <span className="text-sm font-bold uppercase tracking-wider">Paid Amount</span>
+                  <span className="text-xl font-bold text-green-400">-${totalPaid.toFixed(2)}</span>
+                </div>
+
+                <div className="h-px bg-slate-700 my-2" />
+
+                <div className="text-center pt-2">
+                  <p className="text-slate-400 text-xs font-black uppercase tracking-widest mb-1">Total Due Cost till today:-</p>
+                  <p className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
+                    ${(usageData.summary.total_estimated_cost - totalPaid).toFixed(2)}
+                  </p>
+                </div>
               </div>
 
               <div className="relative z-10 w-full pt-6 border-t border-slate-700/50">
-                <div className="flex items-center justify-between bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+                <div className="flex items-center justify-between gap-4 bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
                   <div>
                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-0.5">Current Plan</p>
                     <div className="flex items-center gap-2">
@@ -393,13 +436,7 @@ export default function CreditsPage() {
                       </p>
                     </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      const targetTier = tier === 'tier1' ? 'Tier 2' : 'Tier 1';
-                      showToast(`Upgrade to ${targetTier} coming soon...`, 'info', 3000);
-                    }}
-                    className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-lg shadow-blue-500/20"
-                  >
+                  <button className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-bold transition shadow-lg shadow-blue-500/20">
                     {tier === 'tier1' ? 'Upgrade to Tier 2' : 'Upgrade to Tier 1'}
                   </button>
                 </div>
@@ -434,11 +471,12 @@ export default function CreditsPage() {
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wide
                       ${tx.amount >= 0 ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>
-                      {tx.type.replace('_', ' ')}
+                      {tx.type ? tx.type.replace('_', ' ') : 'TRANSACTION'}
+                      {(tx.type || tx.status || 'payment').replace('_', ' ')}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-sm font-medium text-slate-900 dark:text-white">
-                    {tx.description}
+                    {tx.description || tx.invoice_description || 'Transaction'}
                   </td>
                   <td className={`px-6 py-4 text-sm font-black text-right ${tx.amount >= 0 ? 'text-green-600' : 'text-slate-900 dark:text-white'}`}>
                     {tx.amount > 0 ? '+' : ''}{parseFloat(tx.amount).toFixed(2)}

@@ -1,0 +1,34 @@
+
+> kehi-frontend@0.1.0 build
+> next build
+
+ ⚠ Invalid next.config.ts options detected: 
+ ⚠     Unrecognized key(s) in object: 'allowedOrigins' at "experimental"
+ ⚠ See more info here: https://nextjs.org/docs/messages/invalid-next-config
+   ▲ Next.js 15.5.9
+   - Environments: .env.local
+   - Experiments (use with caution):
+     · allowedOrigins
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 11.6s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/56) ...
+API BASE_URL: https://makayla-nonaromatic-claribel.ngrok-free.dev
+API BASE_URL: https://makayla-nonaromatic-claribel.ngrok-free.dev
+API BASE_URL: https://makayla-nonaromatic-claribel.ngrok-free.dev
+ ⨯ useSearchParams() should be wrapped in a suspense boundary at page "/staff-login". Read more: https://nextjs.org/docs/messages/missing-suspense-with-csr-bailout
+    at g (D:\Ai Secretary\Julian Website\.next\server\chunks\2820.js:15:42236)
+    at m (D:\Ai Secretary\Julian Website\.next\server\chunks\2820.js:30:21593)
+    at s (D:\Ai Secretary\Julian Website\.next\server\app\staff-login\page.js:1:810)
+    at n3 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:82831)
+    at n6 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:84601)
+    at n5 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:104801)
+    at n7 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:102219)
+    at n8 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:83183)
+    at n6 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:84647)
+    at n6 (D:\Ai Secretary\Julian Website\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:101560)
+Error occurred prerendering page "/staff-login". Read more: https://nextjs.org/docs/messages/prerender-error
+Export encountered an error on /staff-login/page: /staff-login, exiting the build.
+ ⨯ Next.js build worker exited with code: 1 and signal: null

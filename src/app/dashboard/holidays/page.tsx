@@ -121,10 +121,6 @@ export default function HolidaysPage() {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-<<<<<<< HEAD
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-=======
->>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Calendar className="w-7 h-7 text-orange-600" />
@@ -200,128 +196,125 @@ export default function HolidaysPage() {
                     )}
                     {h.is_closed ? (
                       <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-<<<<<<< HEAD
-                      <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-=======
->>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
                         <Moon className="w-3 h-3" /> Closed
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-<<<<<<< HEAD
-                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full flex items-center gap-1 whitespace-nowrap">
-=======
->>>>>>> 8a96b1b7b3d53eec9afa73db682b2736a0d902ad
                         <Sun className="w-3 h-3" /> Open
                       </span>
-                    )}
-                  </div>
+                    )
+                    }
+                  </div >
                   <p className="text-sm text-slate-500 mt-1">{formatDate(h.date)}</p>
-                  {h.greeting_message && (
-                    <p className="text-sm text-slate-400 mt-1 line-clamp-2 break-words">{h.greeting_message}</p>
-                  )}
-                </div>
+                  {
+                    h.greeting_message && (
+                      <p className="text-sm text-slate-400 mt-1 line-clamp-2 break-words">{h.greeting_message}</p>
+                    )
+                  }
+                </div >
                 <button
                   onClick={() => handleDelete(h.holiday_id)}
                   className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
-              </div>
+              </div >
             ))}
-          </div>
+          </div >
         )}
-      </div>
+      </div >
 
       {/* Create Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl relative">
-            <button
-              onClick={() => setShowModal(false)}
-              className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4 pr-12">Add Holiday</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Holiday Name</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
-                  placeholder="e.g., Christmas Day"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Date</label>
-                <input
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
-                />
-              </div>
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                  <input
-                    type="checkbox"
-                    checked={formData.recurring}
-                    onChange={(e) => setFormData({ ...formData, recurring: e.target.checked })}
-                    className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
-                  />
-                  Recurring yearly
-                </label>
-                <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                  <input
-                    type="checkbox"
-                    checked={formData.is_closed}
-                    onChange={(e) => setFormData({ ...formData, is_closed: e.target.checked })}
-                    className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
-                  />
-                  Office closed
-                </label>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Greeting Message (optional)</label>
-                <textarea
-                  value={formData.greeting_message}
-                  onChange={(e) => setFormData({ ...formData, greeting_message: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
-                  rows={2}
-                  placeholder="Custom voice greeting for callers"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Auto-Reply Message (optional)</label>
-                <textarea
-                  value={formData.auto_reply_message}
-                  onChange={(e) => setFormData({ ...formData, auto_reply_message: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
-                  rows={2}
-                  placeholder="Auto-reply for SMS/email on this day"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2 mt-6">
+      {
+        showModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 shadow-xl relative">
               <button
                 onClick={() => setShowModal(false)}
-                className="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
+                className="absolute top-4 right-4 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
               >
-                Cancel
+                <X className="w-5 h-5" />
               </button>
-              <button
-                onClick={handleCreate}
-                className="flex-1 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
-              >
-                Add Holiday
-              </button>
+              <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4 pr-12">Add Holiday</h2>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Holiday Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
+                    placeholder="e.g., Christmas Day"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Date</label>
+                  <input
+                    type="date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
+                  />
+                </div>
+                <div className="flex items-center gap-4">
+                  <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={formData.recurring}
+                      onChange={(e) => setFormData({ ...formData, recurring: e.target.checked })}
+                      className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
+                    />
+                    Recurring yearly
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={formData.is_closed}
+                      onChange={(e) => setFormData({ ...formData, is_closed: e.target.checked })}
+                      className="scale-50 text-orange-600 rounded focus:ring-orange-500 border-gray-300"
+                    />
+                    Office closed
+                  </label>
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Greeting Message (optional)</label>
+                  <textarea
+                    value={formData.greeting_message}
+                    onChange={(e) => setFormData({ ...formData, greeting_message: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
+                    rows={2}
+                    placeholder="Custom voice greeting for callers"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">Auto-Reply Message (optional)</label>
+                  <textarea
+                    value={formData.auto_reply_message}
+                    onChange={(e) => setFormData({ ...formData, auto_reply_message: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
+                    rows={2}
+                    placeholder="Auto-reply for SMS/email on this day"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2 mt-6">
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreate}
+                  className="flex-1 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+                >
+                  Add Holiday
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 }

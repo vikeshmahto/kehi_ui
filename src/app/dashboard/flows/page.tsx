@@ -48,8 +48,8 @@ export default function FlowsListPage() {
           <h1 className="text-3xl font-black text-slate-900 dark:text-white">Script Logic Flows</h1>
           <p className="text-slate-500 dark:text-slate-400">Design complex conversation paths visually.</p>
         </div>
-        <button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-bold">
-          <Plus className="w-12 h-12" /> New Flow
+        <button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors">
+          <Plus className="w-5 h-5" /> New Flow
         </button>
       </div>
 
@@ -69,7 +69,7 @@ export default function FlowsListPage() {
 
             <div className="flex gap-2">
               <button
-                onClick={() => router.push(`/dashboard/flows/${flow.flow_id}`)}
+                onClick={() => router.push(`/dashboard/flows/editor?id=${flow.flow_id}`)}
                 className="flex-1 py-2 bg-slate-900 dark:bg-slate-800 text-white rounded-lg text-sm font-bold flex items-center justify-center gap-2"
               >
                 <Edit className="w-4 h-4" /> Edit

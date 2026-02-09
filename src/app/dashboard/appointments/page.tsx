@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Calendar, Grid, List, Search, Eye, Edit2, X, Loader2 } from 'lucide-react';
+import { Calendar, Grid, List, Search, Eye, CheckCircle, X, Loader2 } from 'lucide-react';
 import { dashboardService } from '@/lib/api';
 
 interface Appointment {
@@ -72,7 +72,7 @@ export default function AppointmentsPage() {
             setAppointments(data.map((apt: any) => {
               const scheduledAt = apt.scheduled_time ? new Date(apt.scheduled_time) : null;
               return {
-                id: apt.id,
+                id: apt.appointment_id || apt.id,
                 patient: apt.patient_name || 'Unknown',
                 phone: apt.patient_phone || '',
                 email: apt.patient_email,
@@ -109,10 +109,18 @@ export default function AppointmentsPage() {
     return mapping[status?.toLowerCase()] || 'Pending';
   };
 
-  const handleReschedule = async (id: string) => {
+  const handleConfirm = async (id: string) => {
     if (!canEdit) return;
-    // TODO: Open reschedule modal
-    alert('Reschedule functionality - connect to API');
+    try {
+      await dashboardService.updateAppointmentStatus(id, 'confirmed');
+      setAppointments(appointments.map(apt =>
+        apt.id === id ? { ...apt, status: 'Confirmed' } : apt
+      ));
+      setSelectedAppointment(null); // Close the modal
+    } catch (err) {
+      console.error('Failed to confirm:', err);
+      alert('Failed to confirm appointment');
+    }
   };
 
   const handleCancel = async (id: string) => {
@@ -422,11 +430,11 @@ export default function AppointmentsPage() {
               {canEdit && (
                 <div className="flex gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <button
-                    onClick={() => handleReschedule(selectedAppointment.id)}
-                    className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-2xl font-black uppercase tracking-wider hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all text-xs"
+                    onClick={() => handleConfirm(selectedAppointment.id)}
+                    className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-wider hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-all text-xs"
                   >
-                    <Edit2 className="w-4 h-4" />
-                    Reschedule
+                    <CheckCircle className="w-4 h-4" />
+                    Confirm
                   </button>
                   <button
                     onClick={() => handleCancel(selectedAppointment.id)}

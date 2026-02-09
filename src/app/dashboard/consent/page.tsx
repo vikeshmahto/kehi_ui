@@ -174,7 +174,7 @@ export default function ConsentPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-700">
+      <div className="flex flex-col sm:flex-row gap-2 border-b border-slate-200 dark:border-slate-700">
         <button
           onClick={() => setActiveTab('records')}
           className={`px-4 py-2 font-medium transition-colors ${activeTab === 'records' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
@@ -397,8 +397,8 @@ export default function ConsentPage() {
                     <tr key={log.log_id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
                       <td className="px-4 py-3">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold ${log.action === 'granted' ? 'bg-green-100 text-green-700' :
-                            log.action === 'revoked' ? 'bg-red-100 text-red-700' :
-                              'bg-slate-100 text-slate-700'
+                          log.action === 'revoked' ? 'bg-red-100 text-red-700' :
+                            'bg-slate-100 text-slate-700'
                           }`}>
                           {log.action}
                         </span>

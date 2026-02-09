@@ -7,7 +7,9 @@ import { Link2, Trash2, Calendar, CheckCircle, AlertCircle, Loader2 } from 'luci
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { useSearchParams } from 'next/navigation';
 
-export default function IntegrationsPage() {
+import { Suspense } from 'react';
+
+function IntegrationsContent() {
   const { theme } = useTheme();
   const searchParams = useSearchParams();
   const [integrations, setIntegrations] = useState<any[]>([]);
@@ -181,5 +183,13 @@ export default function IntegrationsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function IntegrationsPage() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <IntegrationsContent />
+    </Suspense>
   );
 }

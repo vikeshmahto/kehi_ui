@@ -32,7 +32,7 @@ Your **KEHi AI Secretary Business Configuration Panel** is fully built and ready
 ```
 http://localhost:3000                      (Homepage)
 http://localhost:3000/login                (Login)
-http://localhost:3000/signup               (Signup)
+http://localhost:3000/signup               ()
 http://localhost:3000/dashboard            (Dashboard Home)
 http://localhost:3000/dashboard/ai-config  (AI Configuration)
 http://localhost:3000/dashboard/profile    (Business Profile)

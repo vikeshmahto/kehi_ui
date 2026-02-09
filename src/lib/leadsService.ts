@@ -111,5 +111,13 @@ export const leadsService = {
       lead_status: status
     }, CAMPAIGN_API_CONFIG);
     return response.data;
+  },
+
+  // Tag a lead (and promote to patient if needed)
+  tagLead: async (leadId: string, tagId: string) => {
+    const response = await apiClient.post(`/campaigns/leads/${leadId}/tag`, {
+      tag_id: tagId
+    }, CAMPAIGN_API_CONFIG);
+    return response.data;
   }
 };
