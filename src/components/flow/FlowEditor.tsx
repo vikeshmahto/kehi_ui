@@ -21,7 +21,7 @@ import { Save, Loader2, Play } from 'lucide-react';
 // Custom Nodes
 const StartNode = () => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-full bg-green-500 dark:bg-green-600 text-white w-32 flex justify-center items-center font-bold">
+    <div className="px-3 py-2 shadow-md rounded-full bg-green-500 dark:bg-green-600 text-white w-15 flex justify-center items-center text-xs font-semibold">
       START
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 !bg-white" />
     </div>
@@ -30,11 +30,11 @@ const StartNode = () => {
 
 const SayNode = ({ data }: any) => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-blue-500 dark:border-blue-400 w-64">
-      <div className="flex flex-col gap-2">
-        <label className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">AI Speaks</label>
+    <div className="px-3 sm:px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-blue-500 dark:border-blue-400 w-56 sm:w-64">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
+        <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">AI Speaks</label>
         <textarea
-          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded resize-y h-20 w-full focus:ring-2 ring-blue-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+          className="text-xs sm:text-sm p-1.5 sm:p-2 border border-slate-300 dark:border-slate-600 rounded resize-y h-16 sm:h-20 w-full focus:ring-2 ring-blue-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           value={data.text}
           onChange={(evt) => data.onChange(evt.target.value)}
           placeholder="e.g. Hello, how can I help?"
@@ -48,17 +48,17 @@ const SayNode = ({ data }: any) => {
 
 const QuestionNode = ({ data }: any) => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-orange-500 dark:border-orange-400 w-64">
-      <div className="flex flex-col gap-2">
-        <label className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">Collect Input</label>
+    <div className="px-3 sm:px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-orange-500 dark:border-orange-400 w-56 sm:w-64">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
+        <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">Collect Input</label>
         <input
-          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded w-full focus:ring-2 ring-orange-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+          className="text-xs sm:text-sm p-1.5 sm:p-2 border border-slate-300 dark:border-slate-600 rounded w-full focus:ring-2 ring-orange-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           value={data.variable}
           onChange={(evt) => data.onVarChange ? data.onVarChange(evt.target.value) : null}
           placeholder="Variable (e.g. user_name)"
         />
         <textarea
-          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded resize-y h-16 w-full focus:ring-2 ring-orange-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+          className="text-xs sm:text-sm p-1.5 sm:p-2 border border-slate-300 dark:border-slate-600 rounded resize-y h-12 sm:h-16 w-full focus:ring-2 ring-orange-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
           value={data.text}
           onChange={(evt) => data.onChange(evt.target.value)}
           placeholder="Question to ask..."
@@ -72,11 +72,11 @@ const QuestionNode = ({ data }: any) => {
 
 const ActionNode = ({ data }: any) => {
   return (
-    <div className="px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-purple-500 dark:border-purple-400 w-64">
-      <div className="flex flex-col gap-2">
-        <label className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">System Action</label>
+    <div className="px-3 sm:px-4 py-2 shadow-md rounded-lg bg-white dark:bg-slate-800 border-l-4 border-purple-500 dark:border-purple-400 w-56 sm:w-64">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
+        <label className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 uppercase">System Action</label>
         <select
-          className="text-sm p-2 border border-slate-300 dark:border-slate-600 rounded w-full focus:ring-2 ring-purple-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+          className="text-xs sm:text-sm p-1.5 sm:p-2 border border-slate-300 dark:border-slate-600 rounded w-full focus:ring-2 ring-purple-500 outline-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
           value={data.action || ''}
           onChange={(evt) => data.onActionChange ? data.onActionChange(evt.target.value) : null}
         >
@@ -181,24 +181,24 @@ export default function FlowEditor({ initialNodes = [], initialEdges = [], onSav
 
   return (
     <div className="h-[700px] w-full border border-slate-200 rounded-xl overflow-hidden flex flex-col">
-      <div className="p-2 border-b bg-slate-50 flex gap-2 items-center overflow-x-auto">
-        <span className="text-xs font-bold text-slate-400 mr-2 shrink-0">NODES:</span>
-        <button onClick={() => addNode('say')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-blue-50 text-blue-600 shrink-0 whitespace-nowrap">
-          + Speak
+      <div className="p-1.5 sm:p-2 border-b bg-slate-50 flex gap-1.5 sm:gap-2 items-center overflow-x-auto">
+        <span className="text-[10px] sm:text-xs font-bold text-slate-400 mr-1 sm:mr-2 shrink-0">NODES:</span>
+        <button onClick={() => addNode('say')} className="px-2 sm:px-3 py-1 bg-white border rounded shadow-sm text-[10px] sm:text-xs font-bold hover:bg-blue-50 active:bg-blue-100 text-blue-600 shrink-0 whitespace-nowrap">
+          + <span className="hidden xs:inline">Speak</span><span className="xs:hidden">S</span>
         </button>
-        <button onClick={() => addNode('question')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-orange-50 text-orange-600 shrink-0 whitespace-nowrap">
-          + Question
+        <button onClick={() => addNode('question')} className="px-2 sm:px-3 py-1 bg-white border rounded shadow-sm text-[10px] sm:text-xs font-bold hover:bg-orange-50 active:bg-orange-100 text-orange-600 shrink-0 whitespace-nowrap">
+          + <span className="hidden xs:inline">Question</span><span className="xs:hidden">Q</span>
         </button>
-        <button onClick={() => addNode('start')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-green-50 text-green-600 shrink-0 whitespace-nowrap">
-          + Start
+        <button onClick={() => addNode('start')} className="px-2 sm:px-3 py-1 bg-white border rounded shadow-sm text-[10px] sm:text-xs font-bold hover:bg-green-50 active:bg-green-100 text-green-600 shrink-0 whitespace-nowrap">
+          + <span className="hidden xs:inline">Start</span><span className="xs:hidden">St</span>
         </button>
-        <button onClick={() => addNode('action')} className="px-3 py-1 bg-white border rounded shadow-sm text-xs font-bold hover:bg-purple-50 text-purple-600 shrink-0 whitespace-nowrap">
-          + Action
+        <button onClick={() => addNode('action')} className="px-2 sm:px-3 py-1 bg-white border rounded shadow-sm text-[10px] sm:text-xs font-bold hover:bg-purple-50 active:bg-purple-100 text-purple-600 shrink-0 whitespace-nowrap">
+          + <span className="hidden xs:inline">Action</span><span className="xs:hidden">A</span>
         </button>
         <div className="flex-1 min-w-[20px]"></div>
-        <button onClick={handleSave} className="flex items-center gap-2 px-4 py-1 bg-blue-600 text-white rounded shadow-sm text-xs font-bold hover:bg-blue-700 shrink-0 whitespace-nowrap">
+        <button onClick={handleSave} className="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1 bg-blue-600 text-white rounded shadow-sm text-[10px] sm:text-xs font-bold hover:bg-blue-700 active:bg-blue-800 shrink-0 whitespace-nowrap">
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
-          Save Version
+          <span className="hidden xs:inline">Save Version</span><span className="xs:hidden">Save</span>
         </button>
       </div>
       <div className="flex-1 w-full bg-slate-100">

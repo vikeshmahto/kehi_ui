@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -326,25 +327,25 @@ export default function OwnerBusinessesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">All Businesses</h1>
-          <p className="text-slate-600 dark:text-slate-400">Manage all businesses on the platform</p>
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-2">All Businesses</h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">Manage all businesses on the platform</p>
         </div>
       </div>
 
       {/* Legacy Search UI ... */}
-      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
-        <form onSubmit={handleSearch} className="flex gap-4">
+      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-4 sm:p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
+        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-slate-500" />
+            <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 sm:w-5 h-4 sm:h-5 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by business name or email..."
-              className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
+              className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 text-sm sm:text-base bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
             />
           </div>
-          <button type="submit" className="px-6 py-3 bg-blue-600 dark:bg-blue-500 text-white rounded-xl hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors font-medium">Search</button>
+          <button type="submit" className="px-6 py-2.5 sm:py-3 text-sm sm:text-base bg-blue-600 dark:bg-blue-500 text-white rounded-xl hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors font-medium">Search</button>
         </form>
       </div>
 
@@ -356,46 +357,46 @@ export default function OwnerBusinessesPage() {
       ) : (
         <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[640px]">
               <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
                 <tr>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Business</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Agent</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Stats</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Actions</th>
+                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Business</th>
+                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider hidden md:table-cell">Agent</th>
+                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider hidden lg:table-cell">Stats</th>
+                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {businesses.map((business) => (
                   <tr key={business.business_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                          <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                    <td className="px-3 sm:px-6 py-3 sm:py-4">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                          <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
                         </div>
-                        <div>
-                          <p className="font-semibold text-slate-900 dark:text-white">{business.name}</p>
-                          <p className="text-sm text-slate-500 dark:text-slate-400">{business.email}</p>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-xs sm:text-base text-slate-900 dark:text-white truncate">{business.name}</p>
+                          <p className="text-[10px] sm:text-sm text-slate-500 dark:text-slate-400 truncate">{business.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <p className="font-medium text-slate-900 dark:text-white">{business.agent_name}</p>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">{business.agent_email}</p>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 hidden md:table-cell">
+                      <p className="font-medium text-sm text-slate-900 dark:text-white truncate">{business.agent_name}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{business.agent_email}</p>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-400">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 hidden lg:table-cell">
+                      <div className="flex flex-col gap-1 text-xs text-slate-600 dark:text-slate-400">
                         <span>{business.appointment_count} appts</span>
                         <span>{business.call_count} calls</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${business.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'}`}>{business.status}</span>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4">
+                      <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold whitespace-nowrap ${business.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'}`}>{business.status}</span>
                     </td>
-                    <td className="px-6 py-4">
-                      <button onClick={() => openEditModal(business)} className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100">
-                        <Edit2 className="w-4 h-4" />
+                    <td className="px-3 sm:px-6 py-3 sm:py-4">
+                      <button onClick={() => openEditModal(business)} className="p-1.5 sm:p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 active:bg-blue-200 flex items-center justify-center">
+                        <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
                     </td>
                   </tr>
@@ -404,10 +405,10 @@ export default function OwnerBusinessesPage() {
             </table>
           </div>
           {/* Pagination (Simplified for brevity) */}
-          <div className="p-4 border-t border-slate-200 dark:border-slate-700 flex justify-between">
-            <button disabled={currentPage === 1} onClick={() => setCurrentPage(c => c - 1)} className="px-3 py-1 bg-slate-500 rounded disabled:opacity-50">Previous</button>
-            <span className="text-slate-500">Page {currentPage} of {totalPages}</span>
-            <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(c => c + 1)} className="px-3 py-1 bg-slate-500 rounded disabled:opacity-50">Next</button>
+          <div className="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-center">
+            <button disabled={currentPage === 1} onClick={() => setCurrentPage(c => c - 1)} className="w-full sm:w-auto px-3 py-1.5 sm:py-1 text-sm bg-slate-500 text-white rounded disabled:opacity-50">Previous</button>
+            <span className="text-sm text-slate-500">Page {currentPage} of {totalPages}</span>
+            <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(c => c + 1)} className="w-full sm:w-auto px-3 py-1.5 sm:py-1 text-sm bg-slate-500 text-white rounded disabled:opacity-50">Next</button>
           </div>
         </div>
       )}
@@ -417,14 +418,14 @@ export default function OwnerBusinessesPage() {
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         title="Edit Business Details"
-        size="2xl" // Large modal
+        size="2xl"
       >
         {isFetchingDetails ? (
           <div className="p-12 text-center"><LoadingSpinner /></div>
         ) : (
-          <div className="flex flex-col h-[70vh]">
+          <div className="flex flex-col h-screen sm:h-[80vh] md:h-[70vh]">
             {/* Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 px-2 sm:px-6 overflow-x-auto">
+            <div className="flex border-b border-slate-200 dark:border-slate-800 px-1 sm:px-6 overflow-x-auto scrollbar-hide -mx-1 sm:mx-0">
               {[
                 { id: 'overview', label: 'Overview', icon: Building2 },
                 { id: 'ai', label: 'AI Configuration', icon: Volume2 },
@@ -434,73 +435,72 @@ export default function OwnerBusinessesPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap ${activeTab === tab.id
-                    ? 'border-blue-600 text-blue-600'
+                  className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap min-w-[70px] sm:min-w-0 ${activeTab === tab.id
+                    ? 'border-blue-600 text-blue-600 bg-blue-50/50 dark:bg-blue-900/10'
                     : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                     }`}
                 >
-                  <tab.icon className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.id === 'ai' ? 'AI' : tab.label}</span>
+                  <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span className="hidden xs:inline sm:inline">{tab.id === 'overview' ? 'Info' : tab.id === 'ai' ? 'AI' : tab.id === 'schedule' ? 'Hours' : 'Services'}</span>
                 </button>
               ))}
             </div>
 
             {/* Content Scroller */}
-            <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50 dark:bg-slate-900/50">
-              <form id="edit-form" onSubmit={handleSave} className="space-y-8 max-w-4xl mx-auto">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 bg-slate-50/50 dark:bg-slate-900/50">
+              <form id="edit-form" onSubmit={handleSave} className="space-y-4 sm:space-y-6 md:space-y-8 max-w-4xl mx-auto">
 
                 {/* 1. OVERVIEW TAB */}
                 {activeTab === 'overview' && (
-                  <div className="space-y-6 animate-fadeIn">
-                    <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4 sm:space-y-6 animate-fadeIn">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Business Name</label>
-                        <input required type="text" value={formData.businessName} onChange={e => updateField('businessName', e.target.value)} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Business Name</label>
+                        <input required type="text" value={formData.businessName} onChange={e => updateField('businessName', e.target.value)} className="w-full p-2.5 sm:p-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Status</label>
-                        <select value={formData.status} onChange={e => updateField('status', e.target.value)} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none">
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Status</label>
+                        <select value={formData.status} onChange={e => updateField('status', e.target.value)} className="w-full p-2.5 sm:p-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none">
                           <option value="active">Active</option>
                           <option value="inactive">Inactive</option>
                           <option value="suspended">Suspended</option>
                         </select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Email</label>
-                        <input required type="email" value={formData.email} onChange={e => updateField('email', e.target.value)} className="w-full p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700" />
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email</label>
+                        <input required type="email" value={formData.email} onChange={e => updateField('email', e.target.value)} className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg border dark:bg-slate-800 dark:border-slate-700" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Phone</label>
-                        <input required type="tel" value={formData.phone} onChange={e => updateField('phone', e.target.value)} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Phone</label>
+                        <input required type="tel" value={formData.phone} onChange={e => updateField('phone', e.target.value)} className="w-full p-2.5 sm:p-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
                       </div>
 
                       {/* New Twilio Number Field */}
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1 flex items-center gap-2">
-                          Twilio Number <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full dark:bg-blue-900/30 dark:text-blue-400">Auto-assigned</span>
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1 flex items-center gap-1 sm:gap-2">
+                          Twilio Number <span className="text-[9px] sm:text-[10px] bg-blue-100 text-blue-700 px-1.5 sm:px-2 py-0.5 rounded-full dark:bg-blue-900/30 dark:text-blue-400">Auto-assigned</span>
                         </label>
                         <div className="relative">
-                          <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                          <Phone className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
                           <input
                             readOnly
                             type="tel"
                             value={formData.twilioNumber}
-                            className="w-full pl-10 pr-3.5 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-500 cursor-not-allowed shadow-inner"
+                            className="w-full pl-8 sm:pl-10 pr-2.5 sm:pr-3.5 py-2.5 sm:py-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-500 cursor-not-allowed shadow-inner"
                           />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Website</label>
-                        <input type="url" value={formData.website} onChange={e => updateField('website', e.target.value)} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Website</label>
+                        <input type="url" value={formData.website} onChange={e => updateField('website', e.target.value)} className="w-full p-2.5 sm:p-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Timezone</label>
-                        <input type="text" value={formData.timezone} onChange={e => updateField('timezone', e.target.value)} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Timezone</label>
+                        <input type="text" value={formData.timezone} onChange={e => updateField('timezone', e.target.value)} className="w-full p-2.5 sm:p-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
                       </div>
                       <div className="md:col-span-2 space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Address</label>
-                        <input type="text" value={formData.address} onChange={e => updateField('address', e.target.value)} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
+                        <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Address</label>
+                        <input type="text" value={formData.address} onChange={e => updateField('address', e.target.value)} className="w-full p-2.5 sm:p-3.5 text-sm sm:text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" />
                       </div>
                     </div>
                   </div>
@@ -508,34 +508,34 @@ export default function OwnerBusinessesPage() {
 
                 {/* 2. AI CONFIG TAB */}
                 {activeTab === 'ai' && (
-                  <div className="space-y-6 animate-fadeIn">
+                  <div className="space-y-4 sm:space-y-6 animate-fadeIn">
                     <div className="space-y-4">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Welcome Greeting</label>
-                      <textarea rows={3} value={formData.aiWelcomeGreeting} onChange={e => updateField('aiWelcomeGreeting', e.target.value)} className="w-full p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700" />
+                      <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Welcome Greeting</label>
+                      <textarea rows={3} value={formData.aiWelcomeGreeting} onChange={e => updateField('aiWelcomeGreeting', e.target.value)} className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg border dark:bg-slate-800 dark:border-slate-700" />
                     </div>
                     <div className="space-y-4">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500">After Hours Message</label>
-                      <textarea rows={2} value={formData.aiAfterHoursMessage} onChange={e => updateField('aiAfterHoursMessage', e.target.value)} className="w-full p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700" />
+                      <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">After Hours Message</label>
+                      <textarea rows={2} value={formData.aiAfterHoursMessage} onChange={e => updateField('aiAfterHoursMessage', e.target.value)} className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg border dark:bg-slate-800 dark:border-slate-700" />
                     </div>
                     <div className="space-y-4">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500">AI Voice</label>
-                      <div className="grid grid-cols-2 gap-4">
+                      <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">AI Voice</label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
                         {AVAILABLE_VOICES.map(voice => (
-                          <div key={voice.id} onClick={() => updateField('aiVoiceId', voice.id)} className={`p-4 rounded-xl border cursor-pointer ${formData.aiVoiceId === voice.id ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="font-bold">{voice.name}</span>
-                              <button type="button" onClick={(e) => { e.stopPropagation(); handlePlayVoice(voice.id); }} className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100">
+                          <div key={voice.id} onClick={() => updateField('aiVoiceId', voice.id)} className={`p-3 sm:p-4 rounded-xl border cursor-pointer transition-all active:scale-95 ${formData.aiVoiceId === voice.id ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
+                            <div className="flex justify-between items-center mb-1.5 sm:mb-2">
+                              <span className="font-bold text-sm sm:text-base">{voice.name}</span>
+                              <button type="button" onClick={(e) => { e.stopPropagation(); handlePlayVoice(voice.id); }} className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 active:bg-blue-200">
                                 {isPlayingVoice === voice.id ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                               </button>
                             </div>
-                            <p className="text-xs text-slate-500">{voice.description}</p>
+                            <p className="text-[10px] sm:text-xs text-slate-500">{voice.description}</p>
                           </div>
                         ))}
                       </div>
                     </div>
                     <div className="space-y-4">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Tone</label>
-                      <select value={formData.aiTone} onChange={e => updateField('aiTone', e.target.value)} className="w-full p-3 rounded-lg border dark:bg-slate-800 dark:border-slate-700">
+                      <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Tone</label>
+                      <select value={formData.aiTone} onChange={e => updateField('aiTone', e.target.value)} className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg border dark:bg-slate-800 dark:border-slate-700">
                         <option value="professional">Professional</option>
                         <option value="friendly">Friendly</option>
                         <option value="empathetic">Empathetic</option>
@@ -546,13 +546,13 @@ export default function OwnerBusinessesPage() {
 
                 {/* 3. SCHEDULE TAB */}
                 {activeTab === 'schedule' && (
-                  <div className="space-y-6 animate-fadeIn">
+                  <div className="space-y-4 sm:space-y-6 animate-fadeIn">
                     {DAYS.map(day => {
                       const times = formData.weeklyHours[day] || { open: '09:00', close: '17:00', closed: true };
                       return (
-                        <div key={day} className="flex flex-col border-b py-4 last:border-0 dark:border-slate-800">
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="w-32 font-medium">{day}</div>
+                        <div key={day} className="flex flex-col border-b py-3 sm:py-4 last:border-0 dark:border-slate-800">
+                          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0 mb-3 sm:mb-4">
+                            <div className="w-full sm:w-32 font-medium text-sm sm:text-base">{day}</div>
                             <div className="flex items-center gap-4">
                               <label className="flex items-center gap-2 text-sm cursor-pointer">
                                 <input type="checkbox" checked={times.closed} onChange={e => updateDayHours(day, 'closed', e.target.checked)} className="rounded border-gray-300" />
@@ -561,12 +561,12 @@ export default function OwnerBusinessesPage() {
                             </div>
                           </div>
                           {!times.closed && (
-                            <div className="pl-4 sm:pl-32 space-y-3">
-                              <div className="flex items-center gap-2">
-                                <input type="time" value={times.open} onChange={e => updateDayHours(day, 'open', e.target.value)} className="p-2 border rounded dark:bg-slate-800 dark:border-slate-700" />
-                                <span>to</span>
-                                <input type="time" value={times.close} onChange={e => updateDayHours(day, 'close', e.target.value)} className="p-2 border rounded dark:bg-slate-800 dark:border-slate-700" />
-                                <button type="button" onClick={() => addBreak(day)} className="text-xs text-blue-600 hover:underline">+ Break</button>
+                            <div className="pl-0 sm:pl-32 space-y-3">
+                              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                                <input type="time" value={times.open} onChange={e => updateDayHours(day, 'open', e.target.value)} className="p-1.5 sm:p-2 text-xs sm:text-sm border rounded dark:bg-slate-800 dark:border-slate-700" />
+                                <span className="text-xs sm:text-sm">to</span>
+                                <input type="time" value={times.close} onChange={e => updateDayHours(day, 'close', e.target.value)} className="p-1.5 sm:p-2 text-xs sm:text-sm border rounded dark:bg-slate-800 dark:border-slate-700" />
+                                <button type="button" onClick={() => addBreak(day)} className="text-[10px] sm:text-xs text-blue-600 hover:underline active:text-blue-700">+ Break</button>
                               </div>
                               {times.breaks?.map((brk: any, i: number) => (
                                 <div key={i} className="flex items-center gap-2 ml-4">
@@ -591,7 +591,7 @@ export default function OwnerBusinessesPage() {
 
                 {/* 4. SERVICES TAB */}
                 {activeTab === 'services' && (
-                  <div className="space-y-6 animate-fadeIn">
+                  <div className="space-y-4 sm:space-y-6 animate-fadeIn">
                     <button type="button" onClick={addService} className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200 mb-4">
                       <Plus className="w-4 h-4" /> Add Service
                     </button>
@@ -602,7 +602,7 @@ export default function OwnerBusinessesPage() {
                             <h4 className="font-bold flex-1">Service #{index + 1}</h4>
                             <button type="button" onClick={() => removeService(index)} className="text-red-500 hover:text-red-600 p-1"><Trash2 className="w-4 h-4" /></button>
                           </div>
-                          <div className="grid md:grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                             <div>
                               <label className="text-xs uppercase text-slate-500">Name</label>
                               <input type="text" value={service.name} onChange={e => updateService(index, 'name', e.target.value)} className="w-full p-2 border rounded dark:bg-slate-800 dark:border-slate-700" placeholder="e.g. Consultation" />
@@ -631,9 +631,9 @@ export default function OwnerBusinessesPage() {
             </div>
 
             {/* Sticky Footer */}
-            <div className="border-t border-slate-200 dark:border-slate-800 p-6 bg-white dark:bg-slate-900 rounded-b-xl flex justify-end gap-3">
-              <button onClick={() => setIsEditModalOpen(false)} className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50">Cancel</button>
-              <button onClick={handleSave} className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-lg shadow-blue-500/20">Save Changes</button>
+            <div className="border-t border-slate-200 dark:border-slate-800 p-3 sm:p-6 bg-white dark:bg-slate-900 rounded-b-xl flex flex-col sm:flex-row justify-end gap-2 sm:gap-3">
+              <button onClick={() => setIsEditModalOpen(false)} className="w-full sm:w-auto px-5 py-2.5 text-sm sm:text-base rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50">Cancel</button>
+              <button onClick={handleSave} className="w-full sm:w-auto px-5 py-2.5 text-sm sm:text-base rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-lg shadow-blue-500/20">Save Changes</button>
             </div>
           </div>
         )}
