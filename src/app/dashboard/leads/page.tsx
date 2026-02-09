@@ -301,12 +301,12 @@ export default function LeadsPage() {
 
         {/* Campaign List */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-bold text-gray-900 text-lg">Your Campaigns</h3>
+          <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="p-4 sm:p-6 border-b border-gray-100 flex justify-between items-center">
+              <h3 className="font-bold text-gray-900 text-base sm:text-lg">Your Campaigns</h3>
               <button
                 onClick={fetchCampaigns}
-                className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 text-gray-500 hover:bg-gray-100 active:bg-gray-200 rounded-full transition-colors"
                 title="Refresh List"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -314,27 +314,27 @@ export default function LeadsPage() {
             </div>
 
             {isLoading && campaigns.length === 0 ? (
-              <div className="p-12 text-center text-gray-400">
-                <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
-                <p>Loading campaigns...</p>
+              <div className="p-8 sm:p-12 text-center text-gray-400">
+                <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin mx-auto mb-2" />
+                <p className="text-sm sm:text-base">Loading campaigns...</p>
               </div>
             ) : campaigns.length === 0 ? (
-              <div className="p-12 text-center text-gray-400">
-                <FileUp className="w-12 h-12 mx-auto mb-3 text-gray-200" />
-                <p>No campaigns found.</p>
-                <p className="text-sm">Upload a CSV to get started.</p>
+              <div className="p-8 sm:p-12 text-center text-gray-400">
+                <FileUp className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-gray-200" />
+                <p className="text-sm sm:text-base">No campaigns found.</p>
+                <p className="text-xs sm:text-sm">Upload a CSV to get started.</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-100">
                 {campaigns.map((campaign) => (
-                  <div key={campaign.campaign_id} className={`group transition-all border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30' : 'border-l-transparent hover:bg-gray-50'} `}>
-                    <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div key={campaign.campaign_id} className={`group transition-all border-l-2 sm:border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30' : 'border-l-transparent hover:bg-gray-50'} `}>
+                    <div className="p-4 sm:p-6 flex flex-col gap-3 sm:gap-4">
 
                       {/* Campaign Info */}
                       <div className="flex-1 cursor-pointer" onClick={() => setSelectedCampaignId(campaign.campaign_id)}>
-                        <div className="flex items-center gap-3 mb-1">
-                          <h4 className="font-semibold text-gray-900 truncate">{campaign.name}</h4>
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border
+                        <div className="flex items-start sm:items-center gap-2 sm:gap-3 mb-1 flex-wrap">
+                          <h4 className="font-semibold text-gray-900 text-sm sm:text-base truncate max-w-[180px] sm:max-w-none">{campaign.name}</h4>
+                          <span className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium border whitespace-nowrap
                             ${campaign.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
                               campaign.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' :
                                 campaign.status === 'paused' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
@@ -344,61 +344,62 @@ export default function LeadsPage() {
                             {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
                           </span>
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-[10px] sm:text-xs text-gray-500">
                           <span>Phase: {campaign.csv_phase || 'N/A'}</span>
+                          <span className="hidden sm:inline">•</span>
                           <span>Created: {new Date(campaign.created_at).toLocaleDateString()}</span>
                         </div>
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {campaign.status === 'pending' && (
                           <button
                             onClick={() => handleStart(campaign.campaign_id)}
-                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all"
+                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-lg text-[10px] sm:text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all"
                           >
                             <Play className="w-3 h-3" />
-                            Start
+                            <span className="hidden xs:inline">Start</span>
                           </button>
                         )}
                         <button
                           onClick={() => toggleStats(campaign.campaign_id)}
-                          className={`p-2 rounded-lg transition-colors ${stats[campaign.campaign_id] ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'}`}
+                          className={`p-2 rounded-lg transition-all active:scale-95 ${stats[campaign.campaign_id] ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50 active:bg-blue-100'}`}
                           title="View Statistics"
                         >
                           <BarChart2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(campaign.campaign_id)}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 active:bg-red-100 rounded-lg transition-all active:scale-95"
                           title="Delete Campaign"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setSelectedCampaignId(campaign.campaign_id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${selectedCampaignId === campaign.campaign_id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'}`}
+                          className={`px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold border transition-all active:scale-95 ${selectedCampaignId === campaign.campaign_id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'}`}
                         >
-                          {selectedCampaignId === campaign.campaign_id ? 'Viewing Leads' : 'View Leads'}
+                          {selectedCampaignId === campaign.campaign_id ? 'Viewing' : 'View'}
                         </button>
                       </div>
                     </div>
 
                     {/* Stats View */}
                     {stats[campaign.campaign_id] && (
-                      <div className="px-6 pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fadeIn">
-                        <div className="grid grid-cols-3 gap-4">
-                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-xs text-gray-500 mb-1">Pending</p>
-                            <p className="text-lg font-bold text-blue-600">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
+                      <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fadeIn">
+                        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                          <div className="bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 shadow-sm">
+                            <p className="text-[9px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Pending</p>
+                            <p className="text-sm sm:text-lg font-bold text-blue-600">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-xs text-gray-500 mb-1">Completed</p>
-                            <p className="text-lg font-bold text-green-600">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
+                          <div className="bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 shadow-sm">
+                            <p className="text-[9px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Completed</p>
+                            <p className="text-sm sm:text-lg font-bold text-green-600">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-xs text-gray-500 mb-1">Failed</p>
-                            <p className="text-lg font-bold text-red-600">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
+                          <div className="bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 shadow-sm">
+                            <p className="text-[9px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Failed</p>
+                            <p className="text-sm sm:text-lg font-bold text-red-600">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
                           </div>
                         </div>
                       </div>

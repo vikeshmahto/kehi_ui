@@ -358,7 +358,7 @@ export default function WaitlistPage() {
                         )}
                         <button
                           onClick={() => openEditModal(entry)}
-                          className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                          className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center"
                           title="Edit"
                         >
                           <Edit className="w-4 h-4" />

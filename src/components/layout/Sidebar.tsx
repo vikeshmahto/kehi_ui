@@ -71,7 +71,7 @@ const navigationByRole: Record<string, NavItem[]> = {
     { name: 'DNC List', href: '/dashboard/dnc', icon: ShieldX },
     { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
     { name: 'Templates', href: '/dashboard/templates', icon: MessageSquare },
-    { name: 'Flow Logic', href: '/dashboard/flows', icon: Network },
+    // { name: 'Flow Logic', href: '/dashboard/flows', icon: Network },
     { name: 'Waitlist', href: '/dashboard/waitlist', icon: Clock },
     { name: 'Business Profile', href: '/dashboard/profile', icon: Building2 },
     { name: 'Knowledge Base', href: '/dashboard/knowledge', icon: BookOpen },
