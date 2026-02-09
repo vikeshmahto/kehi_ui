@@ -24,12 +24,21 @@ interface AISettings {
   model: string;
 }
 
+interface Voice {
+  id: string;
+  name: string;
+  provider: string;
+  gender?: string;
+}
+
 export default function VoicePersonaPage() {
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<AISettings | null>(null);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'persona' | 'voice'>('persona');
+  const [availableVoices, setAvailableVoices] = useState<Voice[]>([]);
+  const [fetchingVoices, setFetchingVoices] = useState(false);
 
   useEffect(() => {
     const storedInfo = localStorage.getItem('business_info');
@@ -40,12 +49,31 @@ export default function VoicePersonaPage() {
         if (bizId) {
           setBusinessId(bizId);
           loadSettings(bizId);
+          fetchVoices();
         }
       } catch (e) {
         console.error('Error:', e);
       }
     }
   }, []);
+
+  const fetchVoices = async () => {
+    try {
+      setFetchingVoices(true);
+      const res = await apiClient.get('/ai/voices');
+      const voices = Array.isArray(res.data) ? res.data.map((v: any) => ({
+        id: v.id || v.voiceId || v.voice_id,
+        name: v.name,
+        provider: v.provider,
+        gender: v.gender
+      })) : [];
+      setAvailableVoices(voices);
+    } catch (err) {
+      console.error('Fetch voices error:', err);
+    } finally {
+      setFetchingVoices(false);
+    }
+  };
 
   const loadSettings = async (bizId: string) => {
     try {
@@ -231,15 +259,42 @@ export default function VoicePersonaPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Voice ID</label>
-                      <input
-                        type="text"
-                        value={settings.voice.voice_id}
-                        onChange={(e) => setSettings({ ...settings, voice: { ...settings.voice, voice_id: e.target.value } })}
-                        className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                        placeholder="EXAVITQu4vr4xnSDxMaL"
-                      />
-                      <p className="text-[10px] text-slate-400 mt-1">Found in your provider's dashboard</p>
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Select Voice</label>
+                      <div className="relative">
+                        <select
+                          value={settings.voice.voice_id}
+                          onChange={(e) => {
+                            const vId = e.target.value;
+                            const voice = availableVoices.find(v => v.id === vId);
+                            setSettings({
+                              ...settings,
+                              voice: {
+                                ...settings.voice,
+                                voice_id: vId,
+                                provider: voice?.provider || settings.voice.provider
+                              }
+                            });
+                          }}
+                          className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none appearance-none cursor-pointer"
+                        >
+                          <option value="">Select a voice...</option>
+                          {fetchingVoices ? (
+                            <option disabled>Loading voices...</option>
+                          ) : (
+                            availableVoices.map(voice => (
+                              <option key={voice.id} value={voice.id}>
+                                {voice.name} ({voice.provider})
+                              </option>
+                            ))
+                          )}
+                        </select>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                          <Sliders className="w-4 h-4" />
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        {settings.voice.voice_id ? `Selected ID: ${settings.voice.voice_id}` : 'Choose from available voices'}
+                      </p>
                     </div>
                   </div>
 

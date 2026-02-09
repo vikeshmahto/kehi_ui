@@ -1,10 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight, Tag, Check, Plus } from 'lucide-react';
 import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
-import { getStoredBusinessId } from '@/lib/api';
+import { getStoredBusinessId, apiClient } from '@/lib/api';
 import { useRouter } from 'next/navigation';
+
+interface TagItem {
+  tag_id: string;
+  name: string;
+  color: string;
+}
 
 export default function LeadsPage() {
   const router = useRouter();
@@ -29,10 +35,38 @@ export default function LeadsPage() {
   const [filters, setFilters] = useState({ search: '', status: 'all' });
   const [metadataKeys, setMetadataKeys] = useState<string[]>([]); // Dynamic columns
 
-  // Load campaigns on mount
+  // Load campaigns & tags on mount
   useEffect(() => {
     fetchCampaigns();
+    fetchTags();
   }, []);
+
+  const [allTags, setAllTags] = useState<TagItem[]>([]);
+  const [taggingLeadId, setTaggingLeadId] = useState<string | null>(null);
+
+  const fetchTags = async () => {
+    const bizId = getStoredBusinessId();
+    if (!bizId) return;
+    try {
+      const res = await apiClient.get(`/businesses/${bizId}/tags`);
+      if (res.data.success) setAllTags(res.data.data);
+    } catch (err) {
+      console.error('Failed to fetch tags', err);
+    }
+  };
+
+  const handleTagLead = async (leadId: string, tagId: string) => {
+    try {
+      await leadsService.tagLead(leadId, tagId);
+      // Optional: Refresh leads to show the new tag if we store tags on lead object
+      // For now, just show success
+      setTaggingLeadId(null);
+      alert('Lead tagged and promoted to patient successfully!');
+    } catch (err) {
+      console.error('Failed to tag lead', err);
+      alert('Failed to tag lead');
+    }
+  };
 
   // Fetch leads when campaign or filters change
   useEffect(() => {
@@ -466,6 +500,7 @@ export default function LeadsPage() {
                     <tr>
                       <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone Number</th>
                       <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Tags</th>
                       {metadataKeys.map(key => (
                         <th key={key} className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                           {key.charAt(0).toUpperCase() + key.slice(1)}
@@ -486,6 +521,39 @@ export default function LeadsPage() {
                                             `}>
                             {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
                           </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="relative">
+                            <button
+                              onClick={() => setTaggingLeadId(taggingLeadId === lead.lead_id ? null : lead.lead_id)}
+                              className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                              <Plus className="w-3 h-3" />
+                              Add Tag
+                            </button>
+
+                            {taggingLeadId === lead.lead_id && (
+                              <div className="absolute left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-fadeIn">
+                                <p className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Select Tag</p>
+                                <div className="max-h-48 overflow-y-auto">
+                                  {allTags.length === 0 ? (
+                                    <p className="px-3 py-2 text-xs text-gray-500 italic">No tags created yet</p>
+                                  ) : (
+                                    allTags.map(tag => (
+                                      <button
+                                        key={tag.tag_id}
+                                        onClick={() => handleTagLead(lead.lead_id, tag.tag_id)}
+                                        className="w-full px-3 py-2 text-left hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                                      >
+                                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: tag.color }} />
+                                        <span className="text-sm text-gray-700">{tag.name}</span>
+                                      </button>
+                                    ))
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </td>
                         {metadataKeys.map(key => (
                           <td key={key} className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
