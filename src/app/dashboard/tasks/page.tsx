@@ -17,6 +17,12 @@ interface Task {
   created_at: string;
 }
 
+interface Staff {
+  staff_id: string;
+  name: string;
+  role: string;
+}
+
 interface TaskStats {
   total: number;
   pending: number;
@@ -44,6 +50,7 @@ export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [stats, setStats] = useState<TaskStats | null>(null);
   const [businessId, setBusinessId] = useState<string | null>(null);
+  const [staff, setStaff] = useState<Staff[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState<string>('all');
   const [formData, setFormData] = useState({
@@ -51,6 +58,7 @@ export default function TasksPage() {
     description: '',
     task_type: 'general',
     priority: 'normal',
+    assigned_to: '',
     due_date: ''
   });
 
@@ -74,12 +82,14 @@ export default function TasksPage() {
   const loadData = async (bizId: string, statusFilter?: string) => {
     try {
       const params = statusFilter && statusFilter !== 'all' ? `?status=${statusFilter}` : '';
-      const [tasksRes, statsRes] = await Promise.all([
+      const [tasksRes, statsRes, staffRes] = await Promise.all([
         apiClient.get(`/businesses/${bizId}/tasks${params}`),
-        apiClient.get(`/businesses/${bizId}/task-stats`)
+        apiClient.get(`/businesses/${bizId}/task-stats`),
+        apiClient.get(`/businesses/${bizId}/staff`)
       ]);
       if (tasksRes.data.success) setTasks(tasksRes.data.data);
       if (statsRes.data.success) setStats(statsRes.data.data);
+      if (staffRes.data.success) setStaff(staffRes.data.data);
     } catch (err) {
       console.error('Load error:', err);
     }
@@ -91,7 +101,7 @@ export default function TasksPage() {
       await apiClient.post(`/businesses/${businessId}/tasks`, formData);
       loadData(businessId, filter);
       setShowForm(false);
-      setFormData({ title: '', description: '', task_type: 'general', priority: 'normal', due_date: '' });
+      setFormData({ title: '', description: '', task_type: 'general', priority: 'normal', assigned_to: '', due_date: '' });
     } catch (err) {
       console.error('Create error:', err);
     }
@@ -103,6 +113,15 @@ export default function TasksPage() {
       loadData(businessId!, filter);
     } catch (err) {
       console.error('Update error:', err);
+    }
+  };
+
+  const handleAssignChange = async (taskId: string, staffId: string) => {
+    try {
+      await apiClient.patch(`/tasks/${taskId}`, { assigned_to: staffId || null });
+      loadData(businessId!, filter);
+    } catch (err) {
+      console.error('Assign error:', err);
     }
   };
 
@@ -230,6 +249,16 @@ export default function TasksPage() {
                   <option value="urgent">Urgent</option>
                 </select>
               </div>
+              <select
+                value={formData.assigned_to}
+                onChange={(e) => setFormData({ ...formData, assigned_to: e.target.value })}
+                className="w-full px-4 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+              >
+                <option value="">Unassigned</option>
+                {staff.map(s => (
+                  <option key={s.staff_id} value={s.staff_id}>{s.name} ({s.role})</option>
+                ))}
+              </select>
               <input
                 type="datetime-local"
                 value={formData.due_date}
@@ -305,6 +334,16 @@ export default function TasksPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-end w-full sm:w-auto gap-2">
+                  <select
+                    value={task.assigned_to || ''}
+                    onChange={(e) => handleAssignChange(task.task_id, e.target.value)}
+                    className="text-xs px-2 py-1 border rounded dark:bg-slate-700 dark:border-slate-600 max-w-[120px]"
+                  >
+                    <option value="">Unassigned</option>
+                    {staff.map(s => (
+                      <option key={s.staff_id} value={s.staff_id}>{s.name}</option>
+                    ))}
+                  </select>
                   {task.status !== 'completed' && (
                     <select
                       value={task.status}

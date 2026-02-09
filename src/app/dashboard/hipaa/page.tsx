@@ -65,22 +65,36 @@ export default function HipaaPage() {
     }
   }, []);
 
-  const loadData = async (bizId: string) => {
-    setLoading(true);
+  const loadData = async (bizId: string, background = false) => {
+    if (!background) setLoading(true);
     try {
-      const [settingsRes, complianceRes, logsRes] = await Promise.all([
-        apiClient.get(`/businesses/${bizId}/hipaa/settings`),
+      const promises: Promise<any>[] = [
         apiClient.get(`/businesses/${bizId}/hipaa/compliance`),
         apiClient.get(`/businesses/${bizId}/hipaa/audit-logs`)
-      ]);
+      ];
 
-      if (settingsRes.data.success) setSettings(settingsRes.data.data);
+      // Only fetch settings if NOT a background refresh (to avoid overwriting optimistic updates with stale/cached data)
+      if (!background) {
+        promises.unshift(apiClient.get(`/businesses/${bizId}/hipaa/settings`));
+      }
+
+      const results = await Promise.all(promises);
+
+      let settingsRes, complianceRes, logsRes;
+
+      if (!background) {
+        [settingsRes, complianceRes, logsRes] = results;
+      } else {
+        [complianceRes, logsRes] = results;
+      }
+
+      if (!background && settingsRes.data.success) setSettings(settingsRes.data.data);
       if (complianceRes.data.success) setCompliance(complianceRes.data.data);
       if (logsRes.data.success) setAuditLogs(logsRes.data.data.slice(0, 10));
     } catch (err) {
       console.error('HIPAA load error:', err);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
 
@@ -88,11 +102,19 @@ export default function HipaaPage() {
     if (!businessId || !settings) return;
     setSaving(true);
     try {
+      // Optimistic updatestart
+      const newSettings = { ...settings, [key]: value };
+      setSettings(newSettings);
+
       await apiClient.patch(`/businesses/${businessId}/hipaa/settings`, { [key]: value });
-      setSettings({ ...settings, [key]: value });
-      loadData(businessId); // Refresh compliance score
+
+      // Refresh compliance score in background, passing true
+      loadData(businessId, true);
     } catch (err) {
       console.error('Update setting error:', err);
+      // Revert on error
+      setSettings(settings); // Revert to old valid state
+      alert('Failed to update setting');
     } finally {
       setSaving(false);
     }

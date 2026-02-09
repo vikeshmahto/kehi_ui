@@ -459,6 +459,10 @@ export const dashboardService = {
     return apiClient.post(`/appointments/${id}/cancel`, { reason });
   },
 
+  async updateAppointmentStatus(id: string, status: string) {
+    return apiClient.patch(`/appointments/${id}/status`, { status });
+  },
+
   async syncCalls(businessId: string, hours: number = 24) {
     const response = await apiClient.post(`/businesses/${businessId}/calls/sync`, {}, { params: { hours } });
     return response.data;
