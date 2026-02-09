@@ -519,12 +519,12 @@ export default function OwnerBusinessesPage() {
                     </div>
                     <div className="space-y-4">
                       <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">AI Voice</label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
                         {AVAILABLE_VOICES.map(voice => (
                           <div key={voice.id} onClick={() => updateField('aiVoiceId', voice.id)} className={`p-3 sm:p-4 rounded-xl border cursor-pointer transition-all active:scale-95 ${formData.aiVoiceId === voice.id ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
                             <div className="flex justify-between items-center mb-1.5 sm:mb-2">
                               <span className="font-bold text-sm sm:text-base">{voice.name}</span>
-                              <button type="button" onClick={(e) => { e.stopPropagation(); handlePlayVoice(voice.id); }} className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 active:bg-blue-200">
+                              <button type="button" onClick={(e) => { e.stopPropagation(); handlePlayVoice(voice.id); }} className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 active:bg-blue-200 flex items-center justify-center">
                                 {isPlayingVoice === voice.id ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                               </button>
                             </div>
@@ -555,7 +555,7 @@ export default function OwnerBusinessesPage() {
                             <div className="w-full sm:w-32 font-medium text-sm sm:text-base">{day}</div>
                             <div className="flex items-center gap-4">
                               <label className="flex items-center gap-2 text-sm cursor-pointer">
-                                <input type="checkbox" checked={times.closed} onChange={e => updateDayHours(day, 'closed', e.target.checked)} className="rounded border-gray-300" />
+                                <input type="checkbox" checked={times.closed} onChange={e => updateDayHours(day, 'closed', e.target.checked)} className="scale-50 rounded border-gray-300" />
                                 <span className="text-slate-500">Closed</span>
                               </label>
                             </div>
