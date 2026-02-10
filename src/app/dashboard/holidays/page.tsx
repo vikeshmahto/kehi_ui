@@ -153,14 +153,14 @@ export default function HolidaysPage() {
             <p className="text-sm text-slate-500">Total Holidays</p>
             <p className="text-2xl font-bold text-slate-800 dark:text-white">{stats.total}</p>
           </div>
-          <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+          {/* <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
             <p className="text-sm text-slate-500">Recurring</p>
             <p className="text-2xl font-bold text-purple-600">{stats.recurring}</p>
           </div>
           <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
             <p className="text-sm text-slate-500">Office Closed</p>
             <p className="text-2xl font-bold text-red-600">{stats.closed_days}</p>
-          </div>
+          </div> */}
           <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
             <p className="text-sm text-slate-500">Next 30 Days</p>
             <p className="text-2xl font-bold text-orange-600">{stats.upcoming_30_days}</p>

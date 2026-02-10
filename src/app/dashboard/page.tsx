@@ -152,7 +152,7 @@ export default function DashboardPage() {
     const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 
     if (date.toDateString() === today.toDateString()) {
-      return `Today, ${timeStr}`;
+      return timeStr;
     } else if (date.toDateString() === tomorrow.toDateString()) {
       return `Tomorrow, ${timeStr}`;
     }
@@ -211,7 +211,7 @@ export default function DashboardPage() {
               <span className="px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-xs font-bold text-green-600 dark:text-green-400 border border-green-100 dark:border-green-800">{stats.callsChange}</span>
             </div>
             <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-1">{stats.callsToday}</h3>
-            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Calls Today</p>
+            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Calls</p>
           </div>
         </div>
 

@@ -250,7 +250,7 @@ export default function FormsPage() {
                               type="checkbox"
                               checked={field.required || false}
                               onChange={(e) => updateField(index, { required: e.target.checked })}
-                              className="rounded"
+                              className="rounded scale-50"
                             />
                             <span className="text-slate-600 dark:text-slate-400">Required</span>
                           </label>
