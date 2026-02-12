@@ -202,7 +202,7 @@ export default function VoicemailsPage() {
         ) : (
           voicemails.map((vm) => (
             <div key={vm.voicemail_id} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-              <div className="flex items-start gap-4">
+              <div className="flex flex-wrap sm:flex-nowrap items-start gap-4">
                 {/* Play Button */}
                 <button
                   onClick={() => handlePlay(vm.voicemail_id)}
@@ -212,8 +212,8 @@ export default function VoicemailsPage() {
                 </button>
 
                 {/* Content */}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="flex-1 min-w-[200px]">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <Phone className="w-4 h-4 text-slate-400" />
                     <span className="font-medium text-slate-800 dark:text-white">{vm.caller_phone}</span>
                     {vm.patient_name && <span className="text-slate-500">({vm.patient_name})</span>}
@@ -260,7 +260,7 @@ export default function VoicemailsPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end sm:justify-start">
                   {!vm.callback_required ? (
                     <button
                       onClick={() => handleMarkCallback(vm.voicemail_id, true)}

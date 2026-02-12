@@ -432,7 +432,7 @@ export default function AppointmentLeadPage() {
       {/* Export Modal */}
       {showExportModal && exportingCampaign && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-[2.5rem] p-5 sm:p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
             <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-2">
               Export Campaign Results
             </h3>
@@ -444,7 +444,7 @@ export default function AppointmentLeadPage() {
               {/* Lead Quality Filter */}
               <div>
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Lead Quality</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {['green', 'yellow', 'red', 'unclassified'].map(quality => (
                     <label key={quality} className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700">
                       <input
@@ -457,7 +457,7 @@ export default function AppointmentLeadPage() {
                             setExportFilters(f => ({ ...f, lead_quality: f.lead_quality.filter(q => q !== quality) }));
                           }
                         }}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-blue-600 rounded scale-50"
                       />
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-300 capitalize">{quality}</span>
                     </label>
@@ -468,7 +468,7 @@ export default function AppointmentLeadPage() {
               {/* Call Status Filter */}
               <div>
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Call Status</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {['completed', 'failed', 'pending', 'initiated'].map(status => (
                     <label key={status} className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700">
                       <input
@@ -481,7 +481,7 @@ export default function AppointmentLeadPage() {
                             setExportFilters(f => ({ ...f, call_status: f.call_status.filter(s => s !== status) }));
                           }
                         }}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-blue-600 rounded scale-50"
                       />
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-300 capitalize">{status}</span>
                     </label>
@@ -492,7 +492,7 @@ export default function AppointmentLeadPage() {
               {/* Appointment Booked Filter */}
               <div>
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Appointment Status</label>
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   {[{ value: 'any', label: 'All' }, { value: 'yes', label: 'Booked Only' }, { value: 'no', label: 'Not Booked' }].map(opt => (
                     <label key={opt.value} className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 flex-1">
                       <input
@@ -501,7 +501,7 @@ export default function AppointmentLeadPage() {
                         value={opt.value}
                         checked={exportFilters.appointment_booked === opt.value}
                         onChange={(e) => setExportFilters(f => ({ ...f, appointment_booked: e.target.value }))}
-                        className="w-4 h-4 text-blue-600"
+                        className="w-4 h-4 text-blue-600 scale-50"
                       />
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{opt.label}</span>
                     </label>
@@ -512,7 +512,7 @@ export default function AppointmentLeadPage() {
               {/* Date Range Filter */}
               <div>
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Date Range</label>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[9px] font-bold text-slate-400 mb-2 uppercase">From</label>
                     <input
