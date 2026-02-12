@@ -181,13 +181,13 @@ export default function AIConfigPage() {
           <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tight">AI Voice Configuration</h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base font-medium">Customize your AI secretary's voice, tone, and greetings</p>
         </div>
-        <button
+        {/* <button
           onClick={handleTestGreeting}
           className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition-all whitespace-nowrap"
         >
           <Play className="w-5 h-5" />
           Test Greeting
-        </button>
+        </button> */}
       </div>
 
       {/* Success/Error Messages */}
