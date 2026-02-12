@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import {
   Send, MessageSquare, Phone, Clock, Plus, Trash2,
   Settings, Save, Loader2, List, Play, Pause,
-  CheckCircle, ArrowRight, UserPlus, FileText, X
+  CheckCircle, ArrowRight, UserPlus, FileText, X,
+  Edit, MoreVertical, AlertTriangle, Search
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
@@ -34,8 +35,22 @@ export default function FollowUpPage() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'list' | 'builder'>('list');
   const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(null);
-  const [showModal, setShowModal] = useState(false);
+
+  // Modals State
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showEnrollModal, setShowEnrollModal] = useState(false);
+
+  // Form Data
   const [newSequence, setNewSequence] = useState({ name: '', description: '' });
+  const [editData, setEditData] = useState({ sequence_id: '', name: '', description: '', is_active: true });
+  const [enrollData, setEnrollData] = useState({ sequence_id: '', lead_id: '', lead_phone: '' });
+
+  // Search State
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -53,7 +68,33 @@ export default function FollowUpPage() {
       }
     }
     setLoading(false);
+    setLoading(false);
   }, []);
+
+  // Search Effect
+  useEffect(() => {
+    const searchLeads = async () => {
+      if (!searchTerm || searchTerm.length < 3 || !businessId) {
+        setSearchResults([]);
+        return;
+      }
+
+      try {
+        setIsSearching(true);
+        const res = await apiClient.get(`/businesses/${businessId}/leads/all?search=${searchTerm}&limit=5`);
+        if (res.data.leads) {
+          setSearchResults(res.data.leads);
+        }
+      } catch (err) {
+        console.error('Search leads error:', err);
+      } finally {
+        setIsSearching(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(searchLeads, 500);
+    return () => clearTimeout(debounceTimer);
+  }, [searchTerm, businessId]);
 
   const loadSequences = async (bizId: string) => {
     try {
@@ -70,7 +111,7 @@ export default function FollowUpPage() {
       setSaving(true);
       const res = await apiClient.post(`/businesses/${businessId}/sequences`, newSequence);
       if (res.data.success) {
-        setShowModal(false);
+        setShowCreateModal(false);
         setNewSequence({ name: '', description: '' });
         loadSequences(businessId);
         handleSelectSequence(res.data.data.sequence_id);
@@ -80,6 +121,86 @@ export default function FollowUpPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleUpdateSequence = async () => {
+    if (!editData.name || !editData.sequence_id) return;
+    try {
+      setSaving(true);
+      const res = await apiClient.patch(`/sequences/${editData.sequence_id}`, {
+        name: editData.name,
+        description: editData.description,
+        is_active: editData.is_active
+      });
+      if (res.data.success) {
+        setShowEditModal(false);
+        loadSequences(businessId!);
+        // If currently viewing this sequence, update it too
+        if (selectedSequence && selectedSequence.sequence_id === editData.sequence_id) {
+          setSelectedSequence({ ...selectedSequence, ...res.data.data });
+        }
+      }
+    } catch (err) {
+      console.error('Update error:', err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteSequence = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (!confirm('Are you sure you want to delete this sequence? This cannot be undone.')) return;
+
+    try {
+      const res = await apiClient.delete(`/sequences/${id}`);
+      if (res.data.success) {
+        if (activeTab === 'builder' && selectedSequence?.sequence_id === id) {
+          setActiveTab('list');
+          setSelectedSequence(null);
+        }
+        loadSequences(businessId!);
+      }
+    } catch (err) {
+      console.error('Delete error:', err);
+    }
+  };
+
+  const handleEnrollLead = async () => {
+    if (!enrollData.lead_id || !enrollData.sequence_id) return;
+    try {
+      setSaving(true);
+      const res = await apiClient.post(`/sequences/${enrollData.sequence_id}/enroll`, {
+        lead_id: enrollData.lead_id
+      });
+      if (res.data.success) {
+        setShowEnrollModal(false);
+        setEnrollData({ sequence_id: '', lead_id: '', lead_phone: '' });
+        alert('Lead enrolled successfully!');
+        loadSequences(businessId!); // Refresh counts
+      }
+    } catch (err) {
+      console.error('Enroll error:', err);
+      alert('Failed to enroll lead. Check ID.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openEditModal = (e: React.MouseEvent, seq: Sequence) => {
+    e.stopPropagation();
+    setEditData({
+      sequence_id: seq.sequence_id,
+      name: seq.name,
+      description: seq.description || '',
+      is_active: seq.is_active
+    });
+    setShowEditModal(true);
+  };
+
+  const openEnrollModal = (e: React.MouseEvent, seq: Sequence) => {
+    e.stopPropagation();
+    setEnrollData({ sequence_id: seq.sequence_id, lead_id: '', lead_phone: '' });
+    setShowEnrollModal(true);
   };
 
   const handleSelectSequence = async (id: string) => {
@@ -154,7 +275,7 @@ export default function FollowUpPage() {
         </div>
         {activeTab === 'list' && (
           <button
-            onClick={() => setShowModal(true)}
+            onClick={() => setShowCreateModal(true)}
             className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
             <Plus className="w-4 h-4" />
@@ -179,7 +300,7 @@ export default function FollowUpPage() {
               <h3 className="text-lg font-medium text-slate-600 dark:text-slate-300">No sequences yet</h3>
               <p className="text-slate-400 mt-2">Create your first automated follow-up cadence.</p>
               <button
-                onClick={() => setShowModal(true)}
+                onClick={() => setShowCreateModal(true)}
                 className="mt-6 px-6 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors font-medium"
               >
                 Create Sequence
@@ -190,22 +311,47 @@ export default function FollowUpPage() {
               <div
                 key={seq.sequence_id}
                 onClick={() => handleSelectSequence(seq.sequence_id)}
-                className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all cursor-pointer group relative"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div className={`p-2 rounded-lg ${seq.is_active ? 'bg-green-100 text-green-600' : 'bg-slate-100 text-slate-500'}`}>
                     {seq.is_active ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
                   </div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{seq.step_count} Steps</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={(e) => openEditModal(e, seq)}
+                      className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
+                      title="Edit Sequence"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={(e) => handleDeleteSequence(e, seq.sequence_id)}
+                      className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                      title="Delete Sequence"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
                 <h3 className="text-lg font-bold text-slate-800 dark:text-white group-hover:text-indigo-600 transition-colors">{seq.name}</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">{seq.description}</p>
+
                 <div className="mt-6 flex items-center justify-between border-t border-slate-50 dark:border-slate-700/50 pt-4">
-                  <div className="flex items-center gap-2">
-                    <UserPlus className="w-4 h-4 text-slate-400" />
-                    <span className="text-sm font-medium text-slate-600 dark:text-slate-400">{seq.active_enrollments} active</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{seq.step_count} Steps</span>
+                    <div className="flex items-center gap-2">
+                      <UserPlus className="w-4 h-4 text-slate-400" />
+                      <span className="text-sm font-medium text-slate-600 dark:text-slate-400">{seq.active_enrollments} active</span>
+                    </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 group-hover:translate-x-1 transition-all" />
+
+                  <button
+                    onClick={(e) => openEnrollModal(e, seq)}
+                    className="p-2 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/50 transition-colors"
+                  >
+                    Enroll Lead
+                  </button>
                 </div>
               </div>
             ))
@@ -341,12 +487,12 @@ export default function FollowUpPage() {
         </div>
       )}
 
-      {/* New Sequence Modal */}
-      {showModal && (
+      {/* CREATE Modal */}
+      {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all animate-in fade-in zoom-in duration-200 relative">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all relative">
             <button
-              onClick={() => setShowModal(false)}
+              onClick={() => setShowCreateModal(false)}
               className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
             >
               <X className="w-5 h-5" />
@@ -357,7 +503,6 @@ export default function FollowUpPage() {
               </div>
               <h2 className="text-2xl font-bold text-slate-800 dark:text-white">New Cadence</h2>
             </div>
-
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Sequence Name</label>
@@ -379,10 +524,9 @@ export default function FollowUpPage() {
                 />
               </div>
             </div>
-
             <div className="flex gap-3 mt-8">
               <button
-                onClick={() => setShowModal(false)}
+                onClick={() => setShowCreateModal(false)}
                 className="flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
               >
                 Cancel
@@ -398,6 +542,190 @@ export default function FollowUpPage() {
           </div>
         </div>
       )}
+
+      {/* EDIT Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all relative">
+            <button
+              onClick={() => setShowEditModal(false)}
+              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3 mb-6 pr-12">
+              <div className="p-3 bg-blue-100 rounded-2xl text-blue-600">
+                <Settings className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Edit Cadence</h2>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Sequence Name</label>
+                <input
+                  type="text"
+                  value={editData.name}
+                  onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                  className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Description</label>
+                <textarea
+                  value={editData.description}
+                  onChange={(e) => setEditData({ ...editData, description: e.target.value })}
+                  className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none h-24"
+                />
+              </div>
+              <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div
+                  onClick={() => setEditData({ ...editData, is_active: !editData.is_active })}
+                  className={`w-12 h-6 rounded-full transition-colors cursor-pointer relative ${editData.is_active ? 'bg-green-500' : 'bg-slate-300 dark:bg-slate-600'}`}
+                >
+                  <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform shadow-sm ${editData.is_active ? 'left-7' : 'left-1'}`} />
+                </div>
+                <span className="font-medium text-slate-700 dark:text-slate-300">
+                  {editData.is_active ? 'Active & Running' : 'Paused'}
+                </span>
+              </div>
+            </div>
+            <div className="flex gap-3 mt-8">
+              <button
+                onClick={() => setShowEditModal(false)}
+                className="flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUpdateSequence}
+                disabled={saving || !editData.name}
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 dark:shadow-none disabled:opacity-50 transition-all"
+              >
+                {saving ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ENROLL Modal */}
+      {showEnrollModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all relative">
+            <button
+              onClick={() => {
+                setShowEnrollModal(false);
+                setEnrollData({ sequence_id: '', lead_id: '', lead_phone: '' });
+                setSearchTerm('');
+                setSearchResults([]);
+              }}
+              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3 mb-6 pr-12">
+              <div className="p-3 bg-purple-100 rounded-2xl text-purple-600">
+                <UserPlus className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Enroll Lead</h2>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200 text-sm rounded-xl flex gap-2">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <p>Manually enrolling a lead starts the sequence immediately.</p>
+              </div>
+
+              {enrollData.lead_id ? (
+                <div className="p-4 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl flex justify-between items-center group">
+                  <div>
+                    <p className="text-xs text-purple-600 dark:text-purple-300 font-bold uppercase tracking-wider mb-1">Selected Lead</p>
+                    <p className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                      {enrollData.lead_phone || 'Lead Selected'}
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setEnrollData({ ...enrollData, lead_id: '', lead_phone: '' })}
+                    className="p-2 bg-white dark:bg-slate-800 text-slate-400 hover:text-red-500 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Search Lead</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                      placeholder="Search by phone number..."
+                    />
+                    <div className="absolute left-3 top-3.5 text-slate-400">
+                      {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                    </div>
+                  </div>
+
+                  {/* Search Results Dropdown */}
+                  {searchResults.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-60 overflow-y-auto z-20">
+                      {searchResults.map((lead: any) => (
+                        <button
+                          key={lead.lead_id}
+                          onClick={() => {
+                            setEnrollData({ ...enrollData, lead_id: lead.lead_id, lead_phone: lead.phone_number });
+                            setSearchTerm('');
+                            setSearchResults([]);
+                          }}
+                          className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 border-b last:border-0 border-slate-100 dark:border-slate-700/50 transition-colors group"
+                        >
+                          <div className="flex justify-between items-center">
+                            <p className="font-bold text-slate-700 dark:text-slate-200 group-hover:text-purple-600 transition-colors">
+                              {lead.phone_number}
+                            </p>
+                            <span className={`text-xs px-2 py-1 rounded-full ${lead.lead_score === 'green' ? 'bg-green-100 text-green-700' :
+                              lead.lead_score === 'red' ? 'bg-red-100 text-red-700' :
+                                'bg-slate-100 text-slate-600'
+                              }`}>
+                              {lead.lead_status || lead.status}
+                            </span>
+                          </div>
+                          {lead.campaign_name && <p className="text-xs text-slate-400 mt-1">Campaign: {lead.campaign_name}</p>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+            </div>
+
+            <div className="flex gap-3 mt-8">
+              <button
+                onClick={() => {
+                  setShowEnrollModal(false);
+                  setEnrollData({ sequence_id: '', lead_id: '', lead_phone: '' });
+                  setSearchTerm('');
+                  setSearchResults([]);
+                }}
+                className="flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleEnrollLead}
+                disabled={saving || !enrollData.lead_id}
+                className="flex-1 px-4 py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 shadow-lg shadow-purple-200 dark:shadow-none disabled:opacity-50 transition-all"
+              >
+                {saving ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Enroll Lead'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

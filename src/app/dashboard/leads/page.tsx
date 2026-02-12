@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight, Tag, Check, Plus } from 'lucide-react';
+import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarChart2, RefreshCw, Search, Filter, ChevronLeft, ChevronRight, Tag, Check, Plus, X, Users } from 'lucide-react';
 import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
 import { getStoredBusinessId, apiClient } from '@/lib/api';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface TagItem {
   tag_id: string;
@@ -12,8 +12,15 @@ interface TagItem {
   color: string;
 }
 
+interface SegmentItem {
+  segment_id: string;
+  name: string;
+  patient_count: number;
+}
+
 export default function LeadsPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<Record<string, CampaignStats | null>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -33,13 +40,32 @@ export default function LeadsPage() {
   const [totalLeads, setTotalLeads] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({ search: '', status: 'all' });
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedSegment, setSelectedSegment] = useState<string | null>(null);
+  const [segments, setSegments] = useState<SegmentItem[]>([]);
   const [metadataKeys, setMetadataKeys] = useState<string[]>([]); // Dynamic columns
 
   // Load campaigns & tags on mount
   useEffect(() => {
     fetchCampaigns();
     fetchTags();
+    fetchSegments();
   }, []);
+
+  // Parse URL params for filters
+  useEffect(() => {
+    const tagParam = searchParams.get('tags');
+    const segmentParam = searchParams.get('segment_id');
+
+    if (tagParam) {
+      setSelectedTags(tagParam.split(','));
+    }
+    if (segmentParam) {
+      setSelectedSegment(segmentParam);
+      // Auto-select "All Leads" if viewing a specific segment from Tags page
+      if (!selectedCampaignId) setSelectedCampaignId('all');
+    }
+  }, [searchParams]);
 
   const [allTags, setAllTags] = useState<TagItem[]>([]);
   const [taggingLeadId, setTaggingLeadId] = useState<string | null>(null);
@@ -52,6 +78,17 @@ export default function LeadsPage() {
       if (res.data.success) setAllTags(res.data.data);
     } catch (err) {
       console.error('Failed to fetch tags', err);
+    }
+  };
+
+  const fetchSegments = async () => {
+    const bizId = getStoredBusinessId();
+    if (!bizId) return;
+    try {
+      const res = await apiClient.get(`/businesses/${bizId}/segments`);
+      if (res.data.success) setSegments(res.data.data);
+    } catch (err) {
+      console.error('Failed to fetch segments', err);
     }
   };
 
@@ -73,7 +110,7 @@ export default function LeadsPage() {
     if (selectedCampaignId) {
       fetchLeads(selectedCampaignId);
     }
-  }, [selectedCampaignId, currentPage, filters]);
+  }, [selectedCampaignId, currentPage, filters, selectedTags, selectedSegment]);
 
   const fetchCampaigns = async () => {
     try {
@@ -90,13 +127,28 @@ export default function LeadsPage() {
   const fetchLeads = async (campaignId: string) => {
     setLeadsLoading(true);
     try {
-      const data = await leadsService.getCampaignLeads(
-        campaignId,
-        currentPage,
-        10,
-        filters.status,
-        filters.search
-      );
+      let data;
+      if (campaignId === 'all') {
+        data = await leadsService.getAllLeads(
+          currentPage,
+          10,
+          filters.status,
+          filters.search,
+          selectedTags,
+          selectedSegment || undefined
+        );
+      } else {
+        data = await leadsService.getCampaignLeads(
+          campaignId,
+          currentPage,
+          10,
+          filters.status,
+          filters.search,
+          selectedTags,
+          selectedSegment || undefined
+        );
+      }
+
       setLeadsData(data.leads);
       setTotalLeads(data.total);
 
@@ -360,6 +412,22 @@ export default function LeadsPage() {
               </div>
             ) : (
               <div className="divide-y divide-gray-100">
+                {/* All Leads Option */}
+                <div
+                  onClick={() => setSelectedCampaignId('all')}
+                  className={`group transition-all border-l-2 sm:border-l-4 cursor-pointer ${selectedCampaignId === 'all' ? 'border-l-purple-600 bg-purple-50/30' : 'border-l-transparent hover:bg-gray-50'}`}
+                >
+                  <div className="p-4 sm:p-6 flex items-center gap-3">
+                    <div className={`p-2 rounded-lg ${selectedCampaignId === 'all' ? 'bg-purple-100 text-purple-600' : 'bg-gray-100 text-gray-500'}`}>
+                      <Users className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className={`font-semibold ${selectedCampaignId === 'all' ? 'text-purple-700' : 'text-gray-900'}`}>All Leads</h4>
+                      <p className="text-xs text-gray-500">View all patients & leads</p>
+                    </div>
+                  </div>
+                </div>
+
                 {campaigns.map((campaign) => (
                   <div key={campaign.campaign_id} className={`group transition-all border-l-2 sm:border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30' : 'border-l-transparent hover:bg-gray-50'} `}>
                     <div className="p-4 sm:p-6 flex flex-col gap-3 sm:gap-4">
@@ -458,22 +526,24 @@ export default function LeadsPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
+                {/* Search */}
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="Search phone or metadata..."
+                    placeholder="Search..."
                     value={filters.search}
                     onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                    className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
+
+                {/* Status Filter */}
                 <div className="relative">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <select
                     value={filters.status}
                     onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                    className="pl-9 pr-8 py-2 border border-gray-200 rounded-xl text-sm appearance-none bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer hover:border-blue-300 transition-all"
+                    className="pl-3 pr-8 py-2 border border-gray-200 rounded-xl text-sm appearance-none bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="all">All Statuses</option>
                     <option value="pending">Pending</option>
@@ -481,8 +551,74 @@ export default function LeadsPage() {
                     <option value="failed">Failed</option>
                   </select>
                 </div>
+
+                {/* Tags Filter */}
+                <div className="relative">
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value && !selectedTags.includes(e.target.value)) {
+                        setSelectedTags([...selectedTags, e.target.value]);
+                      }
+                    }}
+                    className="pl-3 pr-8 py-2 border border-gray-200 rounded-xl text-sm appearance-none bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[140px]"
+                  >
+                    <option value="">Filter Tags...</option>
+                    {allTags.map(t => (
+                      <option key={t.tag_id} value={t.tag_id}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Segment Filter */}
+                <div className="relative">
+                  <select
+                    value={selectedSegment || ''}
+                    onChange={(e) => setSelectedSegment(e.target.value || null)}
+                    className="pl-3 pr-8 py-2 border border-gray-200 rounded-xl text-sm appearance-none bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[140px]"
+                  >
+                    <option value="">No Segment</option>
+                    {segments.map(s => (
+                      <option key={s.segment_id} value={s.segment_id}>{s.name} ({s.patient_count})</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Clear Filters */}
+                {(selectedTags.length > 0 || selectedSegment || filters.search || filters.status !== 'all') && (
+                  <button
+                    onClick={() => {
+                      setFilters({ search: '', status: 'all' });
+                      setSelectedTags([]);
+                      setSelectedSegment(null);
+                    }}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Clear All Filters"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
+
+            {/* Active Tags Display */}
+            {selectedTags.length > 0 && (
+              <div className="px-6 pb-4 flex flex-wrap gap-2">
+                {selectedTags.map(tagId => {
+                  const tag = allTags.find(t => t.tag_id === tagId);
+                  if (!tag) return null;
+                  return (
+                    <span key={tagId} className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: tag.color }} />
+                      {tag.name}
+                      <button onClick={() => setSelectedTags(prev => prev.filter(t => t !== tagId))} className="hover:text-red-500">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Table Content */}
             <div className="overflow-x-auto">

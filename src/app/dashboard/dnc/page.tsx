@@ -1,16 +1,28 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShieldX, Search, Filter, Download, Upload, Plus, Trash2, Loader2, AlertCircle, X } from 'lucide-react';
+import { ShieldX, Search, Filter, Download, Upload, Plus, Trash2, Loader2, AlertCircle, X, Building } from 'lucide-react';
 import { getDNCList, addToDNC, bulkImportDNC, removeDNC, exportDNC, downloadDNCExport, DNCEntry } from '@/lib/dncService';
+import { ownerService } from '@/lib/api';
+import SearchableSelect from '@/components/ui/SearchableSelect';
+import { useTheme } from '@/components/ThemeProvider';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export default function DNCListPage() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const { showToast } = useToast();
+
   const [dncList, setDncList] = useState<DNCEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterSource, setFilterSource] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState<{ total: number; totalPages: number } | null>(null);
+
+  const [isOwner, setIsOwner] = useState(false);
+  const [businesses, setBusinesses] = useState<any[]>([]);
+  const [selectedBusiness, setSelectedBusiness] = useState<string>('');
 
   // Modal states
   const [showAddModal, setShowAddModal] = useState(false);
@@ -24,8 +36,43 @@ export default function DNCListPage() {
   const [csvFile, setCsvFile] = useState<File | null>(null);
 
   useEffect(() => {
+    // Check role from localStorage
+    const userInfo = localStorage.getItem('user_info');
+    if (userInfo) {
+      try {
+        const user = JSON.parse(userInfo);
+        const ownerStatus = user.role === 'owner' || user.role === 'admin';
+        setIsOwner(ownerStatus);
+        if (ownerStatus) {
+          fetchBusinesses();
+          const savedBusinessId = localStorage.getItem('active_business_id');
+          if (savedBusinessId) setSelectedBusiness(savedBusinessId);
+        }
+      } catch (e) {
+        console.error('Failed to parse user info', e);
+      }
+    }
     loadDNCList();
-  }, [currentPage, searchQuery, filterSource]);
+  }, [currentPage, searchQuery, filterSource, selectedBusiness]);
+
+  const fetchBusinesses = async () => {
+    try {
+      const data = await ownerService.listBusinesses({ pageSize: 100 });
+      setBusinesses(data.businesses || []);
+    } catch (err) {
+      console.error('Failed to fetch businesses', err);
+    }
+  };
+
+  const handleBusinessChange = (businessId: string) => {
+    setSelectedBusiness(businessId);
+    if (businessId) {
+      localStorage.setItem('active_business_id', businessId);
+    } else {
+      localStorage.removeItem('active_business_id');
+    }
+    // loadDNCList will trigger due to dependency array
+  };
 
   const loadDNCList = async () => {
     try {
@@ -51,13 +98,14 @@ export default function DNCListPage() {
 
   const handleAddNumber = async () => {
     if (!newNumber.trim()) {
-      alert('Phone number is required');
+      showToast('Phone number is required', 'error');
       return;
     }
 
     try {
       setIsSubmitting(true);
       await addToDNC(newNumber, newReason || 'Manually added', 'manual', newNotes);
+      showToast('Number successfully added to DNC list', 'success');
       setShowAddModal(false);
       setNewNumber('');
       setNewReason('');
@@ -65,7 +113,7 @@ export default function DNCListPage() {
       await loadDNCList();
     } catch (error: any) {
       console.error('Failed to add number:', error);
-      alert(error.response?.data?.error || 'Failed to add number to DNC list');
+      showToast(error.response?.data?.error || 'Failed to add number to DNC list', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -73,7 +121,7 @@ export default function DNCListPage() {
 
   const handleBulkImport = async () => {
     if (!csvFile) {
-      alert('Please select a CSV file');
+      showToast('Please select a CSV file', 'error');
       return;
     }
 
@@ -82,14 +130,17 @@ export default function DNCListPage() {
       const csvData = await csvFile.text();
       const result = await bulkImportDNC(csvData, 'manual', 'Bulk CSV import');
 
-      alert(`Import completed:\nSuccess: ${result.results.success}\nSkipped: ${result.results.skipped}\nFailed: ${result.results.failed}`);
+      showToast(
+        `Import completed: ${result.results.success} success, ${result.results.skipped} skipped`,
+        result.results.failed > 0 ? 'warning' : 'success'
+      );
 
       setShowBulkModal(false);
       setCsvFile(null);
       await loadDNCList();
     } catch (error: any) {
       console.error('Failed to import:', error);
-      alert(error.response?.data?.error || 'Failed to import DNC list');
+      showToast(error.response?.data?.error || 'Failed to import DNC list', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -102,10 +153,11 @@ export default function DNCListPage() {
 
     try {
       await removeDNC(id);
+      showToast('Number removed from DNC list', 'success');
       await loadDNCList();
     } catch (error: any) {
       console.error('Failed to remove:', error);
-      alert(error.response?.data?.error || 'Failed to remove number from DNC list');
+      showToast(error.response?.data?.error || 'Failed to remove number from DNC list', 'error');
     }
   };
 
@@ -115,10 +167,10 @@ export default function DNCListPage() {
       const csvBlob = await exportDNC();
       console.log('Export successful, downloading file...');
       downloadDNCExport(csvBlob);
-    } catch (error: any) {
+      showToast('DNC list exported successfully', 'success');
+    } catch (error) {
       console.error('Failed to export:', error);
-      const errorMessage = error.response?.data?.error || error.message || 'Failed to export DNC list';
-      alert(`Export failed: ${errorMessage}`);
+      showToast('Failed to export DNC list', 'error');
     }
   };
 
@@ -144,11 +196,27 @@ export default function DNCListPage() {
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">DNC List</h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium italic">Manage Do Not Call list for compliance</p>
+          {selectedBusiness && isOwner && (
+            <div className="mt-2 flex items-center gap-2 text-sm font-medium text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full w-fit">
+              <Building className="w-3.5 h-3.5" />
+              Active Context: {businesses.find((b: any) => (b.business_id || b.id) === selectedBusiness)?.name || 'Account selected'}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => setShowBulkModal(true)}
-            className="flex items-center gap-3 px-6 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+            onClick={() => {
+              if (isOwner && !selectedBusiness) {
+                showToast('Please select a business first', 'error');
+                return;
+              }
+              setShowBulkModal(true);
+            }}
+            disabled={isOwner && !selectedBusiness}
+            className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-xs border transition-all ${isOwner && !selectedBusiness
+              ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
           >
             <Upload className="w-4 h-4" />
             Import CSV
@@ -161,14 +229,50 @@ export default function DNCListPage() {
             Export
           </button>
           <button
-            onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-3 px-6 py-3 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs border border-blue-700 hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+            onClick={() => {
+              if (isOwner && !selectedBusiness) {
+                showToast('Please select a business first', 'error');
+                return;
+              }
+              setShowAddModal(true);
+            }}
+            disabled={isOwner && !selectedBusiness}
+            className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-xs border transition-all shadow-lg ${isOwner && !selectedBusiness
+              ? 'bg-slate-300 text-slate-500 border-slate-300 cursor-not-allowed opacity-50'
+              : 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700 shadow-blue-500/20'
+              }`}
           >
             <Plus className="w-4 h-4" />
             Add Number
           </button>
         </div>
       </div>
+
+      {/* Business Selector for Owner */}
+      {isOwner && (
+        <div className={`relative z-50 p-6 rounded-2xl border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm`}>
+          <div className="flex flex-col md:flex-row gap-6 items-end">
+            <div className="w-full md:w-1/2">
+              <label className="block text-sm font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                <Building className="w-4 h-4 text-blue-500" />
+                Select Business to Manage
+              </label>
+              <SearchableSelect
+                options={businesses.map((bus: any) => ({
+                  value: bus.business_id || bus.id,
+                  label: bus.name,
+                  subLabel: bus.email || bus.agent_email
+                }))}
+                value={selectedBusiness}
+                onChange={handleBusinessChange}
+                placeholder={`-- Select account (${businesses.length} total) --`}
+                searchPlaceholder="Search by business name or email..."
+                isDark={isDark}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
@@ -237,7 +341,7 @@ export default function DNCListPage() {
                   </td>
                 </tr>
               ) : (
-                dncList.map((entry) => (
+                dncList.map((entry: DNCEntry) => (
                   <tr key={entry.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
                     <td className="px-8 py-5">
                       <p className="font-black text-slate-950 dark:text-white tracking-tight">{entry.phone_number}</p>
@@ -284,7 +388,7 @@ export default function DNCListPage() {
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
             <button
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              onClick={() => setCurrentPage((p: number) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
               className="w-full sm:w-auto px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm whitespace-nowrap"
             >
@@ -294,7 +398,7 @@ export default function DNCListPage() {
               Page {currentPage} of {pagination?.totalPages || 1}
             </div>
             <button
-              onClick={() => setCurrentPage(p => Math.min(pagination?.totalPages || 1, p + 1))}
+              onClick={() => setCurrentPage((p: number) => Math.min(pagination?.totalPages || 1, p + 1))}
               disabled={currentPage >= (pagination?.totalPages || 1)}
               className="w-full sm:w-auto px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed transition-all shadow-sm whitespace-nowrap"
             >

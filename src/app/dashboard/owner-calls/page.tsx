@@ -6,6 +6,8 @@ import { ownerService } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
+import SearchableSelect from '@/components/ui/SearchableSelect';
+import { useTheme } from '@/components/ThemeProvider';
 
 interface Agent {
   user_id: string;
@@ -32,6 +34,8 @@ export default function OwnerCallLogsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('');
   const { showToast } = useToast();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   useEffect(() => {
     fetchAgents();
@@ -75,10 +79,13 @@ export default function OwnerCallLogsPage() {
   };
 
   // Helper function to format agent display text for mobile
-  const formatAgentOption = (name: string, email: string) => {
+  const formatAgentOption = (name: string | null, email: string) => {
+    // Handle null or empty names
+    const displayName = name && name.trim() !== '' ? name : email.split('@')[0];
+
     // Aggressive truncation to prevent overflow on mobile
     const maxWidth = 18; // Approx characters that fit on narrow mobile screens
-    let display = `${name} (${email})`;
+    let display = `${displayName} (${email})`;
 
     if (display.length <= maxWidth) return display;
 
@@ -89,7 +96,7 @@ export default function OwnerCallLogsPage() {
 
     // Keep very short abbreviated email: local(4)...@domain
     const shortEmail = `${local.substring(0, 4)}...@${domain}`;
-    display = `${name} (${shortEmail})`;
+    display = `${displayName} (${shortEmail})`;
 
     if (display.length <= maxWidth) return display;
 
@@ -107,24 +114,24 @@ export default function OwnerCallLogsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
+      <div className="relative z-20 bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800">
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-bold text-slate-900 dark:text-white mb-2">
               Select Agent
             </label>
-            <select
+            <SearchableSelect
+              options={agents.map(agent => ({
+                value: agent.user_id,
+                label: agent.name && agent.name.trim() !== '' && agent.name.toLowerCase() !== 'null' ? agent.name : agent.email.split('@')[0],
+                subLabel: agent.email
+              }))}
               value={selectedAgent}
-              onChange={(e) => setSelectedAgent(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm md:text-base"
-            >
-              <option value="" className="bg-white dark:bg-slate-800">-- Select an agent --</option>
-              {agents.map((agent) => (
-                <option key={agent.user_id} value={agent.user_id} className="bg-white dark:bg-slate-800">
-                  {formatAgentOption(agent.name, agent.email)}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedAgent}
+              placeholder={`-- Select an agent (${agents.length} total) --`}
+              searchPlaceholder="Search agents by name or email..."
+              isDark={isDark}
+            />
           </div>
 
           <div>
@@ -162,7 +169,7 @@ export default function OwnerCallLogsPage() {
           description={`No calls found for ${selectedAgentName}${statusFilter ? ` with status "${statusFilter}"` : ''}`}
         />
       ) : (
-        <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
+        <div className="relative z-10 bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
           <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
             <h3 className="font-semibold text-slate-900 dark:text-white">
               {callLogs.length} call{callLogs.length !== 1 ? 's' : ''} for {selectedAgentName}

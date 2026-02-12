@@ -23,6 +23,12 @@ apiClient.interceptors.request.use(
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+
+      // [NEW] Include x-business-id for owners if present in localStorage
+      const activeBusinessId = localStorage.getItem('active_business_id');
+      if (activeBusinessId) {
+        config.headers['x-business-id'] = activeBusinessId;
+      }
     }
     return config;
   },
@@ -470,8 +476,8 @@ export const dashboardService = {
 };
 
 export const locationService = {
-  async list() {
-    const response = await apiClient.get('/locations');
+  async list(params?: { business_id?: string }) {
+    const response = await apiClient.get('/locations', { params });
     return response.data;
   },
   async create(data: any) {

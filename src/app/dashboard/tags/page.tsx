@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Tag, Plus, Trash2, Loader2, Users, Filter, Search, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import Link from 'next/link';
 
 interface TagItem {
   tag_id: string;
@@ -429,10 +430,13 @@ export default function TagsPage() {
                     </button>
                   </div>
                   <div className="flex items-center justify-between mt-3">
-                    <span className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-400">
+                    <Link
+                      href={`/dashboard/leads?segment_id=${segment.segment_id}`}
+                      className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium hover:underline transition-colors"
+                    >
                       <Users className="w-4 h-4" />
                       {segment.patient_count} patients
-                    </span>
+                    </Link>
                     <span className={`px-2 py-0.5 text-xs rounded ${segment.is_dynamic ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : 'bg-slate-100 text-slate-600'}`}>
                       {segment.is_dynamic ? 'Dynamic' : 'Static'}
                     </span>

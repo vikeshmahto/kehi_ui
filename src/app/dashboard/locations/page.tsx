@@ -6,6 +6,7 @@ import { locationService, twilioService, authService, ownerService } from '@/lib
 import { MapPin, Plus, Phone, Clock, Edit, Trash2, Building, Search, Loader2, User, AlertCircle, CheckCircle, Sparkles, PhoneCall } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import SearchableSelect from '@/components/ui/SearchableSelect';
 
 export default function LocationsPage() {
   const { theme } = useTheme();
@@ -19,6 +20,7 @@ export default function LocationsPage() {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [loadingBusinesses, setLoadingBusinesses] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [businessFilter, setBusinessFilter] = useState<string>('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -70,7 +72,8 @@ export default function LocationsPage() {
 
   const fetchLocations = async () => {
     try {
-      const data = await locationService.list();
+      const params = businessFilter ? { business_id: businessFilter } : undefined;
+      const data = await locationService.list(params);
       setLocations(data);
     } catch (error) {
       console.error('Failed to fetch locations', error);
@@ -80,6 +83,12 @@ export default function LocationsPage() {
   useEffect(() => {
     fetchInitialData();
   }, []);
+
+  useEffect(() => {
+    if (currentUser) {
+      fetchLocations();
+    }
+  }, [businessFilter]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,8 +228,40 @@ export default function LocationsPage() {
         </button>
       </div>
 
+      {/* Business Filter for Owner */}
+      {isOwner && (
+        <div className={`relative z-20 p-4 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-white border-slate-200'}`}>
+          <div className="space-y-3">
+            <label className={`flex items-center gap-2 text-sm font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              <Building className="w-4 h-4 text-blue-500" />
+              Filter by Business
+            </label>
+            <SearchableSelect
+              options={businesses.map(b => ({
+                value: b.business_id || b.id,
+                label: b.name,
+                subLabel: b.email
+              }))}
+              value={businessFilter}
+              onChange={setBusinessFilter}
+              placeholder={`All Businesses (${businesses.length})`}
+              searchPlaceholder="Search businesses..."
+              isDark={isDark}
+            />
+            {businessFilter && (
+              <button
+                onClick={() => setBusinessFilter('')}
+                className={`text-sm font-medium ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
+              >
+                Clear Filter
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
         {locations.length === 0 ? (
           <div className={`col-span-full text-center py-16 rounded-2xl border-2 border-dashed ${isDark ? 'border-slate-700 bg-slate-800/30' : 'border-slate-300 bg-slate-50'}`}>
             <MapPin className={`w-14 h-14 mx-auto mb-4 ${isDark ? 'text-slate-600' : 'text-slate-400'}`} />
@@ -253,11 +294,18 @@ export default function LocationsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className={`text-lg font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>{loc.name}</h3>
-                  {loc.is_primary && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full">
-                      <Sparkles className="w-3 h-3" /> Primary
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    {loc.is_primary && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full">
+                        <Sparkles className="w-3 h-3" /> Primary
+                      </span>
+                    )}
+                    {isOwner && loc.business_name && (
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full ${isDark ? 'bg-blue-900/30 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
+                        <Building className="w-3 h-3" /> {loc.business_name}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -325,19 +373,18 @@ export default function LocationsPage() {
                   No businesses found. Create a business first.
                 </div>
               ) : (
-                <select
-                  required
+                <SearchableSelect
+                  options={businesses.map(b => ({
+                    value: b.business_id || b.id,
+                    label: b.name,
+                    subLabel: b.email
+                  }))}
                   value={formData.business_id}
-                  onChange={(e) => setFormData({ ...formData, business_id: e.target.value })}
-                  className={`w-full px-4 py-3 rounded-xl border-2 outline-none focus:ring-2 focus:ring-blue-500 transition-all ${isDark ? 'bg-slate-800 border-slate-600 text-white' : 'bg-white border-slate-200 text-slate-900'}`}
-                >
-                  <option value="">🏢 Choose a business...</option>
-                  {businesses.map((b: any) => (
-                    <option key={b.business_id || b.id} value={b.business_id || b.id}>
-                      {b.name} {b.email ? `(${b.email})` : ''}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setFormData({ ...formData, business_id: val })}
+                  placeholder="🏢 Choose a business..."
+                  searchPlaceholder="Search businesses..."
+                  isDark={isDark}
+                />
               )}
             </div>
           )}
