@@ -111,11 +111,14 @@ export default function DNCListPage() {
 
   const handleExport = async () => {
     try {
+      console.log('Starting DNC export...');
       const csvBlob = await exportDNC();
+      console.log('Export successful, downloading file...');
       downloadDNCExport(csvBlob);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to export:', error);
-      alert('Failed to export DNC list');
+      const errorMessage = error.response?.data?.error || error.message || 'Failed to export DNC list';
+      alert(`Export failed: ${errorMessage}`);
     }
   };
 
@@ -378,8 +381,14 @@ export default function DNCListPage() {
       {/* Bulk Import Modal */}
       {showBulkModal && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in duration-200">
-            <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6">Bulk Import from CSV</h3>
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in duration-200 relative">
+            <button
+              onClick={() => { setShowBulkModal(false); setCsvFile(null); }}
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6 pr-12">Bulk Import from CSV</h3>
 
             <div className="space-y-4">
               <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">

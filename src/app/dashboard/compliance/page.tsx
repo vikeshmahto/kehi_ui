@@ -245,7 +245,7 @@ export default function CompliancePage() {
                     type="checkbox"
                     checked={rules.respect_lead_timezone}
                     onChange={(e) => setRules({ ...rules, respect_lead_timezone: e.target.checked })}
-                    className="scale-50 rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+                    className="scale-50 rounded border-blue-300 text-blue-600 focus:ring-blue-500 scale-50"
                   />
                   <span className="text-xs text-blue-600 dark:text-blue-400">Respect lead's local timezone (recommended)</span>
                 </div>

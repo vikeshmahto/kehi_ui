@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Phone, Search, Filter, Download, Eye, PhoneCall, Clock, User, Loader2, CheckCircle } from 'lucide-react';
+import { Phone, Search, Filter, Download, Eye, PhoneCall, Clock, User, Loader2, CheckCircle, X } from 'lucide-react';
 import { dashboardService } from '@/lib/api';
 
 interface Call {
@@ -21,6 +21,7 @@ export default function CallLogsPage() {
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
   const [calls, setCalls] = useState<Call[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isTranscriptExpanded, setIsTranscriptExpanded] = useState(false);
 
   const [pagination, setPagination] = useState<{ total: number, totalPages: number } | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -128,6 +129,37 @@ export default function CallLogsPage() {
     }
   };
 
+  const handleExport = () => {
+    // Convert filtered calls to CSV
+    const headers = ['Client Name', 'Phone Number', 'Call Timestamp', 'Duration', 'Outcome', 'Transcript'];
+    const csvRows = [headers.join(',')];
+
+    filteredCalls.forEach(call => {
+      const row = [
+        `"${call.callerName || 'Unknown Caller'}"`,
+        `"${call.caller}"`,
+        `"${call.time}"`,
+        `"${call.duration}"`,
+        `"${call.outcome}"`,
+        `"${(call.transcript || '').replace(/"/g, '""')}"` // Escape quotes in transcript
+      ];
+      csvRows.push(row.join(','));
+    });
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const today = new Date().toISOString().split('T')[0];
+
+    link.setAttribute('href', url);
+    link.setAttribute('download', `call-logs-${today}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn space-y-8">
       {/* Header */}
@@ -136,7 +168,7 @@ export default function CallLogsPage() {
           <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Call logs</h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium italic">Review conversations and outcomes handled by your AI agent</p>
         </div>
-        <button className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+        <button onClick={handleExport} className="flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black uppercase tracking-widest text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
           <Download className="w-5 h-5" />
           Export Dataset
         </button>
@@ -221,7 +253,10 @@ export default function CallLogsPage() {
                   </td>
                   <td className="px-8 py-5 text-right">
                     <button
-                      onClick={() => setSelectedCall(call)}
+                      onClick={() => {
+                        setSelectedCall(call);
+                        setIsTranscriptExpanded(false);
+                      }}
                       className="inline-flex items-center gap-2 px-6 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-105"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -272,15 +307,15 @@ export default function CallLogsPage() {
       {/* Call Detail Modal */}
       {selectedCall && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center justify-between gap-4 mb-8">
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200 relative">
+            <button
+              onClick={() => setSelectedCall(null)}
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="mb-8">
               <h3 className="text-2xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Call Insight</h3>
-              <button
-                onClick={() => setSelectedCall(null)}
-                className="px-6 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-all font-black"
-              >
-                Dismiss
-              </button>
             </div>
 
             <div className="space-y-8">
@@ -315,7 +350,19 @@ export default function CallLogsPage() {
                 <div>
                   <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Communication Log</p>
                   <div className="bg-slate-50 dark:bg-slate-950/50 rounded-3xl p-6 border border-slate-100 dark:border-slate-800">
-                    <p className="text-sm text-slate-700 dark:text-slate-400 leading-relaxed font-semibold italic">{selectedCall.transcript}</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-400 leading-relaxed font-semibold italic">
+                      {isTranscriptExpanded || selectedCall.transcript.length <= 200
+                        ? selectedCall.transcript
+                        : `${selectedCall.transcript.substring(0, 200)}...`}
+                    </p>
+                    {selectedCall.transcript.length > 200 && (
+                      <button
+                        onClick={() => setIsTranscriptExpanded(!isTranscriptExpanded)}
+                        className="mt-4 px-6 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-xs font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                      >
+                        {isTranscriptExpanded ? 'See Less' : 'See More'}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

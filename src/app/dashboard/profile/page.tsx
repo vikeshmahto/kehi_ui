@@ -705,7 +705,7 @@ export default function BusinessProfilePage() {
                       placeholder="https://example.com"
                       value={autoPopulateUrl}
                       onChange={(e) => setAutoPopulateUrl(e.target.value)}
-                      className="flex-1 px-3 py-2 text-sm border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-200 outline-none"
+                      className="flex-1 px-3 py-2 text-sm border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-200 outline-none text-black"
                     />
                     <button
                       onClick={handleAutoPopulate}

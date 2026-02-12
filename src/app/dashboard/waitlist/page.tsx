@@ -214,13 +214,13 @@ export default function WaitlistPage() {
           <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">Waitlist</h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium italic">Manage patients waiting for appointments</p>
         </div>
-        <button
+        {/* <button
           onClick={() => { resetForm(); setShowAddModal(true); }}
           className="flex items-center gap-3 px-6 py-3 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs border border-blue-700 hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
         >
           <Plus className="w-4 h-4" />
           Add to Waitlist
-        </button>
+        </button> */}
       </div>
 
       {/* Stats */}
