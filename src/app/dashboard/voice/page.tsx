@@ -304,14 +304,22 @@ export default function VoicePersonaPage() {
                         <label className="text-sm font-bold text-slate-700 dark:text-slate-300">Stability</label>
                         <span className="text-xs font-bold text-indigo-600">{Math.round(settings.voice.stability * 100)}%</span>
                       </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={settings.voice.stability * 100}
-                        onChange={(e) => setSettings({ ...settings, voice: { ...settings.voice, stability: parseInt(e.target.value) / 100 } })}
-                        className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                      />
+                      <div className="bg-white px-3 py-1 rounded-xl border border-slate-200 shadow-sm flex items-center">
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          value={settings.voice.stability * 100}
+                          onChange={(e) => setSettings({ ...settings, voice: { ...settings.voice, stability: parseInt(e.target.value) / 100 } })}
+                          style={{
+                            backgroundImage: `linear-gradient(to right, #4f46e5 ${settings.voice.stability * 100}%, #e2e8f0 ${settings.voice.stability * 100}%)`,
+                            backgroundSize: '100% 2px',
+                            backgroundPosition: 'center',
+                            backgroundRepeat: 'no-repeat'
+                          }}
+                          className="w-full h-2 appearance-none bg-transparent cursor-pointer rounded-lg [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-indigo-600 hover:[&::-webkit-slider-thumb]:bg-indigo-700 [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-indigo-600 [&::-moz-range-thumb]:border-none"
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -319,14 +327,22 @@ export default function VoicePersonaPage() {
                         <label className="text-sm font-bold text-slate-700 dark:text-slate-300">Similarity Boost</label>
                         <span className="text-xs font-bold text-indigo-600">{Math.round(settings.voice.similarity_boost * 100)}%</span>
                       </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={settings.voice.similarity_boost * 100}
-                        onChange={(e) => setSettings({ ...settings, voice: { ...settings.voice, similarity_boost: parseInt(e.target.value) / 100 } })}
-                        className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                      />
+                      <div className="bg-white px-3 py-1 rounded-xl border border-slate-200 shadow-sm flex items-center">
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          value={settings.voice.similarity_boost * 100}
+                          onChange={(e) => setSettings({ ...settings, voice: { ...settings.voice, similarity_boost: parseInt(e.target.value) / 100 } })}
+                          style={{
+                            backgroundImage: `linear-gradient(to right, #4f46e5 ${settings.voice.similarity_boost * 100}%, #e2e8f0 ${settings.voice.similarity_boost * 100}%)`,
+                            backgroundSize: '100% 2px',
+                            backgroundPosition: 'center',
+                            backgroundRepeat: 'no-repeat'
+                          }}
+                          className="w-full h-2 appearance-none bg-transparent cursor-pointer rounded-lg [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-indigo-600 hover:[&::-webkit-slider-thumb]:bg-indigo-700 [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-indigo-600 [&::-moz-range-thumb]:border-none"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
