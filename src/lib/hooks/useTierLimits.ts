@@ -40,11 +40,12 @@ export const useTierLimits = (businessId: string) => {
         const businessRes = await apiClient.get(`/businesses/${businessId}`);
         const tier = businessRes.data.tier || 'free';
 
-        // Fetch usage data from various endpoints
-        const [campaignsRes, staffRes] = await Promise.all([
-          apiClient.get(`/businesses/${businessId}/campaigns`).catch(() => ({ data: [] })),
-          apiClient.get(`/businesses/${businessId}/staff`).catch(() => ({ data: [] })),
-        ]);
+        // Fetch usage data from various endpoints (replaced with centralized billing usage)
+        const usageRes = await apiClient.get('/billing/usage').catch(err => {
+          console.error('Failed to load usage:', err);
+          return { data: { usage: {} } };
+        });
+        const realUsage = usageRes.data.usage || {};
 
         // Define tier limits (matches backend tiers.js)
         const tierLimitsMap: Record<string, any> = {
@@ -78,10 +79,10 @@ export const useTierLimits = (businessId: string) => {
           tier,
           limits: tierLimitsMap[tier] || tierLimitsMap.free,
           usage: {
-            calls_this_month: 0, // TODO: Fetch from analytics
-            campaigns: campaignsRes.data?.length || 0,
-            staff_members: staffRes.data?.length || 0,
-            locations: 1, // TODO: Fetch actual locations count
+            calls_this_month: realUsage.calls_this_month || 0,
+            campaigns: realUsage.campaigns || 0,
+            staff_members: realUsage.staff_members || 0,
+            locations: realUsage.locations || 1,
           },
         });
       } catch (err: any) {

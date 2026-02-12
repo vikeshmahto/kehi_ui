@@ -79,20 +79,24 @@ export const leadsService = {
   },
 
   // Get campaign leads (paginated)
-  getCampaignLeads: async (id: string, page = 1, limit = 50, status?: string, search?: string) => {
+  getCampaignLeads: async (id: string, page = 1, limit = 50, status?: string, search?: string, tags?: string[], segmentId?: string) => {
     const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
     if (status && status !== 'All Statuses') params.append('status', status);
     if (search) params.append('search', search);
+    if (tags && tags.length > 0) params.append('tags', tags.join(','));
+    if (segmentId) params.append('segment_id', segmentId);
 
     const res = await apiClient.get<LeadsResponse>(`/campaigns/${id}/leads?${params.toString()}`, CAMPAIGN_API_CONFIG);
     return res.data;
   },
 
   // Get all leads (Global)
-  getAllLeads: async (page = 1, limit = 50, status?: string, search?: string) => {
+  getAllLeads: async (page = 1, limit = 50, status?: string, search?: string, tags?: string[], segmentId?: string) => {
     const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
     if (status && status !== 'All Statuses') params.append('status', status);
     if (search) params.append('search', search);
+    if (tags && tags.length > 0) params.append('tags', tags.join(','));
+    if (segmentId) params.append('segment_id', segmentId);
 
     const res = await apiClient.get<{ leads: any[], total: number }>(`/campaigns/leads/all?${params.toString()}`, CAMPAIGN_API_CONFIG);
     return res.data;

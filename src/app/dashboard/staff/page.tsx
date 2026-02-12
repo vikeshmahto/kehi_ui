@@ -2,11 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { Users, Plus, Edit2, Trash2, ToggleLeft, ToggleRight, MapPin, CheckSquare, Square } from 'lucide-react';
-import { staffService, locationService } from '@/lib/api';
+import { staffService, locationService, ownerService } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
+import SearchableSelect from '@/components/ui/SearchableSelect';
+import { useTheme } from '@/components/ThemeProvider';
+import { Building } from 'lucide-react';
 
 interface StaffMember {
   staff_id: string;
@@ -21,11 +24,18 @@ interface StaffMember {
 }
 
 export default function StaffManagementPage() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [locations, setLocations] = useState<any[]>([]);
   const [newStaff, setNewStaff] = useState({ name: '', email: '', businessId: '', locationIds: [] as number[] });
+
+  const [isOwner, setIsOwner] = useState(false);
+  const [businesses, setBusinesses] = useState<any[]>([]);
+  const [selectedBusiness, setSelectedBusiness] = useState<string>('');
+
   const { showToast } = useToast();
 
   // Get agent ID from localStorage
@@ -73,9 +83,45 @@ export default function StaffManagementPage() {
   };
 
   useEffect(() => {
+    // Check role from localStorage
+    const userInfo = localStorage.getItem('user_info');
+    if (userInfo) {
+      try {
+        const user = JSON.parse(userInfo);
+        const ownerStatus = user.role === 'owner' || user.role === 'admin';
+        setIsOwner(ownerStatus);
+        if (ownerStatus) {
+          fetchBusinesses();
+          const savedBusinessId = localStorage.getItem('active_business_id');
+          if (savedBusinessId) setSelectedBusiness(savedBusinessId);
+        }
+      } catch (e) {
+        console.error('Failed to parse user info', e);
+      }
+    }
     fetchStaff();
     fetchLocations();
   }, []);
+
+  const fetchBusinesses = async () => {
+    try {
+      const data = await ownerService.listBusinesses({ pageSize: 100 });
+      setBusinesses(data.businesses || []);
+    } catch (err) {
+      console.error('Failed to fetch businesses', err);
+    }
+  };
+
+  const handleBusinessChange = (businessId: string) => {
+    setSelectedBusiness(businessId);
+    if (businessId) {
+      localStorage.setItem('active_business_id', businessId);
+    } else {
+      localStorage.removeItem('active_business_id');
+    }
+    fetchStaff();
+    fetchLocations();
+  };
 
   const fetchLocations = async () => {
     try {
@@ -150,19 +196,61 @@ export default function StaffManagementPage() {
 
   return (
     <div className="space-y-8 animate-fadeIn pb-10">
-      <div className="flex flex-row items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Staff Management</h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium">Manage your staff members and their permissions</p>
+          {selectedBusiness && isOwner && (
+            <div className="mt-2 flex items-center gap-2 text-sm font-medium text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full w-fit">
+              <Building className="w-3.5 h-3.5" />
+              Active Context: {businesses.find(b => (b.business_id || b.id) === selectedBusiness)?.name || 'Account selected'}
+            </div>
+          )}
         </div>
         <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 p-3 md:px-6 md:py-3 bg-blue-600 text-white rounded-full md:rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 font-bold uppercase tracking-wider text-sm"
+          onClick={() => {
+            if (isOwner && !selectedBusiness) {
+              showToast('Please select a business first', 'error');
+              return;
+            }
+            setIsAddModalOpen(true);
+          }}
+          disabled={isOwner && !selectedBusiness}
+          className={`flex items-center gap-2 p-3 md:px-6 md:py-3 rounded-full md:rounded-2xl transition-all shadow-lg font-bold uppercase tracking-wider text-sm ${isOwner && !selectedBusiness
+              ? 'bg-slate-300 cursor-not-allowed opacity-50'
+              : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'
+            }`}
         >
           <Plus className="w-5 h-5" />
           <span className="hidden md:inline">Add Staff Member</span>
         </button>
       </div>
+
+      {/* Business Selector for Owner */}
+      {isOwner && (
+        <div className={`relative z-50 p-6 rounded-2xl border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} shadow-sm`}>
+          <div className="flex flex-col md:flex-row gap-6 items-end">
+            <div className="w-full md:w-1/2">
+              <label className="block text-sm font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                <Building className="w-4 h-4 text-blue-500" />
+                Select Business to Manage
+              </label>
+              <SearchableSelect
+                options={businesses.map(bus => ({
+                  value: bus.business_id || bus.id,
+                  label: bus.name,
+                  subLabel: bus.email || bus.agent_email
+                }))}
+                value={selectedBusiness}
+                onChange={handleBusinessChange}
+                placeholder={`-- Select account (${businesses.length} total) --`}
+                searchPlaceholder="Search by business name or email..."
+                isDark={isDark}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
