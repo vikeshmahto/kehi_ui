@@ -59,7 +59,7 @@ export default function CreateLinkModal({ businessId, onClose, onSuccess }: Crea
           </h3>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors border border-gray-300 dark:border-gray-600"
           >
             <X className="w-5 h-5 text-gray-500" />
           </button>

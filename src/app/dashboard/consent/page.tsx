@@ -139,15 +139,15 @@ export default function ConsentPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-            <Shield className="w-7 h-7 text-emerald-600" />
+          <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-emerald-600" />
             Consent Management
           </h1>
-          <p className="text-slate-500 dark:text-slate-400">TCPA & HIPAA compliant consent workflows</p>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">TCPA & HIPAA compliant consent workflows</p>
         </div>
       </div>
 
@@ -156,14 +156,14 @@ export default function ConsentPage() {
         {CONSENT_TYPES.map((type) => {
           const stat = stats.find(s => s.consent_type === type.value);
           return (
-            <div key={type.value} className="bg-white dark:bg-slate-800 p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-              <div className="flex items-start gap-2 mb-2">
-                <span className="text-lg flex-shrink-0 leading-none mt-0.5">{type.icon}</span>
-                <span className="text-sm font-medium text-slate-600 dark:text-slate-400 break-words leading-tight">{type.label}</span>
+            <div key={type.value} className="bg-white dark:bg-slate-800 p-2 sm:p-3 md:p-4 rounded-lg sm:rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+              <div className="flex items-start gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                <span className="text-base sm:text-lg flex-shrink-0 leading-none mt-0.5">{type.icon}</span>
+                <span className="text-[10px] sm:text-xs md:text-sm font-medium text-slate-600 dark:text-slate-400 break-words leading-tight">{type.label}</span>
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-800 dark:text-white">{stat?.granted || 0}</span>
-                <span className="text-xs text-slate-500">granted</span>
+              <div className="flex items-baseline gap-1 sm:gap-2">
+                <span className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white">{stat?.granted || 0}</span>
+                <span className="text-[9px] sm:text-[10px] md:text-xs text-slate-500">granted</span>
               </div>
               {(stat?.revoked || 0) > 0 && (
                 <span className="text-xs text-red-500 block mt-1">{stat?.revoked} revoked</span>
@@ -174,22 +174,22 @@ export default function ConsentPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-col sm:flex-row gap-2 border-b border-slate-200 dark:border-slate-700">
+      <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
         <button
           onClick={() => setActiveTab('records')}
-          className={`px-4 py-2 font-medium transition-colors ${activeTab === 'records' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
+          className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${activeTab === 'records' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
         >
           Consent Records
         </button>
         <button
           onClick={() => setActiveTab('templates')}
-          className={`px-4 py-2 font-medium transition-colors ${activeTab === 'templates' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
+          className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${activeTab === 'templates' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
         >
           Templates
         </button>
         <button
           onClick={() => setActiveTab('audit')}
-          className={`px-4 py-2 font-medium transition-colors ${activeTab === 'audit' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
+          className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${activeTab === 'audit' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
         >
           Compliance Audit Log
         </button>
@@ -204,52 +204,54 @@ export default function ConsentPage() {
               <p>No consent records yet.</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-slate-50 dark:bg-slate-700/50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Method</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                {consents.map((consent) => (
-                  <tr key={consent.consent_id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-slate-800 dark:text-white">
-                        {CONSENT_TYPES.find(t => t.value === consent.consent_type)?.label || consent.consent_type}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="flex items-center gap-1">
-                        {getStatusIcon(consent.status)}
-                        <span className={`text-sm ${consent.status === 'granted' ? 'text-green-600' : consent.status === 'revoked' ? 'text-red-600' : 'text-yellow-600'}`}>
-                          {consent.status}
-                        </span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
-                      {consent.capture_method}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-slate-500">
-                      {consent.captured_at ? new Date(consent.captured_at).toLocaleDateString() : '-'}
-                    </td>
-                    <td className="px-4 py-3">
-                      {consent.status === 'granted' && (
-                        <button
-                          onClick={() => handleRevoke(consent.consent_id)}
-                          className="text-red-500 hover:text-red-600 text-sm"
-                        >
-                          Revoke
-                        </button>
-                      )}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px]">
+                <thead className="bg-slate-50 dark:bg-slate-700/50">
+                  <tr>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Type</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Status</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase hidden sm:table-cell">Method</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Date</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {consents.map((consent) => (
+                    <tr key={consent.consent_id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">
+                        <span className="text-xs sm:text-sm font-medium text-slate-800 dark:text-white">
+                          {CONSENT_TYPES.find(t => t.value === consent.consent_type)?.label || consent.consent_type}
+                        </span>
+                      </td>
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">
+                        <span className="flex items-center gap-1">
+                          {getStatusIcon(consent.status)}
+                          <span className={`text-[10px] sm:text-xs md:text-sm ${consent.status === 'granted' ? 'text-green-600' : consent.status === 'revoked' ? 'text-red-600' : 'text-yellow-600'}`}>
+                            {consent.status}
+                          </span>
+                        </span>
+                      </td>
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-[10px] sm:text-xs md:text-sm text-slate-600 dark:text-slate-400 hidden sm:table-cell">
+                        {consent.capture_method}
+                      </td>
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-[10px] sm:text-xs md:text-sm text-slate-500">
+                        {consent.captured_at ? new Date(consent.captured_at).toLocaleDateString() : '-'}
+                      </td>
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">
+                        {consent.status === 'granted' && (
+                          <button
+                            onClick={() => handleRevoke(consent.consent_id)}
+                            className="text-red-500 hover:text-red-600 text-[10px] sm:text-xs md:text-sm"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}
@@ -381,47 +383,47 @@ export default function ConsentPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[700px]">
                 <thead className="bg-slate-50 dark:bg-slate-700/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Action</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Details</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">IP Address</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Timestamp</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase text-center">Info</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Action</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Type</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase hidden md:table-cell">Details</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase hidden lg:table-cell">IP Address</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase">Timestamp</th>
+                    <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-medium text-slate-500 uppercase text-center">Info</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {auditLogs.map((log) => (
                     <tr key={log.log_id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold ${log.action === 'granted' ? 'bg-green-100 text-green-700' :
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">
+                        <span className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[8px] sm:text-[9px] md:text-[10px] uppercase font-bold ${log.action === 'granted' ? 'bg-green-100 text-green-700' :
                           log.action === 'revoked' ? 'bg-red-100 text-red-700' :
                             'bg-slate-100 text-slate-700'
                           }`}>
                           {log.action}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-[10px] sm:text-xs md:text-sm font-medium text-slate-600 dark:text-slate-400">
                         {log.consent_type ? log.consent_type.toUpperCase() : '-'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-500 truncate max-w-[200px]">
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-[10px] sm:text-xs md:text-sm text-slate-500 truncate max-w-[200px] hidden md:table-cell">
                         {typeof log.details === 'string' ? log.details : JSON.stringify(log.details)}
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-500">
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-[10px] sm:text-xs md:text-sm text-slate-500 hidden lg:table-cell">
                         {log.ip_address}
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-500">
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-[10px] sm:text-xs md:text-sm text-slate-500">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-center">
                         <button
                           onClick={() => setShowAuditDetail(log)}
-                          className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors inline-flex items-center justify-center"
+                          className="p-1 sm:p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors inline-flex items-center justify-center"
                           title="View Compliance Evidence"
                         >
-                          <Eye className="w-4 h-4 text-slate-400" />
+                          <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-slate-400" />
                         </button>
                       </td>
                     </tr>
