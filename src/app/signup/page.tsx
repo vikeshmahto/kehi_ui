@@ -25,6 +25,22 @@ export default function Page() {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('auth_token');
+      const role = localStorage.getItem('user_role');
+      if (token && role) {
+        if (role === 'owner') {
+          router.push('/dashboard/owner-page');
+        } else if (role === 'staff') {
+          router.push('/dashboard/staff-dashboard');
+        } else {
+          router.push('/dashboard');
+        }
+      }
+    }
+  }, [router]);
+
   // Form Data State
   const [formData, setFormData] = useState({
     // Step 1: Agent Details (User Table)

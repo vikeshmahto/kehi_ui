@@ -21,10 +21,25 @@ function StaffLoginForm() {
   const { showToast } = useToast();
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('auth_token');
+      const role = localStorage.getItem('user_role');
+      if (token && role) {
+        if (role === 'owner') {
+          router.push('/dashboard/owner-page');
+        } else if (role === 'staff') {
+          router.push('/dashboard/staff-dashboard');
+        } else {
+          router.push('/dashboard');
+        }
+        return;
+      }
+    }
+
     if (isExpired) {
       showToast('Your session has expired based on HIPAA security policy.', 'error');
     }
-  }, [isExpired, showToast]);
+  }, [isExpired, showToast, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

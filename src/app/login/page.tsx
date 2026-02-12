@@ -19,10 +19,25 @@ function LoginForm() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('auth_token');
+      const role = localStorage.getItem('user_role');
+      if (token && role) {
+        if (role === 'owner') {
+          router.push('/dashboard/owner-page');
+        } else if (role === 'staff') {
+          router.push('/dashboard/staff-dashboard');
+        } else {
+          router.push('/dashboard');
+        }
+        return;
+      }
+    }
+
     if (isExpired) {
       setSuccess('Your session has expired based on HIPAA security policy. Please log in again.');
     }
-  }, [isExpired]);
+  }, [isExpired, router]);
 
   const [formData, setFormData] = useState({
     email: '',
