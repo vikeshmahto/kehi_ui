@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { MessageSquare, Plus, Search, Filter, Edit, Trash2, Eye, Loader2, Mail, Phone, Mic, X } from 'lucide-react';
 import { getTemplates, createTemplate, updateTemplate, deleteTemplate, previewTemplate, getCategories, Template, Category } from '@/lib/templateService';
+import { cn } from "@/lib/utils";
 
 export default function TemplatesPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -249,53 +250,73 @@ export default function TemplatesPage() {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {templates.map((template) => (
-            <div key={template.id} className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-6 shadow-lg border border-slate-200/50 dark:border-slate-800 hover:shadow-xl transition-all">
+            <div key={template.id} className="bg-slate-950 rounded-[2rem] p-6 shadow-xl border border-slate-800/50 hover:border-slate-700/50 transition-all group">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h3 className="font-black text-slate-950 dark:text-white tracking-tight mb-2">{template.name}</h3>
+                  <div className="flex items-center gap-2 mb-2">
+                    <h3 className="text-lg font-black text-white tracking-tight">{template.name}</h3>
+                    {template.version && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-bold">
+                        v{template.version}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border flex items-center gap-2 ${getChannelColor(template.channel)}`}>
+                    <span className={cn(
+                      "px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border flex items-center gap-2",
+                      template.channel === 'sms' && "bg-blue-500/10 text-blue-400 border-blue-500/20",
+                      template.channel === 'email' && "bg-purple-500/10 text-purple-400 border-purple-500/20",
+                      template.channel === 'voice' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    )}>
                       {getChannelIcon(template.channel)}
                       {template.channel}
                     </span>
-                    <span className={`px-2 py-1 rounded text-[9px] font-bold uppercase ${template.is_active ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                    <span className={cn(
+                      "px-2 py-1 rounded text-[9px] font-bold uppercase",
+                      template.is_active
+                        ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                        : "bg-slate-800 text-slate-500 border border-slate-700"
+                    )}>
                       {template.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 mb-4 font-medium italic">{template.body}</p>
+              <div className="min-h-[60px] mb-4">
+                <p className="text-sm text-slate-400 line-clamp-3 font-medium italic leading-relaxed">
+                  {template.body}
+                </p>
+              </div>
 
               {template.variables.length > 0 && (
-                <div className="mb-4">
-                  <p className="text-[9px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest mb-2">Variables</p>
+                <div className="mb-6">
                   <div className="flex flex-wrap gap-1">
                     {template.variables.slice(0, 3).map((v, i) => (
-                      <span key={i} className="px-2 py-0.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded text-[9px] font-bold">
+                      <span key={i} className="px-2 py-0.5 bg-slate-900 border border-slate-800 text-slate-500 rounded text-[9px] font-bold">
                         {`{{${v}}}`}
                       </span>
                     ))}
                     {template.variables.length > 3 && (
-                      <span className="px-2 py-0.5 text-slate-400 dark:text-slate-600 text-[9px] font-bold">
-                        +{template.variables.length - 3} more
+                      <span className="px-2 py-0.5 text-slate-600 text-[9px] font-bold">
+                        +{template.variables.length - 3}
                       </span>
                     )}
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 mt-auto">
                 <button
                   onClick={() => openEditModal(template)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-900 text-slate-300 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-800 hover:bg-slate-800 hover:text-white hover:border-slate-700 transition-all"
                 >
                   <Edit className="w-3.5 h-3.5" />
                   Edit
                 </button>
                 <button
                   onClick={() => handleDeleteTemplate(template.id)}
-                  className="px-4 py-2 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-100 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/20 transition-all"
+                  className="w-[42px] flex items-center justify-center py-3 bg-red-500/10 text-red-500 rounded-xl border border-red-500/20 hover:bg-red-500/20 transition-all"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { DollarSign, CreditCard, TrendingUp, History, Plus, Loader2, AlertCircle, Settings, Shield, X } from 'lucide-react';
+import { CreditCard, TrendingUp, History, Plus, Loader2, AlertCircle, Settings, Shield, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 import { loadStripe } from '@stripe/stripe-js';
@@ -141,7 +141,7 @@ export default function CreditsPage() {
 
   const initPayment = async () => {
     if (!topUpAmount || parseFloat(topUpAmount) < 5) {
-      showToast('Minimum amount is $5', 'error');
+      showToast('Minimum amount is 5', 'error');
       return;
     }
     setInitializingPayment(true);
@@ -206,7 +206,7 @@ export default function CreditsPage() {
       {/* Balance Card */}
       <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 text-white shadow-xl shadow-blue-500/30 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-4 sm:p-8 opacity-10">
-          <DollarSign className="w-32 h-32 sm:w-48 sm:h-48 md:w-64 md:h-64 rotate-12" />
+
         </div>
         <div className="relative z-10">
           <p className="text-blue-100 font-bold uppercase tracking-widest text-xs sm:text-sm mb-2">Current Balance</p>
@@ -256,7 +256,7 @@ export default function CreditsPage() {
             {!clientSecret ? (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Amount ($)</label>
+                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Amount</label>
                   <input
                     type="number"
                     value={topUpAmount}
@@ -264,7 +264,7 @@ export default function CreditsPage() {
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-lg font-bold"
                     min="5"
                   />
-                  <p className="text-xs text-slate-500 mt-1">Minimum amount: $5.00</p>
+                  <p className="text-xs text-slate-500 mt-1">Minimum amount: 5.00</p>
                 </div>
                 <div className="flex gap-3">
                   <button
@@ -318,24 +318,24 @@ export default function CreditsPage() {
                   <div>
                     <label className="text-xs font-bold uppercase text-slate-500">When balance falls below</label>
                     <div className="relative mt-1">
-                      <span className="absolute left-3 top-2.5 text-slate-400">$</span>
+                      <span className="absolute left-3 top-2.5 text-slate-400"></span>
                       <input
                         type="number"
                         value={autoRechargeThreshold}
                         onChange={(e) => setAutoRechargeThreshold(e.target.value)}
-                        className="w-full pl-7 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800"
+                        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800"
                       />
                     </div>
                   </div>
                   <div>
                     <label className="text-xs font-bold uppercase text-slate-500">Automatically add</label>
                     <div className="relative mt-1">
-                      <span className="absolute left-3 top-2.5 text-slate-400">$</span>
+                      <span className="absolute left-3 top-2.5 text-slate-400"></span>
                       <input
                         type="number"
                         value={autoRechargeAmount}
                         onChange={(e) => setAutoRechargeAmount(e.target.value)}
-                        className="w-full pl-7 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800"
+                        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800"
                       />
                     </div>
                   </div>
@@ -379,7 +379,7 @@ export default function CreditsPage() {
                     <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Call Usage (Vapi + Twilio)</p>
                     <p className="text-[10px] text-slate-500 uppercase tracking-widest">{usageData.summary.components.calls.count} calls</p>
                   </div>
-                  <p className="font-mono font-bold">${usageData.summary.components.calls.cost.toFixed(2)}</p>
+                  <p className="font-mono font-bold">{usageData.summary.components.calls.cost.toFixed(2)}</p>
                 </div>
 
                 <div className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
@@ -387,14 +387,14 @@ export default function CreditsPage() {
                     <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Locations</p>
                     <p className="text-[10px] text-slate-500 uppercase tracking-widest">{usageData.summary.components.locations.count} locs</p>
                   </div>
-                  <p className="font-mono font-bold">${usageData.summary.components.locations.total.toFixed(2)}</p>
+                  <p className="font-mono font-bold">{usageData.summary.components.locations.total.toFixed(2)}</p>
                 </div>
 
                 <div className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
                   <div>
                     <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Automation (n8n)</p>
                   </div>
-                  <p className="font-mono font-bold">${usageData.summary.components.n8n.cost.toFixed(2)}</p>
+                  <p className="font-mono font-bold">{usageData.summary.components.n8n.cost.toFixed(2)}</p>
                 </div>
               </div>
             </div>
@@ -407,12 +407,12 @@ export default function CreditsPage() {
               <div className="relative z-10 w-full space-y-3 sm:space-y-4">
                 <div className="flex justify-between items-center text-slate-300">
                   <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">Total Cost</span>
-                  <span className="text-base sm:text-xl font-bold">${usageData.summary.total_estimated_cost.toFixed(2)}</span>
+                  <span className="text-base sm:text-xl font-bold">{usageData.summary.total_estimated_cost.toFixed(2)}</span>
                 </div>
 
                 <div className="flex justify-between items-center text-slate-300">
                   <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">Paid Amount</span>
-                  <span className="text-base sm:text-xl font-bold text-green-400">-${totalPaid.toFixed(2)}</span>
+                  <span className="text-base sm:text-xl font-bold text-green-400">{totalPaid.toFixed(2)}</span>
                 </div>
 
                 <div className="h-px bg-slate-700 my-2" />
@@ -420,7 +420,7 @@ export default function CreditsPage() {
                 <div className="text-center pt-2">
                   <p className="text-slate-400 text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Total Due Cost till today:-</p>
                   <p className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
-                    ${(usageData.summary.total_estimated_cost - totalPaid).toFixed(2)}
+                    {(usageData.summary.total_estimated_cost - totalPaid).toFixed(2)}
                   </p>
                 </div>
               </div>

@@ -23,6 +23,7 @@ export interface Template {
   created_by_email?: string | null;
   created_at: string;
   updated_at: string;
+  version?: number;
 }
 
 export interface TemplateFilters {
