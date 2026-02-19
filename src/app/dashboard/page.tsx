@@ -286,8 +286,8 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-4">
-            {recentCalls.map((call) => (
-              <div key={call.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group gap-3 sm:gap-0">
+            {recentCalls.map((call, index) => (
+              <div key={call.id || index} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group gap-3 sm:gap-0">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-blue-100/50 dark:bg-blue-900/20 flex items-center justify-center group-hover:bg-blue-600 transition-colors">
                     <Phone className="w-6 h-6 text-blue-600 dark:text-blue-400 group-hover:text-white transition-colors" />
@@ -320,8 +320,8 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-4">
-            {upcomingAppointments.map((apt) => (
-              <div key={apt.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group gap-3 sm:gap-0">
+            {upcomingAppointments.map((apt, index) => (
+              <div key={apt.id || index} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all group gap-3 sm:gap-0">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-purple-100/50 dark:bg-purple-900/20 flex items-center justify-center group-hover:bg-purple-600 transition-colors">
                     <Calendar className="w-6 h-6 text-purple-600 dark:text-purple-400 group-hover:text-white transition-colors" />

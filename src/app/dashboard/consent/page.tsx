@@ -152,7 +152,7 @@ export default function ConsentPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
         {CONSENT_TYPES.map((type) => {
           const stat = stats.find(s => s.consent_type === type.value);
           return (
@@ -174,7 +174,7 @@ export default function ConsentPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
+      <div className="flex flex-row gap-2 border-b border-slate-200 dark:border-slate-700 overflow-x-auto pb-1 no-scrollbar">
         <button
           onClick={() => setActiveTab('records')}
           className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${activeTab === 'records' ? 'text-emerald-600 border-b-2 border-emerald-600' : 'text-slate-500'}`}
@@ -272,7 +272,7 @@ export default function ConsentPage() {
           {/* Template Form Modal */}
           {showTemplateForm && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-              <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4 relative">
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-xl w-full max-w-lg mx-4 relative max-h-[90vh] overflow-y-auto">
                 <button
                   onClick={() => setShowTemplateForm(false)}
                   className="absolute top-4 right-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 rounded-lg p-1 flex items-center justify-center"
@@ -341,7 +341,7 @@ export default function ConsentPage() {
           )}
 
           {/* Templates Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {templates.length === 0 ? (
               <div className="md:col-span-2 bg-white dark:bg-slate-800 p-8 rounded-xl text-center text-slate-500 border border-slate-200 dark:border-slate-700">
                 <FileCheck className="w-12 h-12 mx-auto mb-4 text-slate-300" />
@@ -438,7 +438,7 @@ export default function ConsentPage() {
       {/* Audit Detail Modal */}
       {showAuditDetail && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto mx-4">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 <Shield className="w-6 h-6 text-emerald-600" />
@@ -453,7 +453,7 @@ export default function ConsentPage() {
             </div>
 
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
                   <span className="text-[10px] text-slate-400 uppercase font-black block mb-1">Audit Trace ID</span>
                   <span className="text-sm font-mono text-slate-700 dark:text-slate-300 break-all">{showAuditDetail.log_id}</span>

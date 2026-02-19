@@ -33,7 +33,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" />
         <meta name="theme-color" content="#2563eb" />
       </head>
-      <body className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
+      <body suppressHydrationWarning={true} className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
         <Providers>
           <div className="min-h-screen-safe bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
             {children}
