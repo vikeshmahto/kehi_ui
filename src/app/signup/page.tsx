@@ -131,12 +131,14 @@ export default function Page() {
 
     try {
       const response = await twilioService.searchNumbers(areaCode);
-      if (response && response.numbers) {
-        if (response.numbers.length === 0) {
-          setSearchError('No numbers found. Please try a different area code near your location.');
-        } else {
-          setAvailableNumbers(response.numbers);
-        }
+      // Handle response safely - ensure numbers is an array
+      const numbers = response?.numbers || [];
+
+      if (numbers.length === 0) {
+        setSearchError('No numbers found. Please try a different area code near your location.');
+        setAvailableNumbers([]);
+      } else {
+        setAvailableNumbers(numbers);
       }
     } catch (err) {
       console.error('Search failed', err);
@@ -243,17 +245,51 @@ export default function Page() {
   };
 
   const handlePlayVoice = (voiceId: string) => {
+    // Stop any current speech
+    window.speechSynthesis.cancel();
+
     if (isPlayingVoice === voiceId) {
       setIsPlayingVoice(null);
-      // Stop audio logic here (mock)
-    } else {
-      setIsPlayingVoice(voiceId);
-      // Play audio logic here (mock)
-      setTimeout(() => setIsPlayingVoice(null), 3000);
+      return;
     }
+
+    setIsPlayingVoice(voiceId);
+
+    // Find voice details
+    const voiceData = AVAILABLE_VOICES.find(v => v.id === voiceId);
+    const text = `Hi, I'm ${voiceData?.name}. I am a ${voiceData?.description.toLowerCase()} AI assistant ready to help.`;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.9; // Slightly slower for clarity
+
+    // Try to select a matching system voice
+    const systemVoices = window.speechSynthesis.getVoices();
+    const targetGender = voiceData?.gender;
+
+    // Simple heuristic to find a matching voice
+    const specificVoice = systemVoices.find(v =>
+      v.name.toLowerCase().includes(voiceId) || // Try exact name match
+      (targetGender === 'female' && (v.name.includes('Female') || v.name.includes('Zira') || v.name.includes('Google US English'))) ||
+      (targetGender === 'male' && (v.name.includes('Male') || v.name.includes('David') || v.name.includes('Mark')))
+    );
+
+    if (specificVoice) {
+      utterance.voice = specificVoice;
+    }
+
+    utterance.onend = () => setIsPlayingVoice(null);
+    utterance.onerror = () => setIsPlayingVoice(null);
+
+    window.speechSynthesis.speak(utterance);
   };
 
   const handleSubmit = async () => {
+    // Validate final step before submitting
+    if (!validateStep(currentStep)) {
+      showToast('Please select a phone number to continue', 'error');
+      return;
+    }
+
     setLoading(true);
     try {
       // Use selected Twilio phone number as the primary business phone
