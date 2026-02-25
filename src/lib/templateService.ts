@@ -24,6 +24,10 @@ export interface Template {
   created_at: string;
   updated_at: string;
   version?: number;
+  timing_config?: {
+    delay_value?: number;
+    delay_unit?: 'minutes' | 'hours' | 'days';
+  };
 }
 
 export interface TemplateFilters {
