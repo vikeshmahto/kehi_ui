@@ -428,6 +428,7 @@ export default function CreditsPage() {
                     placeholder="Enter credits..."
                   />
                   <p className="text-[10px] text-slate-400 mt-1 font-bold">1 credit ≈ 15 seconds of AI communication</p>
+                  <p className="text-[10px] text-blue-500 mt-0.5 font-bold">Pricing: $1 = 100 Credits</p>
                 </div>
                 <div className="pt-2">
                   <button
