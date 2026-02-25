@@ -261,6 +261,10 @@ export interface AISettings {
     doctor_names: string;
     custom_terms: string;
   };
+  voice: {
+    voice_id: string;
+    provider: string;
+  };
   department_greetings: Record<string, string>;
 }
 
