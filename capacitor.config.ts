@@ -1,4 +1,4 @@
-import type { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'com.kehi.secretary',
@@ -26,6 +26,6 @@ const config: CapacitorConfig = {
       backgroundColor: '#2563EB',
     },
   },
-};
+}
 
-export default config;
+export default config
