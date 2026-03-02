@@ -103,8 +103,8 @@ export const leadsService = {
   },
 
   // Start a campaign
-  startCampaign: async (id: string): Promise<void> => {
-    await apiClient.post(`/campaigns/${id}/start`, {}, CAMPAIGN_API_CONFIG);
+  startCampaign: async (id: string, welcome_template_id?: number): Promise<void> => {
+    await apiClient.post(`/campaigns/${id}/start`, { welcome_template_id }, CAMPAIGN_API_CONFIG);
   },
 
   // Update lead classification manually

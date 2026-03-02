@@ -101,6 +101,7 @@ const navigationByRole: Record<string, NavGroup[]> = {
       icon: Calendar,
       items: [
         { name: 'Appointments', href: '/dashboard/appointments', icon: CalendarCheck },
+        { name: 'AI Receptionist', href: '/dashboard/receptionist', icon: Mic },
         { name: 'Appointment Qualifier', href: '/dashboard/appointment-qualifier', icon: Users },
         { name: 'Appointment Lead', href: '/dashboard/appointment-lead', icon: PhoneCall },
         { name: 'Waitlist', href: '/dashboard/waitlist', icon: Clock },

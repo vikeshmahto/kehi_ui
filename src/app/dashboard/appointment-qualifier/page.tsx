@@ -6,6 +6,7 @@ import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
 import { getStoredBusinessId } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { getStoredUserRole } from '@/lib/role';
+import { Template, getTemplates } from '@/lib/templateService';
 
 export default function AppointmentQualifierPage() {
   const router = useRouter();
@@ -30,6 +31,10 @@ export default function AppointmentQualifierPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<Record<string, CampaignStats | null>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [selectedTemplateForCampaign, setSelectedTemplateForCampaign] = useState<Record<string, number>>({});
+  const [selectedChannel, setSelectedChannel] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
 
   // Upload State
   const [isDragging, setIsDragging] = useState(false);
@@ -48,10 +53,21 @@ export default function AppointmentQualifierPage() {
   const [filters, setFilters] = useState({ search: '', status: 'all' });
   const [metadataKeys, setMetadataKeys] = useState<string[]>([]); // Dynamic columns
 
-  // Load campaigns on mount
+  // Load campaigns & templates on mount
   useEffect(() => {
     fetchCampaigns();
+    fetchTemplates();
   }, []);
+
+  const fetchTemplates = async () => {
+    try {
+      const data = await getTemplates({ isActive: true, limit: 100 });
+      // Include both voice and sms templates so user can choose channel
+      setTemplates(data.data || []);
+    } catch (err) {
+      console.error('Failed to load templates', err);
+    }
+  };
 
   // Fetch leads when campaign or filters change
   useEffect(() => {
@@ -197,7 +213,8 @@ export default function AppointmentQualifierPage() {
 
   const handleStart = async (id: string) => {
     try {
-      await leadsService.startCampaign(id);
+      const templateId = selectedTemplateForCampaign[id];
+      await leadsService.startCampaign(id, templateId);
       alert('Campaign started successfully!');
       fetchCampaigns();
     } catch (err) {
@@ -501,132 +518,230 @@ export default function AppointmentQualifierPage() {
 
               </div>
 
-              <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
-                <div className="relative">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-600" />
-                  <input
-                    type="text"
-                    placeholder="Search leads..."
-                    value={filters.search}
-                    onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                    className="pl-11 pr-5 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest w-full focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white"
-                  />
+              <div className="flex flex-col gap-6 w-full">
+                {/* Selection Section */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 bg-slate-50/50 dark:bg-slate-800/20 rounded-[2rem] border border-slate-100 dark:border-slate-800/40">
+                  {/* Channel Selector */}
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1 flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px]">1</span>
+                      Choose Channel
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={selectedChannel}
+                        onChange={(e) => {
+                          setSelectedChannel(e.target.value);
+                          setSelectedCategory('');
+                          if (selectedCampaignId) {
+                            setSelectedTemplateForCampaign(prev => {
+                              const next = { ...prev };
+                              delete next[selectedCampaignId];
+                              return next;
+                            });
+                          }
+                        }}
+                        className="w-full pl-5 pr-12 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all dark:text-white cursor-pointer"
+                      >
+                        <option value="">All Channels</option>
+                        <option value="voice">Voice Call</option>
+                        <option value="sms">SMS Text</option>
+                        <option value="email">Email</option>
+                      </select>
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-50" />
+                    </div>
+                  </div>
+
+                  {/* Category Selector */}
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1 flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px]">2</span>
+                      Select Category
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={selectedCategory}
+                        disabled={!selectedChannel}
+                        onChange={(e) => {
+                          setSelectedCategory(e.target.value);
+                          if (selectedCampaignId) {
+                            setSelectedTemplateForCampaign(prev => {
+                              const next = { ...prev };
+                              delete next[selectedCampaignId];
+                              return next;
+                            });
+                          }
+                        }}
+                        className="w-full pl-5 pr-12 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all dark:text-white cursor-pointer disabled:opacity-50 disabled:bg-slate-50/50"
+                      >
+                        <option value="">{selectedChannel ? 'Choose Category' : 'Pick Channel First'}</option>
+                        {Array.from(new Set(templates
+                          .filter(t => !selectedChannel || t.channel === selectedChannel)
+                          .map(t => t.category)))
+                          .map(cat => (
+                            <option key={cat} value={cat}>{cat.replace(/_/g, ' ')}</option>
+                          ))}
+                      </select>
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-50" />
+                    </div>
+                  </div>
+
+                  {/* Template Selector */}
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1 flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-[8px]">3</span>
+                      Pick Template
+                    </label>
+                    <div className="relative">
+                      <Play className={`absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 ${selectedCategory ? 'text-blue-500' : 'text-slate-400 opacity-20'}`} />
+                      <select
+                        value={selectedTemplateForCampaign[selectedCampaignId || ''] || ''}
+                        disabled={!selectedCategory}
+                        onChange={(e) => setSelectedTemplateForCampaign(prev => ({ ...prev, [selectedCampaignId || '']: parseInt(e.target.value) }))}
+                        className="w-full pl-11 pr-12 py-3 bg-blue-50/30 dark:bg-blue-500/5 border border-blue-100 dark:border-blue-900/30 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all dark:text-white cursor-pointer disabled:opacity-50"
+                      >
+                        <option value="">{selectedCategory ? 'Default Message' : 'Pick Category First'}</option>
+                        {templates
+                          .filter(t => t.channel === selectedChannel && t.category === selectedCategory)
+                          .map(t => (
+                            <option key={t.id} value={t.id}>{t.name}</option>
+                          ))}
+                      </select>
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-50" />
+                    </div>
+                  </div>
                 </div>
-                <div className="relative">
-                  <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-600" />
-                  <select
-                    value={filters.status}
-                    onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                    className="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white cursor-pointer truncate"
+
+                {/* Filter & Search Section */}
+                <div className="flex flex-col md:flex-row gap-4 items-center">
+                  <div className="relative flex-1 group">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                    <input
+                      type="text"
+                      placeholder="Search leads..."
+                      value={filters.search}
+                      onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+                      className="w-full pl-11 pr-5 py-3.5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all dark:text-white outline-none"
+                    />
+                  </div>
+
+                  <div className="relative min-w-[200px]">
+                    <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <select
+                      value={filters.status}
+                      onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+                      className="w-full pl-11 pr-12 py-3.5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest appearance-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all dark:text-white cursor-pointer"
+                    >
+                      <option value="all">Every Classification</option>
+                      <option value="green">Real Business Lead</option>
+                      <option value="yellow">Correct Contact</option>
+                      <option value="red">Disconnected / Invalid</option>
+                      <option value="pending">Awaiting Call</option>
+                    </select>
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-50" />
+                  </div>
+
+                  <button
+                    onClick={() => selectedCampaignId && fetchLeads(selectedCampaignId)}
+                    disabled={leadsLoading}
+                    className="flex items-center gap-2 px-8 py-3.5 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 shadow-lg shadow-black/5 dark:shadow-white/5"
                   >
-                    <option value="all">Every Classification</option>
-                    <option value="green">Real Business Lead</option>
-                    <option value="yellow">Correct Contact</option>
-                    <option value="red">Disconnected / Invalid</option>
-                    <option value="pending">Awaiting Call</option>
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-50" />
+                    <RefreshCw className={`w-4 h-4 ${leadsLoading ? 'animate-spin' : ''}`} />
+                    Refresh Results
+                  </button>
                 </div>
-                <button
-                  onClick={() => selectedCampaignId && fetchLeads(selectedCampaignId)}
-                  disabled={leadsLoading}
-                  className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center gap-2 group whitespace-nowrap"
-                >
-                  <RefreshCw className={`w-3 h-3 ${leadsLoading ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
-                  Refresh
-                </button>
               </div>
             </div>
+          </div>
 
-            {/* Table Content */}
-            <div className="overflow-x-auto">
-              {leadsLoading ? (
-                <div className="p-20 flex flex-col justify-center items-center text-slate-400 dark:text-slate-600">
-                  <Loader2 className="w-10 h-10 animate-spin mb-4" />
-                  <p className="text-[10px] font-black uppercase tracking-widest">Loading Leads...</p>
-                </div>
-              ) : leadsData.length === 0 ? (
-                <div className="p-20 text-center text-slate-400 dark:text-slate-600">
-                  <Filter className="w-12 h-12 mx-auto mb-4 opacity-10" />
-                  <p className="text-[10px] font-black uppercase tracking-widest">No entries match your search</p>
-                </div>
-              ) : (
-                <table className="w-full text-left">
-                  <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
-                    <tr>
-                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Phone Number</th>
-                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Classification</th>
-                      {metadataKeys.map(key => (
-                        <th key={key} className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
-                          {key}
-                        </th>
-                      ))}
-                      <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Timestamp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-                    {leadsData.map((lead: any, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
-                        <td className="px-8 py-5 font-black text-slate-950 dark:text-white whitespace-nowrap group-hover:text-blue-600 transition-colors">{lead.phone_number}</td>
-                        <td className="px-8 py-5 whitespace-nowrap">
-                          <div className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border shadow-sm transition-all
-                            ${lead.lead_score === 'green' ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
-                              lead.lead_score === 'red' ? 'bg-red-50 dark:bg-red-400/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
-                                lead.lead_score === 'yellow' ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
-                                  'bg-blue-50 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
-                          `}>
-                            {lead.lead_score === 'green' ? 'Real Business Lead' :
-                              lead.lead_score === 'yellow' ? 'Correct Contact' :
-                                lead.lead_score === 'red' ? 'Disconnected / Invalid' :
-                                  (lead.status === 'initiated' ? 'Calling...' :
-                                    lead.status === 'ringing' ? 'Ringing...' :
-                                      lead.status === 'failed' ? 'Call Failed' :
-                                        lead.status === 'no-answer' ? 'No Answer' :
-                                          lead.status === 'busy' ? 'Busy' :
-                                            lead.status === 'voicemail' ? 'Voicemail' :
-                                              lead.status && lead.status !== 'unclassified' ? lead.status.replace(/_/g, ' ') : 'Awaiting Call')}
-                          </div>
-                        </td>
-                        {metadataKeys.map(key => (
-                          <td key={key} className="px-8 py-5 text-sm font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                            {lead.meta_data?.[key] || '-'}
-                          </td>
-                        ))}
-                        <td className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-600 whitespace-nowrap uppercase tracking-widest">
-                          {new Date(lead.created_at).toLocaleDateString()}
-                        </td>
-                      </tr>
+          {/* Table Content */}
+          <div className="overflow-x-auto">
+            {leadsLoading ? (
+              <div className="p-20 flex flex-col justify-center items-center text-slate-400 dark:text-slate-600">
+                <Loader2 className="w-10 h-10 animate-spin mb-4" />
+                <p className="text-[10px] font-black uppercase tracking-widest">Loading Leads...</p>
+              </div>
+            ) : leadsData.length === 0 ? (
+              <div className="p-20 text-center text-slate-400 dark:text-slate-600">
+                <Filter className="w-12 h-12 mx-auto mb-4 opacity-10" />
+                <p className="text-[10px] font-black uppercase tracking-widest">No entries match your search</p>
+              </div>
+            ) : (
+              <table className="w-full text-left">
+                <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+                  <tr>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Phone Number</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Classification</th>
+                    {metadataKeys.map(key => (
+                      <th key={key} className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
+                        {key}
+                      </th>
                     ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
+                  {leadsData.map((lead: any, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                      <td className="px-8 py-5 font-black text-slate-950 dark:text-white whitespace-nowrap group-hover:text-blue-600 transition-colors">{lead.phone_number}</td>
+                      <td className="px-8 py-5 whitespace-nowrap">
+                        <div className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border shadow-sm transition-all
+                            ${lead.lead_score === 'green' ? 'bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20' :
+                            lead.lead_score === 'red' ? 'bg-red-50 dark:bg-red-400/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20' :
+                              lead.lead_score === 'yellow' ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-500/20' :
+                                'bg-blue-50 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-500/20'}
+                          `}>
+                          {lead.lead_score === 'green' ? 'Real Business Lead' :
+                            lead.lead_score === 'yellow' ? 'Correct Contact' :
+                              lead.lead_score === 'red' ? 'Disconnected / Invalid' :
+                                (lead.status === 'initiated' ? 'Calling...' :
+                                  lead.status === 'ringing' ? 'Ringing...' :
+                                    lead.status === 'failed' ? 'Call Failed' :
+                                      lead.status === 'no-answer' ? 'No Answer' :
+                                        lead.status === 'busy' ? 'Busy' :
+                                          lead.status === 'voicemail' ? 'Voicemail' :
+                                            lead.status && lead.status !== 'unclassified' ? lead.status.replace(/_/g, ' ') : 'Awaiting Call')}
+                        </div>
+                      </td>
+                      {metadataKeys.map(key => (
+                        <td key={key} className="px-8 py-5 text-sm font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                          {lead.meta_data?.[key] || '-'}
+                        </td>
+                      ))}
+                      <td className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-600 whitespace-nowrap uppercase tracking-widest">
+                        {new Date(lead.created_at).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
 
-            {/* Footer / Pagination */}
-            <div className="p-6 border-t border-slate-100 dark:border-slate-800/50 flex flex-col sm:flex-row items-center justify-between bg-slate-50/30 dark:bg-slate-800/10 gap-4">
-              <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
-                Showing entries <span className="text-slate-900 dark:text-white">{(currentPage - 1) * 10 + 1}</span> to <span className="text-slate-900 dark:text-white">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="text-slate-900 dark:text-white">{totalLeads}</span>
-              </p>
+          {/* Footer / Pagination */}
+          <div className="p-6 border-t border-slate-100 dark:border-slate-800/50 flex flex-col sm:flex-row items-center justify-between bg-slate-50/30 dark:bg-slate-800/10 gap-4">
+            <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+              Showing entries <span className="text-slate-900 dark:text-white">{(currentPage - 1) * 10 + 1}</span> to <span className="text-slate-900 dark:text-white">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="text-slate-900 dark:text-white">{totalLeads}</span>
+            </p>
 
-              <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
-                <button
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm w-full sm:w-auto flex justify-center"
-                >
-                  <span className="sr-only sm:not-sr-only sm:mr-2">Previous</span>
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest px-2 whitespace-nowrap">Page {currentPage} of {totalPages}</span>
-                <button
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage >= totalPages}
-                  className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm w-full sm:w-auto flex justify-center"
-                >
-                  <span className="sr-only sm:not-sr-only sm:mr-2">Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mt-4 sm:mt-0">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm w-full sm:w-auto flex justify-center"
+              >
+                <span className="sr-only sm:not-sr-only sm:mr-2">Previous</span>
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest px-2 whitespace-nowrap">Page {currentPage} of {totalPages}</span>
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage >= totalPages}
+                className="p-3 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm w-full sm:w-auto flex justify-center"
+              >
+                <span className="sr-only sm:not-sr-only sm:mr-2">Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </div>

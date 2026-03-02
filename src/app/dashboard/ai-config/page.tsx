@@ -59,6 +59,7 @@ export default function AIConfigPage() {
           const persona = data.persona || data.voice_settings || {};
           const voice = data.voice || {};
           const pronunciation = data.pronunciation || data.pronunciations || {};
+          const deptGreetings = data.department_greetings || data.departmentGreetings || {};
 
           setConfig({
             welcomeGreeting: greetings.welcome || greetings.welcome_greeting || data.welcome_greeting || '',
@@ -71,11 +72,11 @@ export default function AIConfigPage() {
             voiceProvider: voice.provider || 'playht',
             businessNamePronunciation: pronunciation.business_name || data.business_name_pronunciation || '',
             doctorNamesPronunciation: pronunciation.doctor_names || data.doctor_names_pronunciation || '',
-            customTerms: pronunciation.custom_terms || data.custom_terms || '',
+            customTerms: pronunciation.custom_terms || pronunciation.customTerms || data.custom_terms || '',
             departmentGreetings: {
-              frontDesk: '',
-              billing: '',
-              appointments: '',
+              frontDesk: deptGreetings.front_desk || deptGreetings.frontDesk || '',
+              billing: deptGreetings.billing || '',
+              appointments: deptGreetings.appointments || '',
             },
           });
         }
@@ -90,6 +91,16 @@ export default function AIConfigPage() {
 
   const handleChange = (field: string, value: string) => {
     setConfig(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleDepartmentChange = (dept: string, value: string) => {
+    setConfig(prev => ({
+      ...prev,
+      departmentGreetings: {
+        ...prev.departmentGreetings,
+        [dept]: value,
+      },
+    }));
   };
 
   const handlePlayVoice = (voiceId: string) => {
@@ -130,6 +141,11 @@ export default function AIConfigPage() {
           business_name: config.businessNamePronunciation,
           doctor_names: config.doctorNamesPronunciation,
           custom_terms: config.customTerms,
+        },
+        department_greetings: {
+          front_desk: config.departmentGreetings.frontDesk,
+          billing: config.departmentGreetings.billing,
+          appointments: config.departmentGreetings.appointments,
         },
       });
       setSuccess(true);
@@ -327,6 +343,57 @@ export default function AIConfigPage() {
                   placeholder="E.g. We're currently closed, but please leave a message..."
                 />
               </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between ml-1">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Holiday Greeting</label>
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{config.holidayGreeting.length} / 300</span>
+                </div>
+                <textarea
+                  value={config.holidayGreeting}
+                  onChange={(e) => handleChange('holidayGreeting', e.target.value)}
+                  rows={2}
+                  className="w-full px-6 py-5 bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/50 rounded-3xl focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 outline-none transition-all dark:text-white text-sm font-medium leading-relaxed placeholder:italic shadow-inner"
+                  placeholder="E.g. Our office is closed for the holiday..."
+                />
+              </div>
+
+              {/* Department-Specific Greetings */}
+              <div className="pt-6 border-t border-slate-200 dark:border-slate-800/50">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight mb-6 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Department-Specific
+                </h3>
+                <div className="space-y-6">
+                  <div className="space-y-3">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Front Desk</label>
+                    <textarea
+                      value={config.departmentGreetings.frontDesk}
+                      onChange={(e) => handleDepartmentChange('frontDesk', e.target.value)}
+                      rows={2}
+                      className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/50 rounded-2xl focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 outline-none transition-all dark:text-white text-sm font-medium resize-none shadow-inner"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Billing</label>
+                    <textarea
+                      value={config.departmentGreetings.billing}
+                      onChange={(e) => handleDepartmentChange('billing', e.target.value)}
+                      rows={2}
+                      className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/50 rounded-2xl focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 outline-none transition-all dark:text-white text-sm font-medium resize-none shadow-inner"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Appointments</label>
+                    <textarea
+                      value={config.departmentGreetings.appointments}
+                      onChange={(e) => handleDepartmentChange('appointments', e.target.value)}
+                      rows={2}
+                      className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/50 rounded-2xl focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 outline-none transition-all dark:text-white text-sm font-medium resize-none shadow-inner"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -365,6 +432,17 @@ export default function AIConfigPage() {
                   placeholder="Dr. John: Doctor John&#10;Dr. Sarah: Doctor Sarah"
                 />
                 <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest pl-1 leading-relaxed italic">Help the AI pronounce difficult names by spelling them phonetically.</p>
+              </div>
+
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Medical/Technical Terms</label>
+                <textarea
+                  value={config.customTerms}
+                  onChange={(e) => handleChange('customTerms', e.target.value)}
+                  rows={3}
+                  className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none transition-all dark:text-white font-medium text-sm resize-none"
+                  placeholder="hypertension: high-per-TEN-shun&#10;orthodontics: or-tho-DON-ticks"
+                />
               </div>
             </div>
           </div>
