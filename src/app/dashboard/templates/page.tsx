@@ -30,11 +30,7 @@ export default function TemplatesPage() {
     channel: 'sms' as 'sms' | 'email' | 'voice',
     subject: '',
     body: '',
-    is_active: true,
-    timingConfig: {
-      delay_value: 0,
-      delay_unit: 'minutes' as 'minutes' | 'hours' | 'days'
-    }
+    is_active: true
   });
 
   useEffect(() => {
@@ -84,8 +80,7 @@ export default function TemplatesPage() {
         channel: formData.channel,
         subject: formData.subject || undefined,
         body: formData.body,
-        is_active: formData.is_active,
-        timingConfig: formData.timingConfig
+        is_active: formData.is_active
       });
       setShowCreateModal(false);
       resetForm();
@@ -109,8 +104,7 @@ export default function TemplatesPage() {
         channel: formData.channel,
         subject: formData.subject || undefined,
         body: formData.body,
-        is_active: formData.is_active,
-        timingConfig: formData.timingConfig
+        is_active: formData.is_active
       });
       setShowEditModal(false);
       setEditingTemplate(null);
@@ -144,11 +138,7 @@ export default function TemplatesPage() {
       channel: template.channel,
       subject: template.subject || '',
       body: template.body,
-      is_active: template.is_active,
-      timingConfig: {
-        delay_value: template.timing_config?.delay_value || 0,
-        delay_unit: template.timing_config?.delay_unit || 'minutes'
-      }
+      is_active: template.is_active
     });
     setShowEditModal(true);
   };
@@ -160,11 +150,7 @@ export default function TemplatesPage() {
       channel: 'sms',
       subject: '',
       body: '',
-      is_active: true,
-      timingConfig: {
-        delay_value: 0,
-        delay_unit: 'minutes'
-      }
+      is_active: true
     });
   };
 
@@ -461,54 +447,7 @@ export default function TemplatesPage() {
                 )}
               </div>
 
-              {/* Timing Configuration */}
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                    <Loader2 className="w-4 h-4 text-blue-500" />
-                  </div>
-                  <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-widest">Timing Configuration</h4>
-                </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-2">
-                      Delay Value
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={formData.timingConfig.delay_value}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        timingConfig: { ...formData.timingConfig, delay_value: parseInt(e.target.value) || 0 }
-                      })}
-                      className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-2">
-                      Delay Unit
-                    </label>
-                    <select
-                      value={formData.timingConfig.delay_unit}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        timingConfig: { ...formData.timingConfig, delay_unit: e.target.value as any }
-                      })}
-                      className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white"
-                    >
-                      <option value="minutes">Minutes</option>
-                      <option value="hours">Hours</option>
-                      <option value="days">Days</option>
-                    </select>
-                  </div>
-                </div>
-                <p className="mt-3 text-[10px] text-slate-400 font-medium italic">
-                  * This delay will override sequence step timing when this template is used.
-                </p>
-              </div>
 
               <div className="flex items-center gap-3">
                 <input
