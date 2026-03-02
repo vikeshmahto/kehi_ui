@@ -49,6 +49,7 @@ export default function OwnerBillingPage() {
     unpaidInvoices: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [comingSoon, setComingSoon] = useState(false);
   const [activeTab, setActiveTab] = useState<'invoices' | 'payments'>('invoices');
   const [statusFilter, setStatusFilter] = useState('');
   const [isCreateInvoiceOpen, setIsCreateInvoiceOpen] = useState(false);
@@ -87,7 +88,7 @@ export default function OwnerBillingPage() {
         unpaidInvoices: allInvoices.filter((inv: Invoice) => inv.status !== 'paid').length,
       });
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to load billing data', 'error');
+      setComingSoon(true);
     } finally {
       setIsLoading(false);
     }
@@ -99,6 +100,19 @@ export default function OwnerBillingPage() {
     showToast('Invoice creation coming soon', 'info');
     setIsCreateInvoiceOpen(false);
   };
+
+  if (comingSoon) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-4">
+        <div className="w-20 h-20 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+          <CreditCard className="w-10 h-10 text-blue-600" />
+        </div>
+        <h2 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Billing Management</h2>
+        <p className="text-slate-500 dark:text-slate-400 font-medium">This functionality is <span className="text-blue-600 font-black">coming soon</span>.</p>
+        <p className="text-sm text-slate-400 dark:text-slate-500">We&apos;re working on it. Check back later!</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -119,60 +133,60 @@ export default function OwnerBillingPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
               <DollarSign className="w-6 h-6 text-green-600" />
             </div>
             <TrendingUp className="w-5 h-5 text-green-600" />
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-1">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
             ${summary.totalRevenue.toFixed(2)}
           </h3>
-          <p className="text-sm text-gray-600">Total Revenue</p>
+          <p className="text-sm text-gray-600 dark:text-slate-400">Total Revenue</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
               <FileText className="w-6 h-6 text-orange-600" />
             </div>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-1">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
             ${summary.totalOutstanding.toFixed(2)}
           </h3>
-          <p className="text-sm text-gray-600">Outstanding</p>
+          <p className="text-sm text-gray-600 dark:text-slate-400">Outstanding</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
               <CreditCard className="w-6 h-6 text-blue-600" />
             </div>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-1">{summary.paidInvoices}</h3>
-          <p className="text-sm text-gray-600">Paid Invoices</p>
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{summary.paidInvoices}</h3>
+          <p className="text-sm text-gray-600 dark:text-slate-400">Paid Invoices</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
               <Calendar className="w-6 h-6 text-red-600" />
             </div>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-1">{summary.unpaidInvoices}</h3>
-          <p className="text-sm text-gray-600">Unpaid Invoices</p>
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{summary.unpaidInvoices}</h3>
+          <p className="text-sm text-gray-600 dark:text-slate-400">Unpaid Invoices</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-        <div className="flex border-b border-gray-200">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-gray-100 dark:border-slate-800 overflow-hidden">
+        <div className="flex border-b border-gray-200 dark:border-slate-800">
           <button
             onClick={() => setActiveTab('invoices')}
             className={`flex-1 px-6 py-4 font-medium transition-colors ${activeTab === 'invoices'
-                ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 hover:bg-gray-50'
+              ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 border-b-2 border-blue-600'
+              : 'text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800'
               }`}
           >
             <FileText className="w-5 h-5 inline mr-2" />
@@ -181,8 +195,8 @@ export default function OwnerBillingPage() {
           <button
             onClick={() => setActiveTab('payments')}
             className={`flex-1 px-6 py-4 font-medium transition-colors ${activeTab === 'payments'
-                ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 hover:bg-gray-50'
+              ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 border-b-2 border-blue-600'
+              : 'text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800'
               }`}
           >
             <CreditCard className="w-5 h-5 inline mr-2" />
@@ -192,13 +206,13 @@ export default function OwnerBillingPage() {
 
         {/* Filters */}
         {activeTab === 'invoices' && (
-          <div className="p-4 bg-gray-50 border-b border-gray-200">
+          <div className="p-4 bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
             <div className="flex items-center gap-4">
               <Filter className="w-5 h-5 text-gray-400" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="px-4 py-2 border border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">All Statuses</option>
                 <option value="paid">Paid</option>
@@ -275,10 +289,10 @@ export default function OwnerBillingPage() {
                         <td className="px-6 py-4">
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-semibold ${invoice.status === 'paid'
-                                ? 'bg-green-100 text-green-700'
-                                : invoice.status === 'overdue'
-                                  ? 'bg-red-100 text-red-700'
-                                  : 'bg-yellow-100 text-yellow-700'
+                              ? 'bg-green-100 text-green-700'
+                              : invoice.status === 'overdue'
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-yellow-100 text-yellow-700'
                               }`}
                           >
                             {invoice.status}
