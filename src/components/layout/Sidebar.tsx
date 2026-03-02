@@ -158,14 +158,10 @@ export default function Sidebar() {
       {/* Mobile Menu Button */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className={`lg:hidden fixed top-4 left-4 z-50 p-2 rounded-xl shadow-lg transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-900 border border-slate-800' : 'bg-white border border-slate-200'
+        className={`lg:hidden fixed top-4 left-4 z-50 p-2 rounded-xl shadow-lg transition-colors duration-300 ${mobileMenuOpen ? 'hidden' : ''} ${theme === 'dark' ? 'bg-slate-900 border border-slate-800' : 'bg-white border border-slate-200'
           }`}
       >
-        {mobileMenuOpen ? (
-          <X className={`w-6 h-6 ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`} />
-        ) : (
-          <Menu className={`w-6 h-6 ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`} />
-        )}
+        <Menu className={`w-6 h-6 ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`} />
       </button>
 
       {/* Sidebar */}
@@ -177,10 +173,20 @@ export default function Sidebar() {
           }`}
       >
         <div className="flex flex-col h-full">
+          {/* Mobile close button row */}
+          <div className={`flex items-center justify-between px-4 py-3 lg:hidden border-b ${theme === 'dark' ? 'border-slate-800/30' : 'border-slate-100'}`}>
+            <span className={`text-sm font-bold tracking-widest uppercase ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Menu</span>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className={`p-1.5 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-700'}`}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
           {/* Logo */}
-          <div className={`flex items-center gap-3 px-6 py-8 border-b ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
+          <div className={`flex items-center gap-3 px-6 pt-6 pb-4 lg:py-8 border-b ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
             }`}>
-            <div className="w-12 h-12 rounded-2xl overflow-hidden  sm:12 shadow-lg ring-4 ring-blue-50 dark:ring-blue-900/10 flex-shrink-0">
+            <div className="w-12 h-12 rounded-2xl overflow-hidden sm:12 shadow-lg ring-4 ring-blue-50 dark:ring-blue-900/10 flex-shrink-0 bg-white dark:bg-slate-950">
               <img
                 src="/KEHi, Logo.png"
                 alt="KEHi Logo"
