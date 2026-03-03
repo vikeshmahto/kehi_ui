@@ -21,12 +21,8 @@ export default function HomePage() {
         </div>
 
         <div className="max-w-4xl mx-auto relative">
-          <div className="inline-flex items-center justify-center w-28 h-28 sm:w-40 sm:h-40 md:w-64 md:h-64 rounded-3xl mb-2 transition-transform duration-500 overflow-hidden mx-auto">
-            <img
-              src="/KEHi, Logo.png"
-              alt="KEHi Logo"
-              className="w-full h-full object-contain"
-            />
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl mb-8 mt-10 shadow-2xl overflow-hidden">
+            <img src="/KEHi, Logo (1).png" alt="KEHi Logo" className="w-full h-full object-contain" />
           </div>
 
           <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-r from-[#151DBC] via-[#C040D0] to-[#FF4888]">
