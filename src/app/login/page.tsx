@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
 import { authService } from '@/lib/api';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -126,8 +126,12 @@ function LoginForm() {
       <div className="w-full max-w-md relative">
         {/* Logo/Branding */}
         <div className="text-center mb-6 sm:mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-blue-600 to-purple-600 mb-4 sm:mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
-            <Building2 className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
+          <div className="inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-[1.5rem] sm:rounded-[2rem] mb-2 sm:mb-6 shadow-2xl hover:rotate-0 transition-transform duration-500 overflow-hidden mx-auto">
+            <img
+              src="/KEHi, Logo.png"
+              alt="KEHi Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
             KEHi <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Secretary</span>

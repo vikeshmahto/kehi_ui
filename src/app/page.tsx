@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Phone, Settings, Calendar, BarChart3, Users, ArrowRight } from 'lucide-react';
+import { Phone, Settings, Calendar, BarChart3, Users, ArrowRight, Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -21,12 +21,16 @@ export default function HomePage() {
         </div>
 
         <div className="max-w-4xl mx-auto relative">
-          <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-600 to-purple-600 mb-8 mt-10 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
-            <Building2 className="w-12 h-12 text-white" />
+          <div className="inline-flex items-center justify-center w-28 h-28 sm:w-40 sm:h-40 md:w-64 md:h-64 rounded-3xl mb-2 transition-transform duration-500 overflow-hidden mx-auto">
+            <img
+              src="/KEHi, Logo.png"
+              alt="KEHi Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight text-slate-950 dark:text-white uppercase">
-            KEHi <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">AI Secretary</span>
+          <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight uppercase text-transparent bg-clip-text bg-gradient-to-r from-[#151DBC] via-[#C040D0] to-[#FF4888]">
+            KEHi AI Secretary
           </h1>
 
           <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-10 max-w-2xl mx-auto font-medium leading-relaxed italic">
