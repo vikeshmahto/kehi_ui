@@ -356,13 +356,10 @@ export default function Sidebar() {
         }`}
       >
         <div className="flex flex-col h-full">
-          <div
-            className={`flex items-center gap-3 px-6 py-8 border-b ${
-              theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
-            }`}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-4 ring-blue-50 dark:ring-blue-900/10">
-              <Building2 className="w-6 h-6 text-white" />
+          <div className={`flex items-center gap-3 px-6 py-8 border-b ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
+            }`}>
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
+              <img src="/KEHi%2C%20Logo%20(1).png" alt="KEHi Logo" className="w-full h-full object-contain" />
             </div>
             <div>
               <h1
