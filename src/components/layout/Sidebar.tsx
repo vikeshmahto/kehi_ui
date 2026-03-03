@@ -40,11 +40,6 @@ import {
   Mic,
 } from 'lucide-react'
 import { useTheme } from '@/components/ThemeProvider'
-  Mic,
-  ChevronDown,
-  ChevronRight,
-} from 'lucide-react'
-import { useTheme } from '@/components/ThemeProvider'
 
 interface NavItem {
   name: string
