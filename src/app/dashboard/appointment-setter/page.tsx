@@ -77,16 +77,16 @@ export default function AppointmentSetterPage() {
   }, 0);
 
   return (
-    <div className="space-y-8 animate-fadeIn max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="space-y-8 animate-fadeIn max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen dark:bg-slate-950">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Appointment Setter</h1>
-          <p className="text-gray-600">Performance overview of your AI calling campaigns.</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Appointment Setter</h1>
+          <p className="text-gray-600 dark:text-slate-400">Performance overview of your AI calling campaigns.</p>
         </div>
         <button
           onClick={loadData}
-          className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+          className="p-2 text-gray-500 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg transition-all"
           title="Refresh Results"
         >
           <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -95,42 +95,42 @@ export default function AppointmentSetterPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-              <PhoneCall className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+              <PhoneCall className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-gray-900">{totalCampaigns}</p>
-          <p className="text-sm text-gray-500 mt-1">Total Campaigns</p>
+          <p className="text-3xl font-bold text-gray-900 dark:text-white">{totalCampaigns}</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Total Campaigns</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <span className="text-xs font-semibold text-green-600 uppercase">Active</span>
+            <span className="text-xs font-semibold text-green-600 dark:text-green-400 uppercase">Active</span>
           </div>
-          <p className="text-3xl font-bold text-gray-900">{activeCampaigns}</p>
-          <p className="text-sm text-gray-500 mt-1">Running Campaigns</p>
+          <p className="text-3xl font-bold text-gray-900 dark:text-white">{activeCampaigns}</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Running Campaigns</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-              <BarChart2 className="w-5 h-5 text-purple-600" />
+            <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+              <BarChart2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-purple-600">{totalCallsMade}</p>
-          <p className="text-sm text-gray-500 mt-1">Total Calls Processed</p>
+          <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">{totalCallsMade}</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Total Calls Processed</p>
         </div>
       </div>
 
       {/* Campaigns Table */}
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-100">
-          <h3 className="font-bold text-gray-900 text-lg">Campaign Performance</h3>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-gray-100 dark:border-slate-800 overflow-hidden">
+        <div className="p-6 border-b border-gray-100 dark:border-slate-800">
+          <h3 className="font-bold text-gray-900 dark:text-white text-lg">Campaign Performance</h3>
         </div>
 
         {isLoading && campaigns.length === 0 ? (
@@ -151,36 +151,36 @@ export default function AppointmentSetterPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="bg-gray-50/50 border-b border-gray-100">
+              <thead className="bg-gray-50/50 dark:bg-slate-950/50 border-b border-gray-100 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Campaign Name</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Pending</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Completed</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Failed</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Campaign Name</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Pending</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Completed</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Failed</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {campaigns.map((campaign) => {
                   const s = statsMap[campaign.campaign_id]?.stats || { pending: 0, completed: 0, failed: 0 };
                   return (
-                    <tr key={campaign.campaign_id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">
+                    <tr key={campaign.campaign_id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
                         {campaign.name}
-                        <div className="text-xs text-gray-400 font-normal mt-0.5">{new Date(campaign.created_at).toLocaleDateString()}</div>
+                        <div className="text-xs text-gray-400 dark:text-slate-500 font-normal mt-0.5">{new Date(campaign.created_at).toLocaleDateString()}</div>
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border
-                          ${campaign.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
-                            campaign.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' :
-                              'bg-blue-50 text-blue-700 border-blue-200'}
+                          ${campaign.status === 'active' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800' :
+                            campaign.status === 'completed' ? 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 border-gray-200 dark:border-slate-700' :
+                              'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'}
                         `}>
                           {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-gray-600">{s.pending}</td>
-                      <td className="px-6 py-4 text-green-600 font-medium">{s.completed}</td>
-                      <td className="px-6 py-4 text-red-600 font-medium">{s.failed}</td>
+                      <td className="px-6 py-4 text-gray-600 dark:text-slate-400">{s.pending}</td>
+                      <td className="px-6 py-4 text-green-600 dark:text-green-400 font-medium">{s.completed}</td>
+                      <td className="px-6 py-4 text-red-600 dark:text-red-400 font-medium">{s.failed}</td>
                     </tr>
                   );
                 })}
@@ -191,11 +191,11 @@ export default function AppointmentSetterPage() {
       </div>
 
       {/* Global Leads Table */}
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-gray-100 dark:border-slate-800 overflow-hidden">
+        <div className="p-6 border-b border-gray-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
           <div>
-            <h3 className="font-bold text-gray-900 text-lg">Global Leads Data</h3>
-            <p className="text-sm text-gray-500">View and manage leads across all campaigns.</p>
+            <h3 className="font-bold text-gray-900 dark:text-white text-lg">Global Leads Data</h3>
+            <p className="text-sm text-gray-500 dark:text-slate-400">View and manage leads across all campaigns.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             {/* Search */}
@@ -203,7 +203,7 @@ export default function AppointmentSetterPage() {
               <input
                 type="text"
                 placeholder="Search phone or campaign..."
-                className="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-64"
+                className="pl-10 pr-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white w-full md:w-64"
                 onChange={(e) => setGlobalFilter(prev => ({ ...prev, search: e.target.value }))}
               />
               <div className="absolute left-3 top-2.5 text-gray-400">
@@ -213,7 +213,7 @@ export default function AppointmentSetterPage() {
 
             {/* Status Filter */}
             <select
-              className="px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
               onChange={(e) => setGlobalFilter(prev => ({ ...prev, status: e.target.value }))}
               value={globalFilter.status}
             >
@@ -238,34 +238,34 @@ export default function AppointmentSetterPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="bg-gray-50/50 border-b border-gray-100">
+              <thead className="bg-gray-50/50 dark:bg-slate-950/50 border-b border-gray-100 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Phone Number</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Campaign</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Summary / Response</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Created At</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Phone Number</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Campaign</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Summary / Response</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Created At</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {globalLeads.map((lead: any) => (
-                  <tr key={lead.lead_id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">{lead.phone_number}</td>
-                    <td className="px-6 py-4 text-gray-600 font-medium bg-gray-50 rounded-lg text-xs inline-block my-3 ml-4">{lead.campaign_name}</td>
+                  <tr key={lead.lead_id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{lead.phone_number}</td>
+                    <td className="px-6 py-4 text-gray-600 dark:text-slate-300 font-medium bg-gray-50 dark:bg-slate-800 rounded-lg text-xs inline-block my-3 ml-4">{lead.campaign_name}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize
-                          ${lead.status === 'completed' ? 'bg-green-50 text-green-700 border-green-200' :
-                          lead.status === 'failed' ? 'bg-red-50 text-red-700 border-red-200' :
-                            lead.status === 'initiated' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                              'bg-blue-50 text-blue-700 border-blue-200'}
+                          ${lead.status === 'completed' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800' :
+                          lead.status === 'failed' ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' :
+                            lead.status === 'initiated' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800' :
+                              'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'}
                         `}>
                         {lead.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate" title={lead.response_summary || 'No summary'}>
+                    <td className="px-6 py-4 text-sm text-gray-500 dark:text-slate-400 max-w-xs truncate" title={lead.response_summary || 'No summary'}>
                       {lead.response_summary || '-'}
                     </td>
-                    <td className="px-6 py-4 text-xs text-gray-400">
+                    <td className="px-6 py-4 text-xs text-gray-400 dark:text-slate-500">
                       {new Date(lead.created_at).toLocaleDateString()}
                     </td>
                   </tr>
@@ -273,22 +273,22 @@ export default function AppointmentSetterPage() {
               </tbody>
             </table>
             {/* Pagination */}
-            <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-              <div className="text-sm text-gray-500">
+            <div className="px-6 py-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="text-sm text-gray-500 dark:text-slate-400">
                 Showing {((globalPage - 1) * 50) + 1} to {Math.min(globalPage * 50, globalTotal)} of {globalTotal} results
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setGlobalPage(p => Math.max(1, p - 1))}
                   disabled={globalPage === 1}
-                  className="px-3 py-1 border border-gray-200 rounded text-sm disabled:opacity-50 hover:bg-gray-50"
+                  className="px-3 py-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded text-sm dark:text-white disabled:opacity-50 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
                 >
                   Previous
                 </button>
                 <button
                   onClick={() => setGlobalPage(p => p + 1)}
                   disabled={globalPage * 50 >= globalTotal}
-                  className="px-3 py-1 border border-gray-200 rounded text-sm disabled:opacity-50 hover:bg-gray-50"
+                  className="px-3 py-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded text-sm dark:text-white disabled:opacity-50 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
                 >
                   Next
                 </button>
