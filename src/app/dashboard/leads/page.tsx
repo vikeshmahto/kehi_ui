@@ -280,17 +280,17 @@ export default function LeadsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn pb-20">
+    <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn pb-20 min-h-screen dark:bg-slate-950">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Lead Qualifier</h1>
-        <p className="text-gray-600">Upload CSV leads to create campaigns. Manage and track their progress here.</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Lead Qualifier</h1>
+        <p className="text-gray-600 dark:text-slate-400">Upload CSV leads to create campaigns. Manage and track their progress here.</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Upload Section */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-slate-800 sticky top-8">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
               <FileUp className="w-5 h-5 text-blue-600" />
               New Campaign
             </h2>
@@ -298,23 +298,23 @@ export default function LeadsPage() {
             {/* Inputs */}
             <div className="space-y-4 mb-4">
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Campaign Name</label>
+                <label className="block text-xs font-medium text-gray-700 dark:text-slate-400 mb-1">Campaign Name</label>
                 <input
                   type="text"
                   value={campaignName}
                   onChange={(e) => setCampaignName(e.target.value)}
                   placeholder="e.g. Summer Outreach"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Phase Tag (Optional)</label>
+                <label className="block text-xs font-medium text-gray-700 dark:text-slate-400 mb-1">Phase Tag (Optional)</label>
                 <input
                   type="text"
                   value={csvPhase}
                   onChange={(e) => setCsvPhase(e.target.value)}
                   placeholder="e.g. Phase 1"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
                 />
               </div>
             </div>
@@ -325,8 +325,8 @@ export default function LeadsPage() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               className={`border-2 border-dashed rounded-xl p-6 text-center transition-all
-                ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'}
-                ${file ? 'bg-green-50 border-green-200' : ''}
+                ${isDragging ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-slate-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-slate-800/50'}
+                ${file ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : ''}
               `}
             >
               {file ? (
@@ -335,8 +335,8 @@ export default function LeadsPage() {
                     <CheckCircle className="w-5 h-5 text-green-600" />
                   </div>
                   <div className="text-sm">
-                    <p className="font-semibold text-gray-900 truncate max-w-[200px] mx-auto">{file.name}</p>
-                    <p className="text-xs text-gray-500">{(file.size / 1024).toFixed(1)} KB</p>
+                    <p className="font-semibold text-gray-900 dark:text-white truncate max-w-[200px] mx-auto">{file.name}</p>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">{(file.size / 1024).toFixed(1)} KB</p>
                   </div>
                   <button
                     onClick={() => setFile(null)}
@@ -371,7 +371,7 @@ export default function LeadsPage() {
             <button
               onClick={handleUpload}
               disabled={!file || !campaignName || uploading}
-              className="mt-6 w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2"
+              className="mt-6 w-full py-2.5 bg-[#2463eb] hover:bg-[#1d4ed8] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold shadow-md transition-all flex items-center justify-center gap-2"
             >
               {uploading ? (
                 <>
@@ -387,12 +387,12 @@ export default function LeadsPage() {
 
         {/* Campaign List */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="p-4 sm:p-6 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">Your Campaigns</h3>
+          <div className="bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 overflow-hidden">
+            <div className="p-4 sm:p-6 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center">
+              <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg">Your Campaigns</h3>
               <button
                 onClick={fetchCampaigns}
-                className="p-2 text-gray-500 hover:bg-gray-100 active:bg-gray-200 rounded-full transition-colors"
+                className="p-2 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 active:bg-gray-200 rounded-full transition-colors"
                 title="Refresh List"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -400,7 +400,7 @@ export default function LeadsPage() {
             </div>
 
             {isLoading && campaigns.length === 0 ? (
-              <div className="p-8 sm:p-12 text-center text-gray-400">
+              <div className="p-8 sm:p-12 text-center text-gray-400 dark:text-slate-500">
                 <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin mx-auto mb-2" />
                 <p className="text-sm sm:text-base">Loading campaigns...</p>
               </div>
@@ -411,42 +411,42 @@ export default function LeadsPage() {
                 <p className="text-xs sm:text-sm">Upload a CSV to get started.</p>
               </div>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-gray-100 dark:divide-slate-800">
                 {/* All Leads Option */}
                 <div
                   onClick={() => setSelectedCampaignId('all')}
-                  className={`group transition-all border-l-2 sm:border-l-4 cursor-pointer ${selectedCampaignId === 'all' ? 'border-l-purple-600 bg-purple-50/30' : 'border-l-transparent hover:bg-gray-50'}`}
+                  className={`group transition-all border-l-2 sm:border-l-4 cursor-pointer ${selectedCampaignId === 'all' ? 'border-l-purple-600 bg-purple-50/30 dark:bg-purple-900/10' : 'border-l-transparent hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}
                 >
                   <div className="p-4 sm:p-6 flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${selectedCampaignId === 'all' ? 'bg-purple-100 text-purple-600' : 'bg-gray-100 text-gray-500'}`}>
+                    <div className={`p-2 rounded-lg ${selectedCampaignId === 'all' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400' : 'bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400'}`}>
                       <Users className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className={`font-semibold ${selectedCampaignId === 'all' ? 'text-purple-700' : 'text-gray-900'}`}>All Leads</h4>
-                      <p className="text-xs text-gray-500">View all patients & leads</p>
+                      <h4 className={`font-semibold ${selectedCampaignId === 'all' ? 'text-purple-700 dark:text-purple-400' : 'text-gray-900 dark:text-white'}`}>All Leads</h4>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">View all patients & leads</p>
                     </div>
                   </div>
                 </div>
 
                 {campaigns.map((campaign) => (
-                  <div key={campaign.campaign_id} className={`group transition-all border-l-2 sm:border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30' : 'border-l-transparent hover:bg-gray-50'} `}>
+                  <div key={campaign.campaign_id} className={`group transition-all border-l-2 sm:border-l-4 ${selectedCampaignId === campaign.campaign_id ? 'border-l-blue-600 bg-blue-50/30 dark:bg-blue-900/10' : 'border-l-transparent hover:bg-gray-50 dark:hover:bg-slate-800/50'} `}>
                     <div className="p-4 sm:p-6 flex flex-col gap-3 sm:gap-4">
 
                       {/* Campaign Info */}
                       <div className="flex-1 cursor-pointer" onClick={() => setSelectedCampaignId(campaign.campaign_id)}>
                         <div className="flex items-start sm:items-center gap-2 sm:gap-3 mb-1 flex-wrap">
-                          <h4 className="font-semibold text-gray-900 text-sm sm:text-base truncate max-w-[180px] sm:max-w-none">{campaign.name}</h4>
+                          <h4 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base truncate max-w-[180px] sm:max-w-none">{campaign.name}</h4>
                           <span className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium border whitespace-nowrap
-                            ${campaign.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
-                              campaign.status === 'completed' ? 'bg-gray-100 text-gray-600 border-gray-200' :
-                                campaign.status === 'paused' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                                  'bg-blue-50 text-blue-700 border-blue-200'
+                            ${campaign.status === 'active' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800' :
+                              campaign.status === 'completed' ? 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 border-gray-200 dark:border-slate-700' :
+                                campaign.status === 'paused' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800' :
+                                  'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
                             }
                           `}>
                             {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
                           </span>
                         </div>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-[10px] sm:text-xs text-gray-500">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-[10px] sm:text-xs text-gray-500 dark:text-slate-400">
                           <span>Phase: {campaign.csv_phase || 'N/A'}</span>
                           <span className="hidden sm:inline">•</span>
                           <span>Created: {new Date(campaign.created_at).toLocaleDateString()}</span>
@@ -489,19 +489,19 @@ export default function LeadsPage() {
 
                     {/* Stats View */}
                     {stats[campaign.campaign_id] && (
-                      <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fadeIn">
+                      <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-2 bg-gray-50/50 dark:bg-slate-800/30 border-t border-gray-100 dark:border-slate-800 animate-fadeIn">
                         <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                          <div className="bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-[9px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Pending</p>
-                            <p className="text-sm sm:text-lg font-bold text-blue-600">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
+                          <div className="bg-white dark:bg-slate-900 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 dark:border-slate-800 shadow-sm">
+                            <p className="text-[9px] sm:text-xs text-gray-500 dark:text-slate-400 mb-0.5 sm:mb-1">Pending</p>
+                            <p className="text-sm sm:text-lg font-bold text-blue-600 dark:text-blue-400">{stats[campaign.campaign_id]?.stats.pending || 0}</p>
                           </div>
-                          <div className="bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-[9px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Completed</p>
-                            <p className="text-sm sm:text-lg font-bold text-green-600">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
+                          <div className="bg-white dark:bg-slate-900 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 dark:border-slate-800 shadow-sm">
+                            <p className="text-[9px] sm:text-xs text-gray-500 dark:text-slate-400 mb-0.5 sm:mb-1">Completed</p>
+                            <p className="text-sm sm:text-lg font-bold text-green-600 dark:text-green-400">{stats[campaign.campaign_id]?.stats.completed || 0}</p>
                           </div>
-                          <div className="bg-white p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 shadow-sm">
-                            <p className="text-[9px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Failed</p>
-                            <p className="text-sm sm:text-lg font-bold text-red-600">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
+                          <div className="bg-white dark:bg-slate-900 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-gray-100 dark:border-slate-800 shadow-sm">
+                            <p className="text-[9px] sm:text-xs text-gray-500 dark:text-slate-400 mb-0.5 sm:mb-1">Failed</p>
+                            <p className="text-sm sm:text-lg font-bold text-red-600 dark:text-red-400">{stats[campaign.campaign_id]?.stats.failed || 0}</p>
                           </div>
                         </div>
                       </div>
@@ -633,28 +633,28 @@ export default function LeadsPage() {
                 </div>
               ) : (
                 <table className="w-full text-left">
-                  <thead className="bg-gray-50/50 border-b border-gray-100">
+                  <thead className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
                     <tr>
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone Number</th>
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Tags</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Phone Number</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Status</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Tags</th>
                       {metadataKeys.map(key => (
-                        <th key={key} className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                        <th key={key} className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
                           {key.charAt(0).toUpperCase() + key.slice(1)}
                         </th>
                       ))}
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Created At</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Created At</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
                     {leadsData.map((lead: any, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">{lead.phone_number}</td>
+                      <tr key={idx} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                        <td className="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">{lead.phone_number}</td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border
-                                                ${lead.status === 'completed' ? 'bg-green-50 text-green-700 border-green-200' :
-                              lead.status === 'failed' ? 'bg-red-50 text-red-700 border-red-200' :
-                                'bg-gray-100 text-gray-600 border-gray-200'}
+                                                ${lead.status === 'completed' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800' :
+                              lead.status === 'failed' ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' :
+                                'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 border-gray-200 dark:border-slate-700'}
                                             `}>
                             {lead.status.charAt(0).toUpperCase() + lead.status.slice(1)}
                           </span>
@@ -670,8 +670,8 @@ export default function LeadsPage() {
                             </button>
 
                             {taggingLeadId === lead.lead_id && (
-                              <div className="absolute left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-fadeIn">
-                                <p className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Select Tag</p>
+                              <div className="absolute left-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-gray-100 dark:border-slate-800 py-2 z-50 animate-fadeIn">
+                                <p className="px-3 py-1 text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Select Tag</p>
                                 <div className="max-h-48 overflow-y-auto">
                                   {allTags.length === 0 ? (
                                     <p className="px-3 py-2 text-xs text-gray-500 italic">No tags created yet</p>
@@ -708,26 +708,26 @@ export default function LeadsPage() {
             </div>
 
             {/* Footer / Pagination */}
-            <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/30">
-              <p className="text-sm text-gray-500">
-                Showing results <span className="font-medium">{(currentPage - 1) * 10 + 1}</span> to <span className="font-medium">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="font-medium">{totalLeads}</span>
+            <div className="p-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gray-50/30 dark:bg-slate-800/10">
+              <p className="text-sm text-gray-500 dark:text-slate-400">
+                Showing results <span className="font-medium text-gray-900 dark:text-white">{(currentPage - 1) * 10 + 1}</span> to <span className="font-medium text-gray-900 dark:text-white">{Math.min(currentPage * 10, totalLeads)}</span> of <span className="font-medium text-gray-900 dark:text-white">{totalLeads}</span>
               </p>
 
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-2 rounded-lg hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm border border-transparent hover:border-gray-200 dark:hover:border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
-                  <ChevronLeft className="w-4 h-4 text-gray-600" />
+                  <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-slate-400" />
                 </button>
-                <span className="text-sm font-medium text-gray-700 px-2">Page {currentPage}</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-slate-300 px-2">Page {currentPage}</span>
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage >= totalPages}
-                  className="p-2 rounded-lg hover:bg-white hover:shadow-sm border border-transparent hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="p-2 rounded-lg hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm border border-transparent hover:border-gray-200 dark:hover:border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
-                  <ChevronRight className="w-4 h-4 text-gray-600" />
+                  <ChevronRight className="w-4 h-4 text-gray-600 dark:text-slate-400" />
                 </button>
               </div>
             </div>

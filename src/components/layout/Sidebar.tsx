@@ -215,12 +215,6 @@ const navigationByRole: Record<string, NavGroup[]> = {
           icon: Link2,
         },
         { name: 'Holidays', href: '/dashboard/holidays', icon: CalendarDays },
-      ],
-    },
-    {
-      groupName: 'SYSTEM',
-      icon: AlertTriangle,
-      items: [
         {
           name: 'Master Reset',
           href: '#',
@@ -383,7 +377,7 @@ export default function Sidebar() {
                 KEHi AI
               </h1>
               <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-[0.2em]">
-                Agent Panel
+                Admin
               </p>
             </div>
           </div>
