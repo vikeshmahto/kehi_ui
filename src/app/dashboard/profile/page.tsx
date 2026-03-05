@@ -14,6 +14,20 @@ interface Service {
   active: boolean;
 }
 
+const INDUSTRIES = [
+  'Home Services',
+  'Healthcare',
+  'Legal',
+  'Fitness',
+  'Hospitality',
+  'Retail',
+  'Automotive',
+  'Education',
+  'Beauty & Personal Care',
+  'Professional Services',
+  'Other',
+];
+
 export default function BusinessProfilePage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
@@ -35,6 +49,7 @@ export default function BusinessProfilePage() {
     zip: '',
     timezone: 'America/New_York',
     website: '',
+    industryType: '',
   });
 
   // Step 2: AI Configuration
@@ -151,6 +166,7 @@ export default function BusinessProfilePage() {
             zip: address.zip || address.zip_code || '',
             timezone: profileData.timezone || 'America/Los_Angeles',
             website: profileData.website || '',
+            industryType: profileData.industry_type || '',
           });
 
           // Load AI Configuration
@@ -276,6 +292,7 @@ export default function BusinessProfilePage() {
         timezone: profile.timezone,
         address: addressData,
         address_json: addressData,
+        industry_type: profile.industryType,
         ...addressData
       } as any);
 
@@ -729,6 +746,22 @@ export default function BusinessProfilePage() {
                     onChange={(e) => setProfile({ ...profile, businessName: e.target.value })}
                     className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold placeholder:text-slate-400"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-black text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-widest">Industry Type</label>
+                  <select
+                    value={profile.industryType}
+                    onChange={(e) => setProfile({ ...profile, industryType: e.target.value })}
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-bold"
+                  >
+                    <option value="">Choose Industry Type</option>
+                    {INDUSTRIES.map((industry) => (
+                      <option key={industry} value={industry}>
+                        {industry}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
