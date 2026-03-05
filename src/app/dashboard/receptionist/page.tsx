@@ -6,7 +6,7 @@ import {
   Settings, Save, Loader2, CheckCircle2, AlertCircle,
   CalendarClock, UserCheck, UserMinus, RotateCcw,
   MousePointer2, HelpCircle, ChevronRight, Zap,
-  Mail, Phone
+  Mail, Phone, FileText
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { cn } from "@/lib/utils";
@@ -17,10 +17,19 @@ interface AutomationRule {
   trigger_type: string;
   channel: 'sms' | 'email' | 'call';
   template_id: string | null;
+  form_id: string | null;
   delay_minutes: number;
   is_relative_to_appointment: boolean;
   is_active: boolean;
   template_name?: string;
+  form_name?: string;
+}
+
+interface IntakeForm {
+  form_id: string;
+  name: string;
+  form_type: string;
+  is_active: boolean;
 }
 
 const CHANNELS = [
@@ -37,7 +46,8 @@ const TRIGGER_PRESETS = [
     icon: CalendarCheck,
     color: 'blue',
     defaultDelay: 0,
-    isRelative: false
+    isRelative: false,
+    allowedFormTypes: ['consent']  // Consent form on booking
   },
   {
     type: 'appointment_reminder',
@@ -46,7 +56,8 @@ const TRIGGER_PRESETS = [
     icon: Clock,
     color: 'indigo',
     defaultDelay: 1440,
-    isRelative: true
+    isRelative: true,
+    allowedFormTypes: ['intake']  // Intake form before visit
   },
   {
     type: 'appointment_reminder',
@@ -55,7 +66,8 @@ const TRIGGER_PRESETS = [
     icon: Zap,
     color: 'amber',
     defaultDelay: 15,
-    isRelative: true
+    isRelative: true,
+    allowedFormTypes: []  // No form needed
   },
   {
     type: 'appointment_completed',
@@ -64,7 +76,8 @@ const TRIGGER_PRESETS = [
     icon: UserCheck,
     color: 'emerald',
     defaultDelay: 120,
-    isRelative: false
+    isRelative: false,
+    allowedFormTypes: ['feedback', 'survey']  // Feedback after visit
   },
   {
     type: 'appointment_no_show',
@@ -73,7 +86,8 @@ const TRIGGER_PRESETS = [
     icon: UserMinus,
     color: 'rose',
     defaultDelay: 0,
-    isRelative: false
+    isRelative: false,
+    allowedFormTypes: []  // No form needed
   },
   {
     type: 'followup_2day',
@@ -82,7 +96,8 @@ const TRIGGER_PRESETS = [
     icon: RotateCcw,
     color: 'purple',
     defaultDelay: 2880,
-    isRelative: false
+    isRelative: false,
+    allowedFormTypes: ['feedback', 'survey']  // Survey after 2 days
   }
 ];
 
@@ -92,6 +107,7 @@ export default function ReceptionistPage() {
   const [activeChannel, setActiveChannel] = useState<'sms' | 'email' | 'call'>('sms');
   const [rules, setRules] = useState<AutomationRule[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [forms, setForms] = useState<IntakeForm[]>([]);
   const [businessId, setBusinessId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -113,9 +129,10 @@ export default function ReceptionistPage() {
   const loadData = async (bizId: string, showSpinner = false) => {
     try {
       if (showSpinner) setLoading(true);
-      const [rulesRes, templatesRes] = await Promise.all([
+      const [rulesRes, templatesRes, formsRes] = await Promise.all([
         apiClient.get(`/businesses/${bizId}/automation-rules`),
-        getTemplates({ limit: 100 })
+        getTemplates({ limit: 100 }),
+        apiClient.get(`/businesses/${bizId}/forms`)
       ]);
 
       if (rulesRes.data.success) {
@@ -124,6 +141,10 @@ export default function ReceptionistPage() {
 
       const tData = templatesRes?.data || templatesRes?.templates || templatesRes || [];
       setTemplates(Array.isArray(tData) ? tData : []);
+
+      if (formsRes.data.success) {
+        setForms(formsRes.data.data || []);
+      }
 
     } catch (err) {
       console.error('Failed to load receptionist data:', err);
@@ -185,6 +206,28 @@ export default function ReceptionistPage() {
       }
     } catch (err) {
       console.error('Update template error:', err);
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const handleFormChange = async (preset: typeof TRIGGER_PRESETS[0], formId: string) => {
+    if (!businessId) return;
+    const existingRule = findRule(preset.type, preset.defaultDelay);
+    setSaving(preset.type + preset.defaultDelay);
+    try {
+      await apiClient.post(`/businesses/${businessId}/automation-rules`, {
+        trigger_type: preset.type,
+        channel: activeChannel,
+        template_id: existingRule?.template_id || null,
+        form_id: formId === 'none' ? null : formId,
+        delay_minutes: preset.defaultDelay,
+        is_relative_to_appointment: preset.isRelative,
+        is_active: existingRule?.is_active ?? true
+      });
+      await loadData(businessId, false);
+    } catch (err) {
+      console.error('Update form error:', err);
     } finally {
       setSaving(null);
     }
@@ -345,7 +388,8 @@ export default function ReceptionistPage() {
                       </button>
                     </div>
 
-                    <div className="space-y-6 md:space-y-8">
+                    <div className="space-y-4 md:space-y-6">
+                      {/* Message Template Dropdown */}
                       <div className="relative">
                         <label className="text-[9px] md:text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest block mb-2 md:mb-3 ml-1">
                           Message Template
@@ -366,6 +410,38 @@ export default function ReceptionistPage() {
                         </div>
                       </div>
 
+                      {/* Form Link Dropdown — Only show if this trigger supports forms AND channel is SMS or Email */}
+                      {preset.allowedFormTypes.length > 0 && activeChannel !== 'call' && (
+                        <div className="relative">
+                          <label className="text-[9px] md:text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest block mb-2 md:mb-3 ml-1 flex items-center gap-1.5">
+                            <FileText className="w-3 h-3" />
+                            Attach Form <span className="text-slate-300 dark:text-slate-700 normal-case font-medium">(optional)</span>
+                          </label>
+                          <div className="relative group">
+                            <select
+                              value={rule?.form_id || 'none'}
+                              onChange={(e) => handleFormChange(preset, e.target.value)}
+                              disabled={!isActive || isSavingThis}
+                              className="w-full bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl md:rounded-2xl px-4 md:px-6 py-3.5 md:py-4.5 text-[10px] md:text-[11px] font-black uppercase tracking-widest text-slate-700 dark:text-slate-300 appearance-none outline-none transition-all disabled:opacity-30"
+                            >
+                              <option value="none">None (no form)</option>
+                              {forms
+                                .filter(f => f.is_active && preset.allowedFormTypes.includes(f.form_type))
+                                .map(f => (
+                                  <option key={f.form_id} value={f.form_id}>{f.name}</option>
+                                ))}
+                            </select>
+                            <ChevronRight className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-slate-400 pointer-events-none rotate-90" />
+                          </div>
+                          {rule?.form_id && (
+                            <p className="mt-2 ml-1 text-[9px] text-emerald-500 font-bold uppercase tracking-wider flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Form link will be appended to this message automatically
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       {rule && rule.template_id && (
                         <div className="p-4 md:p-6 rounded-xl md:rounded-3xl bg-slate-50/50 dark:bg-white/[0.02] border border-blue-500/10 dark:border-white/5">
                           <div className="flex items-center gap-2 mb-2 md:mb-3">
@@ -375,6 +451,11 @@ export default function ReceptionistPage() {
                           <p className="text-[11px] md:text-[13px] font-medium text-slate-600 dark:text-slate-400 leading-relaxed italic line-clamp-2 md:line-clamp-none">
                             "{templates.find(t => t.id === Number(rule.template_id))?.body || 'Preparing...'}"
                           </p>
+                          {rule.form_id && (
+                            <p className="mt-2 text-[10px] text-slate-400 italic">
+                              + Form link: /f/view/?formId={rule.form_id.slice(0, 8)}...
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>

@@ -35,6 +35,7 @@ function PublicFormContent() {
   const [form, setForm] = useState<IntakeForm | null>(null);
   const [responses, setResponses] = useState<Record<string, any>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,6 +59,18 @@ function PublicFormContent() {
           else initialResponses[f.id] = '';
         });
         setResponses(initialResponses);
+
+        // ✅ Check if patient already submitted (only if patientId in URL)
+        if (patientId) {
+          try {
+            const statusRes = await apiClient.get(`/public/forms/${formId}/status?patientId=${patientId}`);
+            if (statusRes.data.alreadySubmitted) {
+              setAlreadySubmitted(true);
+            }
+          } catch {
+            // Fail safe — just show the form
+          }
+        }
       } else {
         setError('Form not found or is no longer active.');
       }
@@ -90,7 +103,11 @@ function PublicFormContent() {
       const res = await apiClient.post(`/public/forms/${formId}/submit`, payload);
 
       if (res.data.success) {
-        setSubmitted(true);
+        if (res.data.alreadySubmitted) {
+          setAlreadySubmitted(true);  // Show already submitted screen
+        } else {
+          setSubmitted(true);
+        }
       } else {
         setError(res.data.error || 'Failed to submit form.');
       }
@@ -140,6 +157,24 @@ function PublicFormContent() {
             Your intake form has been successfully submitted. We look forward to seeing you!
           </p>
           <p className="text-sm text-slate-400">You can safely close this window.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ✅ Already submitted screen (shown when patient tries to fill form again)
+  if (alreadySubmitted) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+        <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+          <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-12 h-12 text-blue-500" />
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Already Submitted ✓</h1>
+          <p className="text-slate-600 dark:text-slate-400 mb-4">
+            You have already filled out this form. No need to submit again!
+          </p>
+          <p className="text-sm text-slate-400">We have your information on file. See you at your appointment!</p>
         </div>
       </div>
     );
