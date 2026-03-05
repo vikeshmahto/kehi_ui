@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { FileText, Plus, Trash2, Edit2, Loader2, GripVertical, Eye, Save, ChevronDown, X, Link2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { useRouter } from 'next/navigation';
 
 interface FormField {
   id: string;
@@ -43,6 +44,7 @@ export default function FormsPage() {
   const [editingForm, setEditingForm] = useState<IntakeForm | null>(null);
   const [showBuilder, setShowBuilder] = useState(false);
   const [formData, setFormData] = useState({ name: '', description: '', form_type: 'intake', fields: [] as FormField[] });
+  const router = useRouter();
 
   useEffect(() => {
     const storedInfo = localStorage.getItem('business_info');
@@ -110,6 +112,10 @@ export default function FormsPage() {
     setEditingForm(null);
     setFormData({ name: '', description: '', form_type: 'intake', fields: [] });
     setShowBuilder(false);
+  };
+
+  const handleViewSubmissions = (formId: string) => {
+    router.push(`/dashboard/forms/submissions/?formId=${formId}`);
   };
 
   const addField = (type: string) => {
@@ -321,6 +327,13 @@ export default function FormsPage() {
                   >
                     <Link2 className="w-4 h-4" />
                   </button>
+                  <button
+                    onClick={() => handleViewSubmissions(form.form_id)}
+                    className="p-1.5 text-slate-500 hover:bg-slate-100 rounded"
+                    title="View Submissions"
+                  >
+                    <Eye className="w-4 h-4" />
+                  </button>
                   <button onClick={() => handleEdit(form)} className="p-1.5 text-slate-500 hover:bg-slate-100 rounded">
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -347,6 +360,7 @@ export default function FormsPage() {
           ))
         )}
       </div>
+
     </div>
   );
 }
