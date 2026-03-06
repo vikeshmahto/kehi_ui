@@ -4,10 +4,12 @@ import { useState, useEffect } from 'react';
 import { Bell, Search } from 'lucide-react';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { getStoredUserRole } from '@/lib/role';
 
 export default function DashboardHeader() {
   const [initials, setInitials] = useState('U');
   const [businessName, setBusinessName] = useState('');
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   // Load business info
   useEffect(() => {
@@ -30,6 +32,8 @@ export default function DashboardHeader() {
           console.error('Failed to parse business info');
         }
       }
+      const role = getStoredUserRole();
+      setUserRole(role);
     }
 
   }, []);
@@ -69,7 +73,9 @@ export default function DashboardHeader() {
             </div>
             <div className="hidden lg:block">
               <p className="text-sm font-black text-slate-900 dark:text-white leading-tight truncate max-w-[120px]">{businessName || 'Business'}</p>
-              <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest">Admin</p>
+              <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest">
+                {userRole === 'owner' || userRole === 'admin' ? 'Super Admin' : userRole === 'agent' ? 'Admin' : userRole === 'staff' ? 'Agent Panel' : 'User'}
+              </p>
             </div>
           </div>
         </div>
