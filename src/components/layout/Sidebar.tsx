@@ -41,6 +41,7 @@ import {
   ChevronDown,
   ChevronRight,
   AlertTriangle,
+  HelpCircle,
 } from 'lucide-react'
 import { useTheme } from '@/components/ThemeProvider'
 import MasterResetModal from '@/components/modals/MasterResetModal'
@@ -106,6 +107,13 @@ const navigationByRole: Record<string, NavGroup[]> = {
           href: '/dashboard/ai-config',
           icon: Settings,
         },
+      ],
+    },
+    {
+      groupName: 'SUPPORT',
+      icon: HelpCircle,
+      items: [
+        { name: 'Help Center', href: '/dashboard/help', icon: HelpCircle },
       ],
     },
   ],
@@ -224,6 +232,13 @@ const navigationByRole: Record<string, NavGroup[]> = {
         },
       ],
     },
+    {
+      groupName: 'SUPPORT',
+      icon: HelpCircle,
+      items: [
+        { name: 'Help Center', href: '/dashboard/help', icon: HelpCircle },
+      ],
+    },
   ],
   staff: [
     {
@@ -263,6 +278,13 @@ const navigationByRole: Record<string, NavGroup[]> = {
           icon: MessageSquare,
         },
         { name: 'Waitlist', href: '/dashboard/waitlist', icon: Clock },
+      ],
+    },
+    {
+      groupName: 'SUPPORT',
+      icon: HelpCircle,
+      items: [
+        { name: 'Help Center', href: '/dashboard/help', icon: HelpCircle },
       ],
     },
   ],
