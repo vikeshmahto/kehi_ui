@@ -387,19 +387,14 @@ export default function Sidebar() {
           }`}
       >
         <div className="flex flex-col h-full">
-          <div className={`flex items-center gap-3 px-6 py-8 border-b ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
+          <div className={`flex flex-col items-center justify-center gap-0 lg:py-3 pt-16 pb-3 border-b ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
             }`}>
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div className="w-24 h-24 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
               <img src="/KEHi%2C%20Logo%20(1).png" alt="KEHi Logo" className="w-full h-full object-contain" />
             </div>
-            <div>
-              <h1
-                className={`text-xl font-black tracking-tight ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}
-              >
-                KEHi AI
-              </h1>
+            <div className="text-center -mt-8">
               <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-[0.2em]">
-                Admin
+                {userRole === 'owner' || userRole === 'admin' ? 'Super Admin' : userRole === 'agent' ? 'Admin Panel' : userRole === 'staff' ? 'Agent Panel' : 'User'}
               </p>
             </div>
           </div>
