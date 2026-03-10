@@ -37,6 +37,7 @@ export default function BusinessProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [originalIndustry, setOriginalIndustry] = useState<string>('');
 
   // Step 1: Business Details
   const [profile, setProfile] = useState({
@@ -168,6 +169,7 @@ export default function BusinessProfilePage() {
             website: profileData.website || '',
             industryType: profileData.industry_type || '',
           });
+          setOriginalIndustry(profileData.industry_type || '');
 
           // Load AI Configuration
           try {
@@ -275,6 +277,15 @@ export default function BusinessProfilePage() {
     setLoading(true);
     setSuccess(false);
     setError(null);
+
+    // Warning for industry change
+    if (profile.industryType !== originalIndustry && originalIndustry !== '') {
+      const confirmed = window.confirm("WARNING: Changing your industry will reset the AI receptionist and regenerate workflows and automations. Are you sure you want to proceed?");
+      if (!confirmed) {
+        setLoading(false);
+        return;
+      }
+    }
 
     try {
       const addressData = {
@@ -762,6 +773,14 @@ export default function BusinessProfilePage() {
                       </option>
                     ))}
                   </select>
+                  {profile.industryType !== originalIndustry && originalIndustry !== '' && (
+                    <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl flex items-start gap-3">
+                      <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                      <p className="text-xs font-bold text-amber-800 dark:text-amber-200 leading-relaxed uppercase tracking-tight">
+                        IMPORTANT: Changing your industry will reset the AI receptionist and regenerate workflows and automations. This action cannot be easily undone.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div>

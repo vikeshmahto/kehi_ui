@@ -1,108 +1,126 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
-import { authService } from '@/lib/api';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import {
+  Building2,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  Loader2,
+  ArrowLeft,
+  ShieldAlert,
+} from 'lucide-react'
+import { authService } from '@/lib/api'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
-import { Suspense } from 'react';
+import { Suspense } from 'react'
 
 function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const isExpired = searchParams.get('expired') === 'true';
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const isExpired = searchParams.get('expired') === 'true'
+  const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token');
-      const role = localStorage.getItem('user_role');
+      const token = localStorage.getItem('auth_token')
+      const role = localStorage.getItem('user_role')
       if (token && role) {
         if (role === 'owner') {
-          router.push('/dashboard/owner-page');
+          router.push('/dashboard/owner-page')
         } else if (role === 'staff') {
-          router.push('/dashboard/staff-dashboard');
+          router.push('/dashboard/staff-dashboard')
         } else {
-          router.push('/dashboard');
+          router.push('/dashboard')
         }
-        return;
+        return
       }
     }
 
     if (isExpired) {
-      setSuccess('Your session has expired based on HIPAA security policy. Please log in again.');
+      setSuccess(
+        'Your session has expired based on HIPAA security policy. Please log in again.'
+      )
     }
-  }, [isExpired, router]);
+  }, [isExpired, router])
 
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-  });
+  })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
-    }));
-  };
+    }))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
 
     try {
       const response = await authService.login({
         email: formData.email,
-        password: formData.password
-      });
+        password: formData.password,
+      })
 
       if (typeof window !== 'undefined') {
-        localStorage.clear();
+        localStorage.clear()
       }
 
       if (typeof window !== 'undefined' && response.token) {
-        localStorage.setItem('auth_token', response.token);
+        localStorage.setItem('auth_token', response.token)
 
-        const business = (response.business || {}) as any;
+        const business = (response.business || {}) as any
         const normalizedBusiness = {
           ...business,
           id: business.id || business._id || business.business_id || '',
           name: business.name || business.business_name || 'System',
           email: business.email || formData.email,
-        };
-        localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
+        }
+        localStorage.setItem(
+          'business_info',
+          JSON.stringify(normalizedBusiness)
+        )
 
         if (response.role) {
-          localStorage.setItem('user_role', response.role);
-          document.cookie = `user_role=${response.role}; path=/; max-age=86400`;
-          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`;
+          localStorage.setItem('user_role', response.role)
+          document.cookie = `user_role=${response.role}; path=/; max-age=86400`
+          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`
         }
 
         if (response.user) {
-          localStorage.setItem('user_info', JSON.stringify(response.user));
+          localStorage.setItem('user_info', JSON.stringify(response.user))
         }
 
         if (response.role === 'owner') {
-          router.push('/dashboard/owner-page/');
+          router.push('/dashboard/owner-page/')
         } else {
-          router.push('/dashboard');
+          router.push('/dashboard')
         }
       } else {
-        throw new Error('No token received from server');
+        throw new Error('No token received from server')
       }
     } catch (err: any) {
-      const errorMessage = err.response?.data?.error || err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
-      setError(errorMessage);
+      const errorMessage =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        'Login failed. Please check your credentials.'
+      setError(errorMessage)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 relative overflow-hidden transition-colors duration-300">
@@ -126,11 +144,14 @@ function LoginForm() {
       <div className="w-full max-w-md relative">
         {/* Logo/Branding */}
         <div className="text-center mb-6 sm:mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] sm:rounded-[2rem] mb-4 sm:mb-6 shadow-2xl overflow-hidden">
-            <img src="/KEHi, Logo (1).png" alt="KEHi Logo" className="w-full h-full object-contain" />
+          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-blue-600 to-purple-600 mb-4 sm:mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
+            <Building2 className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
-            KEHi <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Secretary</span>
+            KEHi{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+              Secretary
+            </span>
           </h1>
           <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium italic">
             Autonomous Intelligence Gateway
@@ -146,20 +167,27 @@ function LoginForm() {
           {success && (
             <div className="bg-blue-500/5 border border-blue-500/20 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-2 flex flex-col items-center gap-2">
               <ShieldAlert className="w-6 h-6 text-blue-500 mb-1" />
-              <p className="text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase tracking-wide text-center">{success}</p>
+              <p className="text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase tracking-wide text-center">
+                {success}
+              </p>
             </div>
           )}
 
           {error && (
             <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-4 mb-8 animate-in fade-in slide-in-from-top-2">
-              <p className="text-red-600 dark:text-red-400 text-[10px] font-black uppercase tracking-wide text-center">{error}</p>
+              <p className="text-red-600 dark:text-red-400 text-[10px] font-black uppercase tracking-wide text-center">
+                {error}
+              </p>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email */}
             <div className="space-y-2">
-              <label htmlFor="email" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+              <label
+                htmlFor="email"
+                className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1"
+              >
                 <Mail className="w-3 h-3 text-blue-500" />
                 Email
               </label>
@@ -177,7 +205,10 @@ function LoginForm() {
 
             {/* Password */}
             <div className="space-y-2">
-              <label htmlFor="password" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+              <label
+                htmlFor="password"
+                className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1"
+              >
                 <Lock className="w-3 h-3 text-blue-500" />
                 Password
               </label>
@@ -197,7 +228,11 @@ function LoginForm() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
                 </button>
               </div>
             </div>
@@ -239,17 +274,19 @@ function LoginForm() {
         </p>
       </div>
     </div>
-  );
+  )
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
-  );
+  )
 }

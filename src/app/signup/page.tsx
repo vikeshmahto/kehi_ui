@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   User, Building2, Volume2, Calendar, Check, ArrowRight, ArrowLeft,
-  Loader2, Plus, Trash2, Play, Square, Eye, EyeOff, Globe, Clock, Settings, Info, Search, X
+  Loader2, Plus, Trash2, Play, Square, Eye, EyeOff, Globe, Clock, Settings, Info, Search, X,
+  Briefcase, Stethoscope, Scale, Dumbbell, Coffee, ShoppingBag, Car, GraduationCap, Scissors, UserCheck, MoreHorizontal, LayoutGrid
 } from 'lucide-react';
 import { authService, aiConfigService, servicesService, twilioService } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -48,6 +49,9 @@ export default function Page() {
     email: '', // agentEmail
     password: '',
     confirmPassword: '',
+
+    // Step 2: Industry (New)
+    industry: '',
 
     // Step 2: Business Details (Businesses Table)
     businessName: '',
@@ -101,12 +105,13 @@ export default function Page() {
   const [newService, setNewService] = useState({ name: '', description: '', duration: 30 });
 
   const steps = [
-    { number: 1, title: 'Account Details', icon: User },
-    { number: 2, title: 'Business Info', icon: Building2 },
-    { number: 3, title: 'AI Config', icon: Volume2 },
-    { number: 4, title: 'Schedule', icon: Calendar },
-    { number: 5, title: 'Services', icon: Plus },
-    { number: 6, title: 'Phone Setup', icon: Check }
+    { number: 1, title: 'Account', icon: User },
+    { number: 2, title: 'Industry', icon: LayoutGrid },
+    { number: 3, title: 'Business', icon: Building2 },
+    { number: 4, title: 'AI Config', icon: Volume2 },
+    { number: 5, title: 'Schedule', icon: Calendar },
+    { number: 6, title: 'Services', icon: Plus },
+    { number: 7, title: 'Phone', icon: Check }
   ];
 
   const handleInputChange = (field: string, value: any) => {
@@ -152,8 +157,28 @@ export default function Page() {
     handleInputChange('twilioPhoneNumber', number);
   };
 
-  const nextStep = () => {
+  const nextStep = async () => {
     if (validateStep(currentStep)) {
+      // Step 1: Check if email already exists
+      if (currentStep === 1) {
+        setLoading(true);
+        try {
+          const { exists } = await authService.checkEmail(formData.email);
+          if (exists) {
+            showToast('This email is already registered. Please use a different email or sign in.', 'error');
+            setLoading(false);
+            return;
+          }
+        } catch (error: any) {
+          console.error('Email check failed:', error);
+          // Proceed anyway if check fails, signup will catch it later?
+          // Better to block if it's a real error, but maybe allow if it's just a network glitch?
+          // Let's at least log it.
+        } finally {
+          setLoading(false);
+        }
+      }
+
       setCurrentStep(prev => prev + 1);
     } else {
       showToast('Please fill in all required fields to continue', 'error');
@@ -167,15 +192,17 @@ export default function Page() {
       case 1: // Account
         return !!(formData.agentName && formData.email && formData.password &&
           formData.password.length >= 6 && formData.password === formData.confirmPassword);
-      case 2: // Business
+      case 2: // Industry
+        return !!formData.industry;
+      case 3: // Business
         return !!formData.businessName;
-      case 3: // AI
+      case 4: // AI
         return !!(formData.aiWelcomeGreeting && formData.aiAfterHoursMessage);
-      case 4: // Schedule
+      case 5: // Schedule
         return true;
-      case 5: // Services
+      case 6: // Services
         return formData.services.length > 0 && formData.services.every((s: any) => s.name.trim() !== '');
-      case 6: // Phone
+      case 7: // Phone
         return !!formData.twilioPhoneNumber;
       default:
         return false;
@@ -502,8 +529,57 @@ export default function Page() {
             </div>
           )}
 
-          {/* Step 2: Business Info */}
+          {/* Step 2: Choose Industry Type */}
           {currentStep === 2 && (
+            <div className="space-y-8 animate-fadeIn">
+              <div className="text-center space-y-2 mb-8">
+                <h2 className="text-2xl font-black text-slate-950 dark:text-white flex items-center justify-center gap-3 uppercase tracking-tight">
+                  <LayoutGrid className="w-6 h-6 text-blue-600" />
+                  Choose Industry Type
+                </h2>
+                <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">This helps us tailor your AI Receptionist and automations.</p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  { id: 'home_services', name: 'Home Services', icon: Briefcase, desc: 'HVAC, Plumbing, Electrical, Cleaning' },
+                  { id: 'healthcare', name: 'Healthcare', icon: Stethoscope, desc: 'Medical, Dental, Therapy, Clinics' },
+                  { id: 'legal', name: 'Legal', icon: Scale, desc: 'Law Firms, Attorneys, Legal Services' },
+                  { id: 'fitness', name: 'Fitness', icon: Dumbbell, desc: 'Gyms, Yoga, Personal Trainers' },
+                  { id: 'hospitality', name: 'Hospitality', icon: Coffee, desc: 'Hotels, Restaurants, Travel' },
+                  { id: 'retail', name: 'Retail', icon: ShoppingBag, desc: 'Local Shops, E-commerce, Boutiques' },
+                  { id: 'automotive', name: 'Automotive', icon: Car, desc: 'Repair, Sales, Detailing' },
+                  { id: 'education', name: 'Education', icon: GraduationCap, desc: 'Private Schools, Tutors, Training' },
+                  { id: 'beauty', name: 'Beauty & Personal Care', icon: Scissors, desc: 'Salons, Spas, Barbers' },
+                  { id: 'professional_services', name: 'Professional Services', icon: UserCheck, desc: 'Consulting, Marketing, Accounting' },
+                  { id: 'other', name: 'Other', icon: MoreHorizontal, desc: 'Other unique business types' },
+                ].map((ind) => (
+                  <div
+                    key={ind.id}
+                    onClick={() => handleInputChange('industry', ind.id)}
+                    className={`p-5 rounded-[2rem] border-2 transition-all cursor-pointer group hover:scale-[1.02] active:scale-[0.98] ${formData.industry === ind.id
+                      ? 'border-blue-600 bg-blue-600/5 dark:bg-blue-600/10 shadow-xl shadow-blue-500/10 ring-4 ring-blue-500/5'
+                      : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-blue-400/30'
+                      }`}
+                  >
+                    <div className="flex flex-col items-center text-center gap-3">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${formData.industry === ind.id ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-blue-500 group-hover:text-white'
+                        }`}>
+                        <ind.icon className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h3 className={`font-black uppercase tracking-tight text-xs ${formData.industry === ind.id ? 'text-blue-600' : 'text-slate-900 dark:text-white'}`}>{ind.name}</h3>
+                        <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 leading-relaxed opacity-70">{ind.desc}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Business Info */}
+          {currentStep === 3 && (
             <div className="space-y-6 animate-fadeIn">
               <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
                 <Building2 className="w-6 h-6 text-blue-600" />
@@ -551,8 +627,8 @@ export default function Page() {
             </div>
           )}
 
-          {/* Step 3: AI Config */}
-          {currentStep === 3 && (
+          {/* Step 4: AI Config */}
+          {currentStep === 4 && (
             <div className="space-y-6 animate-fadeIn">
               <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
                 <Volume2 className="w-6 h-6 text-blue-600" />
@@ -640,7 +716,7 @@ export default function Page() {
             </div>
           )}
 
-          {currentStep === 4 && (
+          {currentStep === 5 && (
             <div className="space-y-6">
               {/* Weekly Schedule */}
               <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
@@ -822,7 +898,7 @@ export default function Page() {
             </div>
           )}
 
-          {currentStep === 5 && (
+          {currentStep === 6 && (
             <div className="space-y-6">
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Active Services</h2>
@@ -918,8 +994,8 @@ export default function Page() {
               </div>
             </div>
           )}
-          {/* Step 6: Phone Setup */}
-          {currentStep === 6 && (
+          {/* Step 7: Phone Setup */}
+          {currentStep === 7 && (
             <div className="space-y-6 animate-fadeIn">
               <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
                 <Globe className="w-6 h-6 text-blue-600" />
@@ -1039,7 +1115,7 @@ export default function Page() {
 
         {/* Improved Step Legend in Footer */}
         <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-600 mt-10">
-          &copy; 2026 KEHi AI Intelligence Systems • Step {currentStep} of 6
+          &copy; 2026 KEHi AI Intelligence Systems • Step {currentStep} of {steps.length}
         </p>
 
         {/* Login Link */}
