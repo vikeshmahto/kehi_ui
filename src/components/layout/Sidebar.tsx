@@ -155,7 +155,7 @@ const navigationByRole: Record<string, NavGroup[]> = {
       groupName: 'OPERATIONS',
       icon: Settings,
       items: [
-        { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
+        // { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
         {
           name: 'Templates',
           href: '/dashboard/templates',
