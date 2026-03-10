@@ -98,7 +98,7 @@ const categories: Category[] = [
             <ol>
               <li>Go to <strong>Dashboard → Profile</strong>.</li>
               <li>Enter your business name, address, phone number, and email.</li>
-              <li>Upload your business logo.</li>
+              {/* <li>Upload your business logo.</li> */}
               <li>Set your timezone.</li>
               <li>Click <strong>Save Changes</strong>.</li>
             </ol>
@@ -115,7 +115,7 @@ const categories: Category[] = [
             <br />
             <p><strong>Steps:</strong></p>
             <ol>
-              <li>Go to <strong>Dashboard → Services</strong>.</li>
+              <li>Go to <strong>Dashboard → Profile → Services</strong>.</li>
               <li>Click <strong>Add New Service</strong>.</li>
               <li>Enter service name, duration, and price.</li>
               <li>Assign to a department or staff member if needed.</li>
@@ -153,9 +153,9 @@ const categories: Category[] = [
             <p><strong>Steps:</strong></p>
             <ol>
               <li>Go to <strong>Dashboard → Schedule</strong>.</li>
-              <li>Toggle each day ON or OFF.</li>
+              {/* <li>Toggle each day ON or OFF.</li> */}
               <li>Set the start and end time for each active day.</li>
-              <li>Add any recurring breaks (e.g., lunch 12pm–1pm).</li>
+              {/* <li>Add any recurring breaks (e.g., lunch 12pm–1pm).</li> */}
               <li>Save the schedule.</li>
             </ol>
             <br />
@@ -200,7 +200,7 @@ const categories: Category[] = [
               <li>Go to <strong>Dashboard → Appointments</strong>.</li>
               <li>Use filters to search by date, status, or client name.</li>
               <li>Click any appointment to view full details.</li>
-              <li>Use the action buttons to Confirm, Reschedule, or Cancel.</li>
+              <li>Use the action buttons to Confirm or Cancel.</li>
             </ol>
           </div>
         ),
@@ -213,7 +213,7 @@ const categories: Category[] = [
             <br />
             <p><strong>To purchase credits:</strong></p>
             <ol>
-              <li>Go to <strong>Dashboard → Credits</strong>.</li>
+              <li>Go to <strong>Dashboard → Credits & Billing</strong>.</li>
               <li>Choose a credit package.</li>
               <li>Review the total cost including applicable taxes.</li>
               <li>Confirm with your saved payment method.</li>
@@ -268,7 +268,7 @@ const categories: Category[] = [
             <br />
             <p><strong>Steps:</strong></p>
             <ol>
-              <li>Go to <strong>Dashboard → Services</strong> and open the service.</li>
+              <li>Go to <strong>Dashboard → Business Profile → Services</strong> and open the service.</li>
               <li>Find the <strong>Intake Form</strong> field.</li>
               <li>Select the form from the dropdown list.</li>
               <li>Save the service.</li>
@@ -322,14 +322,14 @@ const categories: Category[] = [
         q: "How do email notifications work?",
         a: (
           <div>
-            <p>The system sends automated emails to clients at key moments: booking confirmations, reminders (24-hour and 1-hour), cancellations, and follow-ups. Emails are sent via <strong>SendGrid</strong> using your configured sender address.</p>
+            <p>The system automatically emails clients for bookings, reminders, and cancellations. We use a service called <strong>SendGrid</strong> to send out these emails.</p>
             <br />
-            <p><strong>To enable email notifications:</strong></p>
+            <p><strong>To turn on emails:</strong></p>
             <ol>
-              <li>Go to <strong>Dashboard → Integrations</strong> and connect your SendGrid account.</li>
-              <li>Verify your sending domain in SendGrid.</li>
-              <li>Go to <strong>Dashboard → Templates</strong> and create or edit email templates.</li>
-              <li>Go to <strong>Dashboard → Flows</strong> and activate the desired email automations.</li>
+              <li>Go to <strong>Dashboard → Integrations</strong> and link your SendGrid account.</li>
+              <li>Verify your email domain on SendGrid.</li>
+              <li>Go to <strong>Dashboard → Templates</strong> to write your emails.</li>
+              {/* <li>Go to <strong>Dashboard → Flows</strong> to turn on auto-emails.</li> */}
             </ol>
           </div>
         ),
@@ -338,14 +338,14 @@ const categories: Category[] = [
         q: "Why are my emails not being sent?",
         a: (
           <div>
-            <p>If emails are not reaching clients, check these common causes:</p>
+            <p>If emails are not sending, check these common issues:</p>
             <ol>
-              <li><strong>SendGrid not connected</strong> — Go to Integrations and verify the SendGrid API key is entered correctly.</li>
-              <li><strong>Sender domain not verified</strong> — Log into your SendGrid account and verify your sending domain (DNS records must be added).</li>
-              <li><strong>Email template inactive</strong> — Go to Templates → Email and ensure the template is active.</li>
-              <li><strong>Automation flow disabled</strong> — Go to Flows and check that the relevant trigger (e.g., "Booking Confirmed") has an active email action linked.</li>
-              <li><strong>Client email missing</strong> — Check the appointment record to confirm the client has a valid email address.</li>
-              <li><strong>Insufficient credits</strong> — Check your credit balance; some email actions consume credits.</li>
+              <li><strong>SendGrid not connected</strong> — Make sure your SendGrid account is linked in the Integrations tab.</li>
+              <li><strong>Domain not verified</strong> — Check your SendGrid account to ensure your email domain is approved.</li>
+              <li><strong>Template off</strong> — Make sure your email templates are turned on in Dashboard → Templates.</li>
+              <li><strong>Automations off</strong> — Check your settings in Dashboard → Flows to ensure emails are triggered to send.</li>
+              <li><strong>Missing email</strong> — Check if the client gave a real email address when they booked.</li>
+              <li><strong>No credits</strong> — Make sure you have enough credits in your account to send emails.</li>
             </ol>
           </div>
         ),
@@ -358,13 +358,13 @@ const categories: Category[] = [
             <ol>
               <li>Go to <strong>Dashboard → Templates</strong>.</li>
               <li>Click the <strong>Email</strong> tab.</li>
-              <li>Click <strong>New Template</strong> or select an existing one to edit.</li>
-              <li>Set the Subject line and compose the body using the rich text editor.</li>
-              <li>Insert dynamic variables like <code>{"{{client_name}}"}</code>, <code>{"{{appointment_date}}"}</code>, <code>{"{{intake_form_url}}"}</code>.</li>
+              <li>Click <strong>New Template</strong> or click on an old one to edit.</li>
+              <li>Write your Subject line and email message.</li>
+              <li>Use tags like <code>{"{{client_name}}"}</code> to auto-fill client details.</li>
               <li>Click <strong>Save</strong>.</li>
             </ol>
             <br />
-            <p><em>Example template subject: "Your appointment is confirmed, {"{{client_name}}"}!"</em></p>
+            <p><em>Example subject: "Your appointment is confirmed, {"{{client_name}}"}!"</em></p>
           </div>
         ),
       },
@@ -495,13 +495,13 @@ const categories: Category[] = [
             <br />
             <p><strong>Steps:</strong></p>
             <ol>
-              <li>Go to <strong>Dashboard → Knowledge</strong>.</li>
-              <li>Click <strong>Add Entry</strong>.</li>
-              <li>Enter a question and detailed answer.</li>
-              <li>Save. The AI will begin using it immediately.</li>
+              <li>Go to <strong>Dashboard → Knowledge Base</strong>.</li>
+              <li>To scrape information from your website, click <strong>Import Website</strong> to crawl up to 15 pages.</li>
+              <li>To provide manuals or specific FAQs, click <strong>Upload Documents</strong> and select PDF or TXT files.</li>
+              <li>The AI will learn from these sources to assist your callers.</li>
             </ol>
             <br />
-            <p><em>Example: Q: "Is there parking available?" A: "Yes, we have free parking in our lot on the north side of the building."</em></p>
+            <p><em>Best Practices: Crawl your website to auto-learn services, upload detailed PDFs for specific questions, and keep uploaded documents under 10MB.</em></p>
           </div>
         ),
       },
@@ -516,46 +516,38 @@ const categories: Category[] = [
         q: "What integrations are available?",
         a: (
           <div>
-            <p>KEHi AI Secretary integrates with the following services:</p>
+            <p>You can connect external calendar tools to sync your availability and appointments:</p>
             <ul>
-              <li><strong>Twilio</strong> — Phone calls and SMS messaging</li>
-              <li><strong>SendGrid</strong> — Email delivery</li>
-              <li><strong>Stripe</strong> — Payment processing and credit purchases</li>
-              <li><strong>Vapi</strong> — AI voice assistant engine</li>
-              <li><strong>n8n</strong> — Advanced workflow automations</li>
-              <li><strong>Google Calendar</strong> — Appointment syncing (if configured)</li>
+              <li><strong>Google Calendar</strong> — Sync appointments & availability</li>
+              <li><strong>Microsoft Outlook</strong> — Sync Office 365 appointments</li>
             </ul>
           </div>
         ),
       },
       {
-        q: "How do I connect Twilio?",
+        q: "How do I connect Google Calendar?",
         a: (
           <div>
             <p><strong>Steps:</strong></p>
             <ol>
-              <li>Log in to your <a href="https://www.twilio.com" target="_blank" rel="noreferrer" style={{ color: "#6366f1" }}>Twilio account</a>.</li>
-              <li>Copy your <strong>Account SID</strong> and <strong>Auth Token</strong> from the Twilio Console.</li>
-              <li>In KEHi, go to <strong>Dashboard → Integrations</strong>.</li>
-              <li>Paste the credentials into the Twilio fields.</li>
-              <li>Select or purchase a Twilio phone number.</li>
-              <li>Click <strong>Save & Verify</strong>.</li>
+              <li>Go to <strong>Dashboard → Integrations</strong>.</li>
+              <li>Under the Google Calendar section, click <strong>Connect</strong>.</li>
+              <li>Sign in with your Google account and grant the necessary permissions.</li>
+              <li>Your appointments and availability will now sync automatically.</li>
             </ol>
           </div>
         ),
       },
       {
-        q: "How do I connect SendGrid for email?",
+        q: "How do I connect Microsoft Outlook?",
         a: (
           <div>
             <p><strong>Steps:</strong></p>
             <ol>
-              <li>Log in to your <a href="https://app.sendgrid.com" target="_blank" rel="noreferrer" style={{ color: "#6366f1" }}>SendGrid account</a>.</li>
-              <li>Go to Settings → API Keys → Create API Key (Full Access).</li>
-              <li>Copy the API key.</li>
-              <li>In KEHi, go to <strong>Dashboard → Integrations</strong>.</li>
-              <li>Paste the key into the SendGrid field and enter your sender email.</li>
-              <li>Verify your sender identity inside SendGrid (check DNS settings).</li>
+              <li>Go to <strong>Dashboard → Integrations</strong>.</li>
+              <li>Under the Microsoft Outlook section, click <strong>Connect</strong>.</li>
+              <li>Sign in with your Microsoft/Office 365 account and grant the necessary permissions.</li>
+              <li>Your Office 365 appointments will now sync automatically.</li>
             </ol>
           </div>
         ),
@@ -592,8 +584,8 @@ const categories: Category[] = [
           <div>
             <p><strong>Steps:</strong></p>
             <ol>
-              <li>Go to <strong>Dashboard → Profile</strong> (or Settings, depending on your plan).</li>
-              <li>Scroll to the bottom and find the <strong>Danger Zone</strong> section.</li>
+              <li>Go to <strong>Dashboard → Agency Setup </strong> (or Settings, depending on your plan).</li>
+              {/* <li>Scroll to the bottom and find the <strong>Danger Zone</strong> section.</li> */}
               <li>Click <strong>Master Reset</strong>.</li>
               <li>Read the warning carefully and type your confirmation phrase.</li>
               <li>Click <strong>Confirm Reset</strong>.</li>
@@ -713,8 +705,8 @@ const categories: Category[] = [
             <p>Our support team is available to assist you. Here are the ways to reach us:</p>
             <ul>
               <li><strong>Email:</strong> support@kehi.ai</li>
-              <li><strong>Live Chat:</strong> Click the chat bubble in the bottom-right corner of the dashboard.</li>
-              <li><strong>Support Ticket:</strong> Submit a detailed ticket at <em>Dashboard → Help → Submit a Ticket</em>.</li>
+              {/* <li><strong>Live Chat:</strong> Click the chat bubble in the bottom-right corner of the dashboard.</li>
+              <li><strong>Support Ticket:</strong> Submit a detailed ticket at <em>Dashboard → Help → Submit a Ticket</em>.</li> */}
             </ul>
             <br />
             <p><strong>Support hours:</strong> Monday – Friday, 9:00 AM – 6:00 PM (EST).</p>
