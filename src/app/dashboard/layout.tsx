@@ -28,24 +28,44 @@ export default function DashboardLayout({
       if (!token || !businessInfo || !role) {
         // Not authenticated, redirect to login
         router.push('/login');
-      } else {
-        setIsAuthenticated(true);
-        setUserRole(role);
-
-        // Role-based dashboard redirects
-        if (pathname === '/dashboard') {
-          if (role === 'owner') {
-            router.push('/dashboard/owner-page');
-          } else if (role === 'staff') {
-            router.push('/dashboard/staff-dashboard');
-          }
-          // Agent stays at /dashboard
-        }
-
-        // Store role in cookie for middleware
-        document.cookie = `user_role=${role}; path=/; max-age=86400`;
-        document.cookie = `auth_token=${token}; path=/; max-age=86400`;
+        return;
       }
+
+      setIsAuthenticated(true);
+      setUserRole(role);
+
+      // ── Post-Reset Setup Guard ──────────────────────────────────────────────
+      // Check the session flag (set by master-reset page or login handler).
+      // IMPORTANT: never re-write localStorage here — that creates a redirect loop.
+      const postResetFlag = localStorage.getItem('post_reset') === 'true';
+      let setupRequiredFromDB = false;
+      try {
+        const biz = JSON.parse(businessInfo);
+        // Only trust the DB flag if the session flag is already set,
+        // OR if the DB flag is true AND post_reset is not already cleared.
+        setupRequiredFromDB = biz.setup_required === true && postResetFlag;
+      } catch (_) { }
+
+      const needsSetup = postResetFlag || setupRequiredFromDB;
+
+      if (needsSetup && pathname !== '/dashboard/profile') {
+        router.push('/dashboard/profile');
+        return;
+      }
+
+      // Role-based dashboard redirects (only when setup is complete)
+      if (!needsSetup && pathname === '/dashboard') {
+        if (role === 'owner') {
+          router.push('/dashboard/owner-page');
+        } else if (role === 'staff') {
+          router.push('/dashboard/staff-dashboard');
+        }
+      }
+
+      // Store role in cookie for middleware
+      document.cookie = `user_role=${role}; path=/; max-age=86400`;
+      document.cookie = `auth_token=${token}; path=/; max-age=86400`;
+
     }
   }, [router, pathname]);
 

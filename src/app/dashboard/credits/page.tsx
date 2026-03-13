@@ -142,10 +142,10 @@ export default function CreditsPage() {
       ]);
       setTotalPaid(balRes.data.total_paid || 0);
 
-      const realBalance = (balRes.data.total_paid || 0) - (usageRes.data.summary.total_estimated_cost || 0);
+      const realBalance = (balRes.data.total_paid || 0) - (usageRes.data.summary?.total_estimated_cost || 0);
       setRawBalance(realBalance);
 
-      setTier(balRes.data.tier || usageRes.data.summary.components.subscription.tier || 'tier1');
+      setTier(balRes.data.tier || usageRes.data.summary?.components?.subscription?.tier || 'tier1');
       setTransactions(transRes.data.transactions);
       setUsageData(usageRes.data);
 
@@ -307,18 +307,18 @@ export default function CreditsPage() {
                   <div className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
                     <div>
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">AI Communication</p>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">{usageData.usage.calls_total} successful units</p>
+                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">{usageData.usage?.calls_total || 0} successful units</p>
                     </div>
-                    <p className="font-mono font-bold">{(usageData.summary.components.calls.cost * DOLLAR_TO_CREDIT).toFixed(0)}</p>
+                    <p className="font-mono font-bold">{((usageData.summary?.components?.calls?.cost || 0) * DOLLAR_TO_CREDIT).toFixed(0)}</p>
                   </div>
 
                   {/* Active Phone Lines */}
                   <div className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
                     <div>
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Active Phone Services</p>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">{usageData.usage.locations} active lines</p>
+                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">{usageData.usage?.locations || 0} active lines</p>
                     </div>
-                    <p className="font-mono font-bold">{(usageData.summary.components.locations.total * DOLLAR_TO_CREDIT).toFixed(0)}</p>
+                    <p className="font-mono font-bold">{((usageData.summary?.components?.locations?.total || 0) * DOLLAR_TO_CREDIT).toFixed(0)}</p>
                   </div>
 
                   {/* Automated Tasks */}
@@ -327,7 +327,7 @@ export default function CreditsPage() {
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Automated Follow-ups</p>
                       <p className="text-[10px] text-slate-500 uppercase tracking-widest">System automations</p>
                     </div>
-                    <p className="font-mono font-bold">{(usageData.summary.components.automation.cost * DOLLAR_TO_CREDIT).toFixed(0)}</p>
+                    <p className="font-mono font-bold">{((usageData.summary?.components?.automation?.cost || 0) * DOLLAR_TO_CREDIT).toFixed(0)}</p>
                   </div>
                 </div>
               </div>
@@ -340,7 +340,7 @@ export default function CreditsPage() {
                 <div className="relative z-10 w-full space-y-3 sm:space-y-4 text-center">
                   <p className="text-slate-400 text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Total Lifetime Usage</p>
                   <p className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400">
-                    {Math.floor(usageData.summary.total_estimated_cost * DOLLAR_TO_CREDIT).toLocaleString()}
+                    {Math.floor((usageData.summary?.total_estimated_cost || 0) * DOLLAR_TO_CREDIT).toLocaleString()}
                   </p>
                   <div className="flex justify-center gap-4 text-xs font-bold text-slate-500 uppercase tracking-tighter">
                     <div className="flex flex-col">
@@ -349,7 +349,7 @@ export default function CreditsPage() {
                     </div>
                     <div className="w-px bg-slate-800 h-8 self-center" />
                     <div className="flex flex-col">
-                      <span className="text-white text-base">{(usageData.summary.total_estimated_cost * DOLLAR_TO_CREDIT).toLocaleString()}</span>
+                      <span className="text-white text-base">{((usageData.summary?.total_estimated_cost || 0) * DOLLAR_TO_CREDIT).toLocaleString()}</span>
                       <span>Total Consumed</span>
                     </div>
                   </div>

@@ -102,11 +102,21 @@ function LoginForm() {
           localStorage.setItem('user_info', JSON.stringify(response.user))
         }
 
+        // ── Post-Reset Guard ──────────────────────────────────────────────────
+        // If the business was master-reset, setup_required is TRUE in the DB.
+        // Route to profile setup before allowing dashboard access.
+        if (normalizedBusiness.setup_required === true) {
+          localStorage.setItem('post_reset', 'true')
+          router.push('/dashboard/profile')
+          return
+        }
+
         if (response.role === 'owner') {
           router.push('/dashboard/owner-page/')
         } else {
           router.push('/dashboard')
         }
+
       } else {
         throw new Error('No token received from server')
       }

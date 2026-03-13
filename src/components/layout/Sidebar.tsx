@@ -44,7 +44,6 @@ import {
   HelpCircle,
 } from 'lucide-react'
 import { useTheme } from '@/components/ThemeProvider'
-import MasterResetModal from '@/components/modals/MasterResetModal'
 
 interface NavItem {
   name: string
@@ -225,10 +224,9 @@ const navigationByRole: Record<string, NavGroup[]> = {
         { name: 'Holidays', href: '/dashboard/holidays', icon: CalendarDays },
         {
           name: 'Master Reset',
-          href: '#',
+          href: '/dashboard/master-reset',
           icon: AlertTriangle,
           iconColor: 'text-red-500',
-          isModal: 'master-reset',
         },
       ],
     },
@@ -301,7 +299,6 @@ export default function Sidebar() {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
     {}
   )
-  const [isMasterResetOpen, setIsMasterResetOpen] = useState(false)
 
   // Load business info and user role from localStorage
   useEffect(() => {
@@ -458,10 +455,6 @@ export default function Sidebar() {
                             key={item.name}
                             href={item.href}
                             onClick={(e) => {
-                              if (item.isModal === 'master-reset') {
-                                e.preventDefault()
-                                setIsMasterResetOpen(true)
-                              }
                               setMobileMenuOpen(false)
                             }}
                             style={{
@@ -531,14 +524,6 @@ export default function Sidebar() {
         />
       )}
 
-      <MasterResetModal
-        isOpen={isMasterResetOpen}
-        onClose={() => setIsMasterResetOpen(false)}
-        onConfirm={() => {
-          console.log('Master reset confirmed')
-          setIsMasterResetOpen(false)
-        }}
-      />
     </>
   )
 }
