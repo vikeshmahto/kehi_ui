@@ -256,6 +256,7 @@ export interface Business {
   phone?: string
   website?: string
   logo_url?: string
+  industry?: string
   address?: {
     street: string
     city: string
@@ -357,6 +358,11 @@ export const authService = {
     business: Business | null
   }> {
     const response = await apiClient.get('/auth/me')
+    return response.data
+  },
+
+  async checkEmail(email: string): Promise<{ exists: boolean }> {
+    const response = await apiClient.post('/auth/check-email', { email })
     return response.data
   },
 
@@ -650,6 +656,22 @@ export const ringGroupService = {
   },
   async delete(id: string) {
     const response = await apiClient.delete(`/ring-groups/${id}`)
+    return response.data
+  },
+}
+
+export const masterResetService = {
+  async reset(
+    businessId: string,
+    password: string
+  ): Promise<{ success: boolean; message: string }> {
+    const response = await apiClient.post(
+      `/businesses/${businessId}/master-reset`,
+      {
+        confirm: true,
+        password,
+      }
+    )
     return response.data
   },
 }

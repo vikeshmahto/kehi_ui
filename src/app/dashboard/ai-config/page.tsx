@@ -6,10 +6,10 @@ import { Phone, Save, Volume2, Play, Loader2, CheckCircle, ArrowLeft, Mic2, Spar
 import { aiConfigService } from '@/lib/api';
 
 const AVAILABLE_VOICES = [
-  { id: 'jennifer', name: 'Jennifer', provider: 'playht', gender: 'female', description: 'Professional, Warm' },
-  { id: 'michael', name: 'Michael', provider: 'playht', gender: 'male', description: 'Trustworthy, Clear' },
-  { id: 'sarah', name: 'Sarah', provider: 'playht', gender: 'female', description: 'Friendly, Energetic' },
-  { id: 'david', name: 'David', provider: 'playht', gender: 'male', description: 'Calm, Authoritative' },
+  { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Jennifer', provider: '11labs', gender: 'female', description: 'Professional, Warm', previewUrl: 'https://storage.googleapis.com/eleven-public-prod/previews/EXAVITQu4vr4xnSDxMaL.mp3' },
+  { id: '21m00Tcm4TlvDq8ikWAM', name: 'Michael', provider: '11labs', gender: 'male', description: 'Trustworthy, Clear', previewUrl: 'https://storage.googleapis.com/eleven-public-prod/previews/21m00Tcm4TlvDq8ikWAM.mp3' },
+  { id: 'AZnzlk1XhxP2963n7uYS', name: 'Sarah', provider: '11labs', gender: 'female', description: 'Friendly, Energetic', previewUrl: 'https://storage.googleapis.com/eleven-public-prod/previews/AZnzlk1XhxP2963n7uYS.mp3' },
+  { id: 't0jbNlBVZ17f02VDIeMI', name: 'David', provider: '11labs', gender: 'male', description: 'Calm, Authoritative', previewUrl: 'https://storage.googleapis.com/eleven-public-prod/previews/t0jbNlBVZ17f02VDIeMI.mp3' },
 ];
 
 export default function AIConfigPage() {
@@ -20,6 +20,7 @@ export default function AIConfigPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null);
+  const [audioItem, setAudioItem] = useState<HTMLAudioElement | null>(null);
 
   const [config, setConfig] = useState({
     welcomeGreeting: '',
@@ -28,8 +29,8 @@ export default function AIConfigPage() {
     tone: 'professional',
     pacing: 'medium',
     formality: 'balanced',
-    voiceId: 'jennifer',
-    voiceProvider: 'playht',
+    voiceId: 'EXAVITQu4vr4xnSDxMaL',
+    voiceProvider: '11labs',
     businessNamePronunciation: '',
     doctorNamesPronunciation: '',
     customTerms: '',
@@ -61,6 +62,12 @@ export default function AIConfigPage() {
           const pronunciation = data.pronunciation || data.pronunciations || {};
           const deptGreetings = data.department_greetings || data.departmentGreetings || {};
 
+          let loadedVoiceId = voice.voice_id || data.voice_id || 'EXAVITQu4vr4xnSDxMaL';
+          if (loadedVoiceId === 'jennifer') loadedVoiceId = 'EXAVITQu4vr4xnSDxMaL';
+          if (loadedVoiceId === 'michael') loadedVoiceId = '21m00Tcm4TlvDq8ikWAM';
+          if (loadedVoiceId === 'sarah') loadedVoiceId = 'AZnzlk1XhxP2963n7uYS';
+          if (loadedVoiceId === 'david') loadedVoiceId = 't0jbNlBVZ17f02VDIeMI';
+
           setConfig({
             welcomeGreeting: greetings.welcome || greetings.welcome_greeting || data.welcome_greeting || '',
             afterHoursGreeting: greetings.after_hours || data.after_hours_greeting || '',
@@ -68,8 +75,8 @@ export default function AIConfigPage() {
             tone: persona.tone || data.tone || 'professional',
             pacing: persona.pacing || data.pacing || 'medium',
             formality: persona.formality || data.formality || 'balanced',
-            voiceId: voice.voice_id || data.voice_id || 'jennifer',
-            voiceProvider: voice.provider || 'playht',
+            voiceId: loadedVoiceId,
+            voiceProvider: '11labs',
             businessNamePronunciation: pronunciation.business_name || data.business_name_pronunciation || '',
             doctorNamesPronunciation: pronunciation.doctor_names || data.doctor_names_pronunciation || '',
             customTerms: pronunciation.custom_terms || pronunciation.customTerms || data.custom_terms || '',
@@ -104,11 +111,25 @@ export default function AIConfigPage() {
   };
 
   const handlePlayVoice = (voiceId: string) => {
+    const voice = AVAILABLE_VOICES.find(v => v.id === voiceId);
+    if (!voice) return;
+
     if (isPlayingVoice === voiceId) {
+      if (audioItem) {
+        audioItem.pause();
+        audioItem.currentTime = 0;
+      }
       setIsPlayingVoice(null);
     } else {
+      if (audioItem) {
+        audioItem.pause();
+        audioItem.currentTime = 0;
+      }
+      const newAudio = new Audio(voice.previewUrl);
+      setAudioItem(newAudio);
       setIsPlayingVoice(voiceId);
-      setTimeout(() => setIsPlayingVoice(null), 3000);
+      newAudio.play();
+      newAudio.onended = () => setIsPlayingVoice(null);
     }
   };
 
@@ -136,7 +157,7 @@ export default function AIConfigPage() {
         voice: {
           voice_id: config.voiceId,
           provider: config.voiceProvider,
-        } as any,
+        },
         pronunciation: {
           business_name: config.businessNamePronunciation,
           doctor_names: config.doctorNamesPronunciation,
@@ -147,7 +168,7 @@ export default function AIConfigPage() {
           billing: config.departmentGreetings.billing,
           appointments: config.departmentGreetings.appointments,
         },
-      });
+      } as any);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: any) {
