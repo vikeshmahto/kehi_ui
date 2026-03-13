@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, Mail, HelpCircle, FileText, Zap, Clock, ChevronDown, ExternalLink } from "lucide-react";
+import { Search, Mail, HelpCircle, FileText, Zap, Clock, ChevronDown, ExternalLink, Phone } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface FAQ {
@@ -704,7 +704,8 @@ const categories: Category[] = [
           <div>
             <p>Our support team is available to assist you. Here are the ways to reach us:</p>
             <ul>
-              <li><strong>Email:</strong> support@kehi.ai</li>
+              <li><strong>Email:</strong> Julian@kehi.ai</li>
+              <li><strong>Phone:</strong> +16122673811</li>
               {/* <li><strong>Live Chat:</strong> Click the chat bubble in the bottom-right corner of the dashboard.</li>
               <li><strong>Support Ticket:</strong> Submit a detailed ticket at <em>Dashboard → Help → Submit a Ticket</em>.</li> */}
             </ul>
@@ -939,9 +940,10 @@ export default function HelpCenterPage() {
                   View Support Policy
                 </button>
               </div>
-              <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 pt-10 border-t border-slate-100 dark:border-slate-800">
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-4 gap-6 pt-10 border-t border-slate-100 dark:border-slate-800">
                 {[
-                  { icon: Mail, text: "support@kehi.ai", sub: "Priority Email" },
+                  { icon: Mail, text: "Julian@kehi.ai", sub: "Priority Email" },
+                  { icon: Phone, text: "+16122673811", sub: "Contact Number" },
                   { icon: Clock, text: "9am – 6pm EST", sub: "Business Hours" },
                   { icon: Zap, text: "< 2h Response", sub: "Average Wait" }
                 ].map((item, idx) => (
