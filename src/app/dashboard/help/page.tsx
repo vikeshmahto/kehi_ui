@@ -704,9 +704,9 @@ const categories: Category[] = [
           <div>
             <p>Our support team is available to assist you. Here are the ways to reach us:</p>
             <ul>
-              <li><strong>Email:</strong> support@kehi.ai</li>
-              {/* <li><strong>Live Chat:</strong> Click the chat bubble in the bottom-right corner of the dashboard.</li>
-              <li><strong>Support Ticket:</strong> Submit a detailed ticket at <em>Dashboard → Help → Submit a Ticket</em>.</li> */}
+              <li><strong>Contact name:</strong> Julian Morris</li>
+              <li><strong>Contact email address:</strong> Julian@kehi.ai</li>
+              <li><strong>Contact phone number:</strong> +16122673811</li>
             </ul>
             <br />
             <p><strong>Support hours:</strong> Monday – Friday, 9:00 AM – 6:00 PM (EST).</p>
@@ -772,7 +772,7 @@ export default function HelpCenterPage() {
 
         <div className="relative z-10 max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 mb-4 animate-fadeIn">
-            <img src="/KEHi%2C%20Logo%20(1).png" alt="KEHi Logo" className="h-6 md:h-7 w-auto object-contain" />
+            <img src="/logo kehi.png" alt="KEHi Logo" className="h-6 md:h-7 w-auto object-contain" />
             <div className="h-4 w-px bg-white/20 mx-1"></div>
             <span className="text-[9px] md:text-[10px] font-black text-white uppercase tracking-[0.2em]">Help Center</span>
           </div>
@@ -927,7 +927,7 @@ export default function HelpCenterPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <a
-                  href="mailto:support@kehi.ai"
+                  href="mailto:Julian@kehi.ai"
                   className="w-full sm:w-auto px-10 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-500/30 transition-all hover:scale-105 active:scale-95 uppercase tracking-widest text-sm"
                 >
                   Contact Support
@@ -941,7 +941,7 @@ export default function HelpCenterPage() {
               </div>
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 pt-10 border-t border-slate-100 dark:border-slate-800">
                 {[
-                  { icon: Mail, text: "support@kehi.ai", sub: "Priority Email" },
+                  { icon: Mail, text: "Julian@kehi.ai", sub: "Priority Email" },
                   { icon: Clock, text: "9am – 6pm EST", sub: "Business Hours" },
                   { icon: Zap, text: "< 2h Response", sub: "Average Wait" }
                 ].map((item, idx) => (
