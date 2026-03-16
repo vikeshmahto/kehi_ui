@@ -154,8 +154,8 @@ function LoginForm() {
       <div className="w-full max-w-md relative">
         {/* Logo/Branding */}
         <div className="text-center mb-6 sm:mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-blue-600 to-purple-600 mb-4 sm:mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
-            <Building2 className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
+          <div className="inline-flex items-center justify-center mb-4 sm:mb-6  hover:rotate-0 transition-transform duration-500">
+            <img src="/KEHi%2C%20Logo%20(1).png" alt="KEHi Logo" className="h-16 w-auto sm:h-20 object-contain drop-shadow-2xl" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
             KEHi{' '}
