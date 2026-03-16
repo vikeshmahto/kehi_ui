@@ -380,7 +380,7 @@ export default function AIConfigPage() {
               </div>
 
               {/* Department-Specific Greetings */}
-              <div className="pt-6 border-t border-slate-200 dark:border-slate-800/50">
+              {/* <div className="pt-6 border-t border-slate-200 dark:border-slate-800/50">
                 <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight mb-6 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                   Department-Specific
@@ -414,7 +414,7 @@ export default function AIConfigPage() {
                     />
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

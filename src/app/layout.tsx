@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   description: "Book, manage, and never miss your appointments with our AI-powered secretary",
   manifest: "/manifest.json",
   icons: {
-    icon: "/KEHi, Logo.png",
-    apple: "/KEHi, Logo.png",
+    icon: "/logo kehi.png",
+    apple: "/logo kehi.png",
   },
   appleWebApp: {
     capable: true,
@@ -34,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/KEHi%2C%20Logo%20(1).png" type="image/png" />
+        <link rel="icon" href="/logo%20kehi.png" type="image/png" />
         <meta name="theme-color" content="#2563eb" />
       </head>
       <body suppressHydrationWarning={true} className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
