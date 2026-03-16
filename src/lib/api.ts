@@ -589,6 +589,10 @@ export const dashboardService = {
     return apiClient.patch(`/appointments/${id}/status`, { status })
   },
 
+  async deleteAppointment(id: string) {
+    return apiClient.delete(`/appointments/${id}`)
+  },
+
   async syncCalls(businessId: string, hours: number = 24) {
     const response = await apiClient.post(
       `/businesses/${businessId}/calls/sync`,
