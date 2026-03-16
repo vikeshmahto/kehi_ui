@@ -445,6 +445,33 @@ export default function TemplatesPage() {
                     ))}
                   </div>
                 )}
+
+                {/* Variable Legend */}
+                <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <p className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-3">Variable Legend</p>
+                  <div className="flex flex-wrap gap-x-6 gap-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Client Name</span>
+                      <span className="text-blue-500 font-mono text-xs">→</span>
+                      <code className="px-2 py-0.5 bg-blue-500/10 text-blue-500 rounded font-bold text-xs">{"{{client_name}}"}</code>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Business Name</span>
+                      <span className="text-blue-500 font-mono text-xs">→</span>
+                      <code className="px-2 py-0.5 bg-blue-500/10 text-blue-500 rounded font-bold text-xs">{"{{business_name}}"}</code>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Address</span>
+                      <span className="text-blue-500 font-mono text-xs">→</span>
+                      <code className="px-2 py-0.5 bg-blue-500/10 text-blue-500 rounded font-bold text-xs">{"{{address}}"}</code>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Appointment Time</span>
+                      <span className="text-blue-500 font-mono text-xs">→</span>
+                      <code className="px-2 py-0.5 bg-blue-500/10 text-blue-500 rounded font-bold text-xs">{"{{appointment_time}}"}</code>
+                    </div>
+                  </div>
+                </div>
               </div>
 
 

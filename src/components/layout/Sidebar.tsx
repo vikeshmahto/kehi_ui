@@ -108,13 +108,6 @@ const navigationByRole: Record<string, NavGroup[]> = {
         },
       ],
     },
-    {
-      groupName: 'SUPPORT',
-      icon: HelpCircle,
-      items: [
-        { name: 'Help Center', href: '/dashboard/help', icon: HelpCircle },
-      ],
-    },
   ],
   agent: [
     {
@@ -170,12 +163,12 @@ const navigationByRole: Record<string, NavGroup[]> = {
       groupName: 'AI & FORMS',
       icon: Mic,
       items: [
-        {
-          name: 'Knowledge Base',
-          href: '/dashboard/knowledge',
-          icon: BookOpen,
-        },
-        { name: 'Intake Forms', href: '/dashboard/forms', icon: FileText },
+        // {
+        //   name: 'Knowledge Base',
+        //   href: '/dashboard/knowledge',
+        //   icon: BookOpen,
+        // },
+        { name: ' Forms', href: '/dashboard/forms', icon: FileText },
         { name: 'Consent', href: '/dashboard/consent', icon: FileCheck },
         { name: 'Voice Persona', href: '/dashboard/voice', icon: Mic },
         {
@@ -230,13 +223,6 @@ const navigationByRole: Record<string, NavGroup[]> = {
         },
       ],
     },
-    {
-      groupName: 'SUPPORT',
-      icon: HelpCircle,
-      items: [
-        { name: 'Help Center', href: '/dashboard/help', icon: HelpCircle },
-      ],
-    },
   ],
   staff: [
     {
@@ -276,13 +262,6 @@ const navigationByRole: Record<string, NavGroup[]> = {
           icon: MessageSquare,
         },
         { name: 'Waitlist', href: '/dashboard/waitlist', icon: Clock },
-      ],
-    },
-    {
-      groupName: 'SUPPORT',
-      icon: HelpCircle,
-      items: [
-        { name: 'Help Center', href: '/dashboard/help', icon: HelpCircle },
       ],
     },
   ],
@@ -387,7 +366,7 @@ export default function Sidebar() {
           <div className={`flex flex-col items-center justify-center gap-0 lg:py-3 pt-16 pb-3 border-b ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'
             }`}>
             <div className="w-24 h-24 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
-              <img src="/KEHi%2C%20Logo%20(1).png" alt="KEHi Logo" className="w-full h-full object-contain" />
+              <img src="/logo kehi.png" alt="KEHi Logo" className="w-full h-full object-contain" />
             </div>
             <div className="text-center -mt-8">
               <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-[0.2em]">
@@ -482,7 +461,30 @@ export default function Sidebar() {
                 </div>
               </div>
             ))}
+            
+            {/* Direct Help Center Link - inside scrollable area */}
+            <div className="pt-2">
+              <Link
+                href="/dashboard/help"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${
+                  pathname.replace(/\/$/, '') === '/dashboard/help'
+                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
+                    : theme === 'dark'
+                      ? 'text-slate-400 hover:bg-slate-900/50 hover:text-white'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'
+                }`}
+              >
+                <HelpCircle className={`w-4 h-4 ${
+                  pathname.replace(/\/$/, '') === '/dashboard/help'
+                    ? 'text-white'
+                    : theme === 'dark' ? 'text-slate-500' : 'text-slate-400'
+                }`} />
+                Help Center
+              </Link>
+            </div>
           </nav>
+
 
           <div
             className={`px-4 py-6 border-t space-y-4 ${theme === 'dark' ? 'border-slate-800/50' : 'border-slate-100'

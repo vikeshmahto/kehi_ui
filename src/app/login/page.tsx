@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Building2,
   Mail,
   Lock,
   Eye,
@@ -133,7 +132,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 relative overflow-hidden transition-colors duration-300">
+    <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-0 pb-8 sm:pb-12 relative overflow-hidden transition-colors duration-300">
       {/* Theme Toggle */}
       <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-50">
         <ThemeToggle />
@@ -153,12 +152,12 @@ function LoginForm() {
 
       <div className="w-full max-w-md relative">
         {/* Logo/Branding */}
-        <div className="text-center mb-6 sm:mb-10">
-          <div className="inline-flex items-center justify-center mb-4 sm:mb-6  hover:rotate-0 transition-transform duration-500">
-            <img src="/KEHi%2C%20Logo%20(1).png" alt="KEHi Logo" className="h-16 w-auto sm:h-20 object-contain drop-shadow-2xl" />
+        <div className="text-center mt-5 mb-1 sm:mb-2">
+          <div className="inline-flex items-center justify-center w-full h-16 sm:h-12 hover:scale-105 transition-transform duration-500">
+            <img src="/logo kehi.png" alt="KEHi Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
-            KEHi{' '}
+            {' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
               Secretary
             </span>
