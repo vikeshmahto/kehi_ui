@@ -5,9 +5,10 @@ import {
   Send, MessageSquare, Phone, Clock, Plus, Trash2,
   Settings, Save, Loader2, List, Play, Pause,
   CheckCircle, ArrowRight, UserPlus, FileText, X,
-  Edit, MoreVertical, AlertTriangle, Search
+  Edit, MoreVertical, AlertTriangle, Search, ChevronDown, Check
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { getTemplates, Template } from '@/lib/templateService';
 
 interface SequenceStep {
   step_id: string;
@@ -16,6 +17,7 @@ interface SequenceStep {
   wait_time_value: number;
   wait_time_unit: string;
   content: string;
+  metadata?: any;
   vapi_assistant_id?: string;
 }
 
@@ -27,6 +29,7 @@ interface Sequence {
   step_count: string;
   active_enrollments: string;
   steps?: SequenceStep[];
+  trigger_conditions?: string[];
 }
 
 export default function FollowUpPage() {
@@ -41,9 +44,18 @@ export default function FollowUpPage() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
 
+  const [isCreateTriggerOpen, setIsCreateTriggerOpen] = useState(false);
+  const [isEditTriggerOpen, setIsEditTriggerOpen] = useState(false);
+
+  // Add Step Modal State
+  const [showAddStepModal, setShowAddStepModal] = useState(false);
+  const [stepType, setStepType] = useState<'sms' | 'call' | 'email' | 'wait'>('sms');
+  const [availableTemplates, setAvailableTemplates] = useState<Template[]>([]);
+  const [stepConfig, setStepConfig] = useState({ template_id: '', wait_time_value: 1, wait_time_unit: 'days' });
+
   // Form Data
-  const [newSequence, setNewSequence] = useState({ name: '', description: '' });
-  const [editData, setEditData] = useState({ sequence_id: '', name: '', description: '', is_active: true });
+  const [newSequence, setNewSequence] = useState({ name: '', description: '', trigger_conditions: [] as string[] });
+  const [editData, setEditData] = useState({ sequence_id: '', name: '', description: '', is_active: true, trigger_conditions: [] as string[] });
   const [enrollData, setEnrollData] = useState({ sequence_id: '', lead_id: '', lead_phone: '' });
 
   // Search State
@@ -112,7 +124,7 @@ export default function FollowUpPage() {
       const res = await apiClient.post(`/businesses/${businessId}/sequences`, newSequence);
       if (res.data.success) {
         setShowCreateModal(false);
-        setNewSequence({ name: '', description: '' });
+        setNewSequence({ name: '', description: '', trigger_conditions: [] });
         loadSequences(businessId);
         handleSelectSequence(res.data.data.sequence_id);
       }
@@ -130,7 +142,8 @@ export default function FollowUpPage() {
       const res = await apiClient.patch(`/sequences/${editData.sequence_id}`, {
         name: editData.name,
         description: editData.description,
-        is_active: editData.is_active
+        is_active: editData.is_active,
+        trigger_conditions: editData.trigger_conditions
       });
       if (res.data.success) {
         setShowEditModal(false);
@@ -192,7 +205,8 @@ export default function FollowUpPage() {
       sequence_id: seq.sequence_id,
       name: seq.name,
       description: seq.description || '',
-      is_active: seq.is_active
+      is_active: seq.is_active,
+      trigger_conditions: seq.trigger_conditions || []
     });
     setShowEditModal(true);
   };
@@ -218,21 +232,56 @@ export default function FollowUpPage() {
     }
   };
 
-  const handleAddStep = async (type: 'sms' | 'call' | 'email' | 'wait') => {
+  const openAddStepConfig = async (type: 'sms' | 'call' | 'email' | 'wait') => {
+    if (!selectedSequence) return;
+    setStepType(type);
+    setStepConfig({ template_id: '', wait_time_value: 1, wait_time_unit: 'days' });
+    setShowAddStepModal(true);
+
+    if (type !== 'wait') {
+      try {
+        const res = await getTemplates({ channel: type, limit: 100 });
+        const templateData = res?.data || res?.templates || res || [];
+        setAvailableTemplates(Array.isArray(templateData) ? templateData : []);
+        if (Array.isArray(templateData) && templateData.length > 0) {
+          setStepConfig(prev => ({ ...prev, template_id: templateData[0].id.toString() }));
+        }
+      } catch (err) {
+        console.error('Failed to load templates:', err);
+      }
+    }
+  };
+
+  const saveStepConfig = async () => {
     if (!selectedSequence) return;
     const nextOrder = (selectedSequence.steps?.length || 0) + 1;
+
+    let content = '';
+    let templateName = '';
+    if (stepType !== 'wait') {
+      const selectedTpl = availableTemplates.find(t => t.id.toString() === stepConfig.template_id);
+      if (selectedTpl) {
+        content = selectedTpl.body;
+        templateName = selectedTpl.name;
+      } else {
+        content = stepType === 'sms' ? 'Hi {{name}}, just following up!' : stepType === 'email' ? 'Hi {{name}}, just wanted to check in.' : 'Automated call script...';
+      }
+    }
+
     const newStep = {
-      type,
+      type: stepType,
       step_order: nextOrder,
-      wait_time_value: type === 'wait' ? 1 : 0,
-      wait_time_unit: 'days',
-      content: type === 'sms' ? 'Hi {{name}}, just following up!' : type === 'email' ? 'Hi {{name}}, just wanted to check in.' : '',
-      vapi_assistant_id: type === 'call' ? '' : undefined
+      wait_time_value: stepType === 'wait' ? Number(stepConfig.wait_time_value) : 0,
+      wait_time_unit: stepType === 'wait' ? stepConfig.wait_time_unit : 'days',
+      content: content,
+      template_name: templateName || undefined,
+      vapi_assistant_id: stepType === 'call' ? undefined : undefined
     };
 
     try {
       setSaving(true);
       await apiClient.post(`/sequences/${selectedSequence.sequence_id}/steps`, newStep);
+      setShowAddStepModal(false);
       handleSelectSequence(selectedSequence.sequence_id);
     } catch (err) {
       console.error('Add step error:', err);
@@ -365,7 +414,7 @@ export default function FollowUpPage() {
               <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-4">Add Step</h2>
               <div className="grid grid-cols-1 gap-3">
                 <button
-                  onClick={() => handleAddStep('sms')}
+                  onClick={() => openAddStepConfig('sms')}
                   className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900/50 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 text-slate-700 dark:text-slate-300 rounded-xl transition-all border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800"
                 >
                   <MessageSquare className="w-5 h-5 text-indigo-500" />
@@ -375,7 +424,7 @@ export default function FollowUpPage() {
                   </div>
                 </button>
                 <button
-                  onClick={() => handleAddStep('call')}
+                  onClick={() => openAddStepConfig('call')}
                   className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900/50 hover:bg-green-50 dark:hover:bg-green-900/20 text-slate-700 dark:text-slate-300 rounded-xl transition-all border border-transparent hover:border-green-200 dark:hover:border-green-800"
                 >
                   <Phone className="w-5 h-5 text-green-500" />
@@ -385,7 +434,7 @@ export default function FollowUpPage() {
                   </div>
                 </button>
                 <button
-                  onClick={() => handleAddStep('email')}
+                  onClick={() => openAddStepConfig('email')}
                   className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900/50 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-slate-700 dark:text-slate-300 rounded-xl transition-all border border-transparent hover:border-amber-200 dark:hover:border-amber-800"
                 >
                   <Send className="w-5 h-5 text-amber-500" />
@@ -395,7 +444,7 @@ export default function FollowUpPage() {
                   </div>
                 </button>
                 <button
-                  onClick={() => handleAddStep('wait')}
+                  onClick={() => openAddStepConfig('wait')}
                   className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                 >
                   <Clock className="w-5 h-5 text-slate-500" />
@@ -458,7 +507,9 @@ export default function FollowUpPage() {
                             {step.type === 'wait' ? (
                               <p className="text-sm text-slate-500">Wait {step.wait_time_value} {step.wait_time_unit}</p>
                             ) : (
-                              <p className="text-sm text-slate-500 line-clamp-1">{step.content || step.vapi_assistant_id}</p>
+                              <p className="text-sm text-slate-500 line-clamp-1">
+                                {step.metadata?.template_name ? `${step.type === 'sms' ? 'SMS' : 'Email'} - ${step.metadata.template_name}` : (step.content || step.vapi_assistant_id)}
+                              </p>
                             )}
                           </div>
                         </div>
@@ -490,20 +541,21 @@ export default function FollowUpPage() {
       {/* CREATE Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all relative">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 w-full max-w-md shadow-2xl relative max-h-[90vh] flex flex-col">
             <button
               onClick={() => setShowCreateModal(false)}
-              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+              className="absolute top-6 right-6 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-3 mb-6 pr-12">
+            <div className="flex items-center gap-3 mb-6 pr-12 shrink-0">
               <div className="p-3 bg-indigo-100 rounded-2xl text-indigo-600">
                 <Send className="w-6 h-6" />
               </div>
               <h2 className="text-2xl font-bold text-slate-800 dark:text-white">New Cadence</h2>
             </div>
-            <div className="space-y-4">
+
+            <div className="space-y-4 overflow-y-auto pr-2 custom-scrollbar">
               <div>
                 <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Sequence Name</label>
                 <input
@@ -513,6 +565,10 @@ export default function FollowUpPage() {
                   className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
                   placeholder="e.g., Post-Inquiry Nurture"
                 />
+                <p className="mt-2 text-xs text-amber-600 dark:text-amber-500 flex items-start gap-1">
+                  <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                  <span>If making this for <strong>Missed Appointments</strong>, you MUST include the word <strong>"Missed"</strong> in the name so the system can auto-trigger it.</span>
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Description (Optional)</label>
@@ -523,8 +579,60 @@ export default function FollowUpPage() {
                   placeholder="Briefly describe the goal of this cadence..."
                 />
               </div>
+
+              {/* [NEW] Add Auto-Trigger Checkboxes to CREATE Modal */}
+              <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label className="block text-sm font-bold text-slate-800 dark:text-white mb-3">Auto-Trigger Conditions</label>
+                <p className="text-xs text-slate-500 mb-4 leading-relaxed">Select when leads should be automatically enrolled into this sequence based on their call result.</p>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsCreateTriggerOpen(!isCreateTriggerOpen)}
+                    className="w-full px-4 py-3 flex items-center justify-between border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white hover:border-indigo-300 dark:hover:border-indigo-600 focus:outline-none transition-all"
+                  >
+                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      {newSequence.trigger_conditions.length > 0
+                        ? `${newSequence.trigger_conditions.length} Trigger${newSequence.trigger_conditions.length > 1 ? 's' : ''} Selected`
+                        : 'Select Trigger Conditions...'}
+                    </span>
+                    <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${isCreateTriggerOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {isCreateTriggerOpen && (
+                    <div className="absolute top-full mt-2 left-0 right-0 z-50 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-2 flex flex-col space-y-1">
+                      {['no_answer', 'busy', 'voicemail', 'failed'].map((status) => (
+                        <div
+                          key={status}
+                          onClick={() => {
+                            const current = newSequence.trigger_conditions;
+                            const isSelected = current.includes(status);
+                            if (!isSelected) {
+                              setNewSequence({ ...newSequence, trigger_conditions: [...current, status] });
+                            } else {
+                              setNewSequence({ ...newSequence, trigger_conditions: current.filter(s => s !== status) });
+                            }
+                          }}
+                          className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors group"
+                        >
+                          <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${newSequence.trigger_conditions.includes(status) ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 group-hover:border-indigo-400'}`}>
+                            {newSequence.trigger_conditions.includes(status) && <Check className="w-3.5 h-3.5" />}
+                          </div>
+                          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 capitalize">
+                            {status.replace('_', ' ')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Spacer so dropdown doesn't clip */}
+              {isCreateTriggerOpen && <div className="h-48"></div>}
             </div>
-            <div className="flex gap-3 mt-8">
+
+            <div className="flex gap-3 mt-8 pt-4 border-t border-slate-100 dark:border-slate-700/50 shrink-0">
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
@@ -546,20 +654,21 @@ export default function FollowUpPage() {
       {/* EDIT Modal */}
       {showEditModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all relative">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 w-full max-w-md shadow-2xl relative max-h-[90vh] flex flex-col">
             <button
               onClick={() => setShowEditModal(false)}
-              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+              className="absolute top-6 right-6 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-3 mb-6 pr-12">
+            <div className="flex items-center gap-3 mb-6 pr-12 shrink-0">
               <div className="p-3 bg-blue-100 rounded-2xl text-blue-600">
                 <Settings className="w-6 h-6" />
               </div>
               <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Edit Cadence</h2>
             </div>
-            <div className="space-y-4">
+
+            <div className="space-y-4 overflow-y-auto pr-2 custom-scrollbar">
               <div>
                 <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Sequence Name</label>
                 <input
@@ -568,6 +677,10 @@ export default function FollowUpPage() {
                   onChange={(e) => setEditData({ ...editData, name: e.target.value })}
                   className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                 />
+                <p className="mt-2 text-xs text-amber-600 dark:text-amber-500 flex items-start gap-1">
+                  <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                  <span>If making this for <strong>Missed Appointments</strong>, you MUST include the word <strong>"Missed"</strong> in the name so the system can auto-trigger it.</span>
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Description</label>
@@ -577,6 +690,55 @@ export default function FollowUpPage() {
                   className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none h-24"
                 />
               </div>
+
+              {/* [NEW] Add Auto-Trigger Checkboxes to EDIT Modal */}
+              <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label className="block text-sm font-bold text-slate-800 dark:text-white mb-3">Auto-Trigger Conditions</label>
+                <p className="text-xs text-slate-500 mb-4 leading-relaxed">Select when leads should be automatically enrolled into this sequence based on their call result.</p>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditTriggerOpen(!isEditTriggerOpen)}
+                    className="w-full px-4 py-3 flex items-center justify-between border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white hover:border-blue-300 dark:hover:border-blue-600 focus:outline-none transition-all"
+                  >
+                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      {editData.trigger_conditions.length > 0
+                        ? `${editData.trigger_conditions.length} Trigger${editData.trigger_conditions.length > 1 ? 's' : ''} Selected`
+                        : 'Select Trigger Conditions...'}
+                    </span>
+                    <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${isEditTriggerOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {isEditTriggerOpen && (
+                    <div className="absolute top-full mt-2 left-0 right-0 z-50 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-2 flex flex-col space-y-1">
+                      {['no_answer', 'busy', 'voicemail', 'failed'].map((status) => (
+                        <div
+                          key={status}
+                          onClick={() => {
+                            const current = editData.trigger_conditions;
+                            const isSelected = current.includes(status);
+                            if (!isSelected) {
+                              setEditData({ ...editData, trigger_conditions: [...current, status] });
+                            } else {
+                              setEditData({ ...editData, trigger_conditions: current.filter(s => s !== status) });
+                            }
+                          }}
+                          className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors group"
+                        >
+                          <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${editData.trigger_conditions.includes(status) ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 group-hover:border-blue-400'}`}>
+                            {editData.trigger_conditions.includes(status) && <Check className="w-3.5 h-3.5" />}
+                          </div>
+                          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 capitalize">
+                            {status.replace('_', ' ')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <div
                   onClick={() => setEditData({ ...editData, is_active: !editData.is_active })}
@@ -588,8 +750,12 @@ export default function FollowUpPage() {
                   {editData.is_active ? 'Active & Running' : 'Paused'}
                 </span>
               </div>
+
+              {/* Spacer so dropdown doesn't clip */}
+              {isEditTriggerOpen && <div className="h-48"></div>}
             </div>
-            <div className="flex gap-3 mt-8">
+
+            <div className="flex gap-3 mt-8 pt-4 border-t border-slate-100 dark:border-slate-700/50 shrink-0">
               <button
                 onClick={() => setShowEditModal(false)}
                 className="flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
@@ -720,6 +886,105 @@ export default function FollowUpPage() {
                 className="flex-1 px-4 py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 shadow-lg shadow-purple-200 dark:shadow-none disabled:opacity-50 transition-all"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Enroll Lead'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ADD STEP CONFIG Modal */}
+      {showAddStepModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 w-full max-w-md shadow-2xl transform transition-all relative">
+            <button
+              onClick={() => setShowAddStepModal(false)}
+              className="absolute top-8 right-8 z-10 p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3 mb-6 pr-12">
+              <div className={`p-3 rounded-2xl ${stepType === 'sms' ? 'bg-indigo-100 text-indigo-600' :
+                  stepType === 'call' ? 'bg-green-100 text-green-600' :
+                    stepType === 'email' ? 'bg-amber-100 text-amber-600' :
+                      'bg-slate-100 text-slate-600'
+                }`}>
+                {stepType === 'sms' && <MessageSquare className="w-6 h-6" />}
+                {stepType === 'call' && <Phone className="w-6 h-6" />}
+                {stepType === 'email' && <Send className="w-6 h-6" />}
+                {stepType === 'wait' && <Clock className="w-6 h-6" />}
+              </div>
+              <h2 className="text-2xl font-bold text-slate-800 dark:text-white capitalize">Add {stepType} Step</h2>
+            </div>
+
+            <div className="space-y-5">
+              {stepType === 'wait' ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Wait Time</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={stepConfig.wait_time_value}
+                      onChange={(e) => setStepConfig({ ...stepConfig, wait_time_value: Number(e.target.value) })}
+                      className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Unit</label>
+                    <select
+                      value={stepConfig.wait_time_unit}
+                      onChange={(e) => setStepConfig({ ...stepConfig, wait_time_unit: e.target.value })}
+                      className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all cursor-pointer"
+                    >
+                      <option value="minutes">Minutes</option>
+                      <option value="hours">Hours</option>
+                      <option value="days">Days</option>
+                    </select>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Select Template</label>
+                  {availableTemplates.length === 0 ? (
+                    <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl text-amber-800 dark:text-amber-200 text-sm">
+                      <p className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> No templates found for this channel.</p>
+                      <p className="mt-1 opacity-80 text-xs">Please create a {stepType} template in the Templates section first, or a default message will be used.</p>
+                    </div>
+                  ) : (
+                    <select
+                      value={stepConfig.template_id}
+                      onChange={(e) => setStepConfig({ ...stepConfig, template_id: e.target.value })}
+                      className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all cursor-pointer"
+                    >
+                      <option value="" disabled>Select a {stepType} template...</option>
+                      {availableTemplates.map(tpl => (
+                        <option key={tpl.id} value={tpl.id}>{tpl.name} {tpl.subject ? `(${tpl.subject})` : ''}</option>
+                      ))}
+                    </select>
+                  )}
+                  {stepConfig.template_id && (
+                    <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 rounded-xl font-mono text-xs text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                      Preview:<br />
+                      {availableTemplates.find(t => t.id.toString() === stepConfig.template_id)?.body}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 mt-8">
+              <button
+                onClick={() => setShowAddStepModal(false)}
+                className="flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={saveStepConfig}
+                disabled={saving || (stepType !== 'wait' && !stepConfig.template_id && availableTemplates.length > 0)}
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 dark:shadow-none disabled:opacity-50 transition-all"
+              >
+                {saving ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : 'Save Step'}
               </button>
             </div>
           </div>

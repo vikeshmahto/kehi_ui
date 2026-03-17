@@ -195,17 +195,7 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="max-w-6xl space-y-6 relative">
-      {/* Back Button - Top Left Corner */}
-      <button
-        onClick={() => router.push('/dashboard')}
-        className="absolute -top-12 -left-2 group flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-700 hover:from-indigo-50 hover:to-blue-50 dark:hover:from-indigo-900/30 dark:hover:to-blue-900/30 border border-slate-200 dark:border-slate-600 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 z-10"
-        title="Back to Dashboard"
-      >
-        <ArrowLeft className="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
-        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">Back</span>
-      </button>
-
+    <div className="max-w-6xl space-y-6 relative w-full overflow-x-hidden">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1">
@@ -339,72 +329,82 @@ export default function ServicesPage() {
       )}
 
       {/* Services Grid */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {services.map((service, index) => (
           <div
             key={service.id || `service-${index}`}
-            className={`bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-slate-200/50 dark:border-slate-800 hover:shadow-xl transition-all ${!service.active ? 'opacity-60 grayscale' : ''
+            className={`group relative bg-white dark:bg-slate-800/20 rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-all border ${!service.active
+                ? 'opacity-50 border-slate-100 dark:border-slate-800/50'
+                : 'border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500/50'
               }`}
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{service.name}</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">{service.description}</p>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white mb-1 tracking-tight">
+                  {service.name}
+                </h3>
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest line-clamp-1">
+                  {service.description}
+                </p>
               </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${service.active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-                }`}>
+              <span
+                className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${service.active
+                    ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50'
+                    : 'bg-slate-50 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                  }`}
+              >
                 {service.active ? 'Active' : 'Inactive'}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 mb-6">
-              <div className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-xs font-black uppercase tracking-wider border border-blue-200 dark:border-blue-800">
+            <div className="flex flex-wrap items-center gap-2 mb-8">
+              <div className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-[10px] font-black uppercase tracking-widest border border-blue-100 dark:border-blue-800/30">
                 {service.duration} min
               </div>
               {service.location_ids && service.location_ids.length > 0 && (
-                <div className="flex -space-x-2">
-                  {service.location_ids.map((locId, i) => {
-                    const loc = locations.find(l => l.id === locId);
-                    if (!loc) return null;
-                    return (
-                      <div
-                        key={locId}
-                        className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center"
-                        title={loc.name}
-                      >
-                        <MapPin className="w-3 h-3 text-slate-500" />
-                      </div>
-                    );
-                  })}
+                <div className="flex items-center gap-2">
+                  <div className="flex -space-x-2">
+                    {service.location_ids.map((locId, i) => {
+                      const loc = locations.find(l => l.id === locId);
+                      if (!loc) return null;
+                      return (
+                        <div
+                          key={locId}
+                          className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center shrink-0 z-10"
+                          title={loc.name}
+                        >
+                          <MapPin className="w-3 h-3 text-slate-500" />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 bg-slate-50 dark:bg-slate-800/50 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                    {service.location_ids.length === locations.length ? 'Global' : `${service.location_ids.length} Loc`}
+                  </span>
                 </div>
-              )}
-              {service.location_ids && service.location_ids.length > 0 && (
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  {service.location_ids.length === locations.length ? 'All Sites' : `${service.location_ids.length} Sites`}
-                </span>
               )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <button
                 onClick={() => handleEdit(service.id)}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-all border border-slate-200 dark:border-slate-700"
               >
-                <Edit2 className="w-4 h-4" />
+                <Edit2 className="w-3.5 h-3.5" />
                 Edit
               </button>
               <button
                 onClick={() => handleToggleActive(service.id)}
-                className={`flex-1 px-4 py-2 rounded-xl font-bold transition-all text-sm ${service.active
-                  ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50'
-                  : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
+                className={`flex-1 px-4 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all border ${service.active
+                    ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/50 hover:bg-amber-100'
+                    : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
                   }`}
               >
                 {service.active ? 'Deactivate' : 'Activate'}
               </button>
               <button
                 onClick={() => handleDelete(service.id)}
-                className="px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl font-bold hover:bg-red-200 dark:hover:bg-red-900/50 transition-all"
+                className="p-2.5 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-100 transition-all border border-red-100 dark:border-red-800/50 flex items-center justify-center"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
