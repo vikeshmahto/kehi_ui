@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
-import { locationService, twilioService, authService, ownerService } from '@/lib/api';
-import { MapPin, Plus, Phone, Clock, Edit, Trash2, Building, Search, Loader2, User, AlertCircle, CheckCircle, Sparkles, PhoneCall } from 'lucide-react';
+import { locationService, twilioService, authService, ownerService, servicesService } from '@/lib/api';
+import { MapPin, Plus, Phone, Clock, Edit, Trash2, Building, Search, Loader2, User, AlertCircle, CheckCircle, Sparkles, PhoneCall, CheckSquare, Square, ChevronDown } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import SearchableSelect from '@/components/ui/SearchableSelect';
@@ -29,8 +29,14 @@ export default function LocationsPage() {
     twilio_number: '',
     timezone: '',
     business_id: '',
-    should_purchase: false
+    should_purchase: false,
+    serviceIds: [] as string[]
   });
+
+  // Services State
+  const [availableServices, setAvailableServices] = useState<any[]>([]);
+  const [loadingServices, setLoadingServices] = useState(false);
+  const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
 
   // Twilio Search State
   const [searchAreaCode, setSearchAreaCode] = useState('');
@@ -118,6 +124,40 @@ export default function LocationsPage() {
     }
   };
 
+  // Fetch Services for selected business
+  useEffect(() => {
+    const fetchServices = async () => {
+      let bizIdToUse = '';
+      if (currentUser?.role === 'owner') {
+        bizIdToUse = formData.business_id || editingLoc?.business_id;
+      } else {
+        bizIdToUse = currentUser?.business_id || JSON.parse(localStorage.getItem('business_info') || '{}')?.id || JSON.parse(localStorage.getItem('business_info') || '{}')?.business_id;
+      }
+
+      if (!bizIdToUse) {
+        setAvailableServices([]);
+        return;
+      }
+
+      try {
+        setLoadingServices(true);
+        const fetchedData = await servicesService.list(bizIdToUse);
+        const dataAsAny = fetchedData as any;
+        const svcs = Array.isArray(dataAsAny) ? dataAsAny : (dataAsAny?.data || dataAsAny?.services || []);
+        setAvailableServices(svcs);
+      } catch (err) {
+        console.error('Failed to fetch services:', err);
+        setAvailableServices([]);
+      } finally {
+        setLoadingServices(false);
+      }
+    };
+
+    if (isModalOpen) {
+      fetchServices();
+    }
+  }, [isModalOpen, formData.business_id, editingLoc, currentUser]);
+
   const resetForm = () => {
     setFormData({
       name: '',
@@ -126,7 +166,8 @@ export default function LocationsPage() {
       twilio_number: '',
       timezone: '',
       business_id: '',
-      should_purchase: false
+      should_purchase: false,
+      serviceIds: []
     });
     setAvailableNumbers([]);
     setSearchAreaCode('');
@@ -142,7 +183,8 @@ export default function LocationsPage() {
       twilio_number: loc.twilio_number || '',
       timezone: loc.timezone || '',
       business_id: loc.business_id || '',
-      should_purchase: false
+      should_purchase: false,
+      serviceIds: loc.service_ids || []
     });
     setAvailableNumbers([]);
     setSearchAreaCode('');
@@ -582,6 +624,69 @@ export default function LocationsPage() {
                 <option value="Pacific/Honolulu">Hawaii (HT)</option>
               </select>
             </div>
+          </div>
+
+          {/* Services Selection */}
+          <div className="relative">
+            <label className={`block text-sm font-semibold mb-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              Services Offered
+            </label>
+            <button
+              type="button"
+              onClick={() => setIsServicesDropdownOpen(!isServicesDropdownOpen)}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border-2 transition-all ${isDark ? 'bg-slate-800 border-slate-600 text-white hover:border-slate-500' : 'bg-white border-slate-200 text-slate-900 hover:border-slate-300'} ${isServicesDropdownOpen ? (isDark ? '!border-blue-500' : '!border-blue-500') : ''}`}
+            >
+              <span className="truncate">
+                {formData.serviceIds.length === 0
+                  ? "Select services..."
+                  : `${formData.serviceIds.length} service${formData.serviceIds.length > 1 ? 's' : ''} selected`}
+              </span>
+              <ChevronDown className={`w-5 h-5 transition-transform ${isServicesDropdownOpen ? 'rotate-180' : ''} ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
+            </button>
+
+            {isServicesDropdownOpen && (
+              <div className={`absolute z-10 w-full mt-2 rounded-xl border-2 shadow-xl overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+                <div className={`max-h-56 overflow-y-auto p-2 ${isDark ? 'bg-slate-800/90' : 'bg-slate-50'}`}>
+                  {loadingServices ? (
+                    <div className="flex items-center justify-center p-4">
+                      <Loader2 className="w-5 h-5 animate-spin text-blue-500" />
+                    </div>
+                  ) : availableServices.length === 0 ? (
+                    <p className={`text-sm italic p-4 text-center ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      No services found. Add services from the Services page.
+                    </p>
+                  ) : (
+                    availableServices.map(svc => {
+                      const svcId = svc.service_id || svc.id;
+                      const isSelected = formData.serviceIds.includes(svcId);
+                      return (
+                        <button
+                          key={svcId}
+                          type="button"
+                          onClick={() => {
+                            const ids = isSelected
+                              ? formData.serviceIds.filter(id => id !== svcId)
+                              : [...formData.serviceIds, svcId];
+                            setFormData({ ...formData, serviceIds: ids });
+                          }}
+                          className={`w-full flex items-center justify-between p-3 rounded-lg border-2 mb-1 transition-all ${isSelected
+                            ? (isDark ? 'border-blue-500 bg-blue-900/40 text-blue-300' : 'border-blue-500 bg-blue-50 text-blue-700')
+                            : (isDark ? 'border-transparent text-slate-300 hover:bg-slate-700' : 'border-transparent text-slate-600 hover:bg-slate-100')
+                            }`}
+                        >
+                          <span className="text-sm font-semibold truncate pr-2 text-left">{svc.name}</span>
+                          {isSelected ? (
+                            <CheckSquare className="w-5 h-5 flex-shrink-0 text-blue-500" />
+                          ) : (
+                            <Square className={`w-5 h-5 flex-shrink-0 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Actions */}

@@ -181,7 +181,6 @@ const navigationByRole: Record<string, NavGroup[]> = {
           href: '/dashboard/deduplication',
           icon: UserMinus,
         },
-        { name: 'Retry Automation', href: '/dashboard/retry', icon: RefreshCw },
       ],
     },
     {

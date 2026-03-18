@@ -351,7 +351,7 @@ export default function BusinessProfilePage() {
               const normalizedSchedule = { ...weeklyHours }
               Object.keys(normalizedSchedule).forEach((day) => {
                 if (!normalizedSchedule[day as keyof typeof schedule].breaks) {
-                  ;(
+                  ; (
                     normalizedSchedule[day as keyof typeof schedule] as any
                   ).breaks = []
                 }
@@ -374,8 +374,8 @@ export default function BusinessProfilePage() {
             const servicesData = Array.isArray(servicesResponse)
               ? servicesResponse
               : (servicesResponse as any)?.data ||
-                (servicesResponse as any)?.services ||
-                []
+              (servicesResponse as any)?.services ||
+              []
             if (Array.isArray(servicesData)) {
               setServices(
                 servicesData.map((s: any, idx: number) => ({
@@ -805,11 +805,11 @@ export default function BusinessProfilePage() {
         services.map((s) =>
           s.id === editing
             ? {
-                ...s,
-                name: formData.name,
-                description: formData.description,
-                duration: formData.duration,
-              }
+              ...s,
+              name: formData.name,
+              description: formData.description,
+              duration: formData.duration,
+            }
             : s
         )
       )
@@ -819,11 +819,11 @@ export default function BusinessProfilePage() {
         services.map((s) =>
           s.id === editing
             ? {
-                ...s,
-                name: formData.name,
-                description: formData.description,
-                duration: formData.duration,
-              }
+              ...s,
+              name: formData.name,
+              description: formData.description,
+              duration: formData.duration,
+            }
             : s
         )
       )
@@ -990,13 +990,12 @@ export default function BusinessProfilePage() {
                   className={`flex items-center gap-3 transition-all ${isActive ? 'scale-105' : 'hover:opacity-75'}`}
                 >
                   <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black transition-all duration-500 ${
-                      isActive
-                        ? 'bg-blue-600 text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-500/20'
-                        : isCompleted
-                          ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600'
-                    }`}
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black transition-all duration-500 ${isActive
+                      ? 'bg-blue-600 text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-500/20'
+                      : isCompleted
+                        ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600'
+                      }`}
                   >
                     {isCompleted ? (
                       <CheckCircle className="w-6 h-6" />
@@ -1153,11 +1152,10 @@ export default function BusinessProfilePage() {
                         setProfile({ ...profile, email: e.target.value })
                       }
                       readOnly={postReset}
-                      className={`w-full px-4 py-3 border rounded-2xl outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 pr-10 ${
-                        postReset
-                          ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-70'
-                          : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
-                      }`}
+                      className={`w-full px-4 py-3 border rounded-2xl outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 pr-10 ${postReset
+                        ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-70'
+                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
+                        }`}
                     />
                     {postReset && (
                       <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -1185,11 +1183,10 @@ export default function BusinessProfilePage() {
                         setProfile({ ...profile, phone: e.target.value })
                       }
                       readOnly={postReset}
-                      className={`w-full px-4 py-3 border rounded-2xl outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 pr-10 ${
-                        postReset
-                          ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-70'
-                          : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
-                      }`}
+                      className={`w-full px-4 py-3 border rounded-2xl outline-none transition-all dark:text-white font-bold placeholder:text-slate-400 pr-10 ${postReset
+                        ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-70'
+                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
+                        }`}
                     />
                     {postReset && (
                       <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -1633,11 +1630,10 @@ export default function BusinessProfilePage() {
                             [day]: { ...times, closed: !times.closed },
                           })
                         }
-                        className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-[0.2em] transition-all border ${
-                          times.closed
-                            ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
-                            : 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800/50 hover:bg-red-100'
-                        }`}
+                        className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-[0.2em] transition-all border ${times.closed
+                          ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
+                          : 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800/50 hover:bg-red-100'
+                          }`}
                       >
                         {times.closed ? 'OPEN DAY' : 'CLOSE DAY'}
                       </button>
@@ -1872,11 +1868,10 @@ export default function BusinessProfilePage() {
               {services.map((service, index) => (
                 <div
                   key={service.id || `service-${index}`}
-                  className={`group relative bg-white dark:bg-slate-800/20 rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-all border ${
-                    !service.active
-                      ? 'opacity-50 border-slate-100 dark:border-slate-800/50'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500/50'
-                  }`}
+                  className={`group relative bg-white dark:bg-slate-800/20 rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-all border ${!service.active
+                    ? 'opacity-50 border-slate-100 dark:border-slate-800/50'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500/50'
+                    }`}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
@@ -1888,11 +1883,10 @@ export default function BusinessProfilePage() {
                       </p>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${
-                        service.active
-                          ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50'
-                          : 'bg-slate-50 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
-                      }`}
+                      className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${service.active
+                        ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50'
+                        : 'bg-slate-50 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                        }`}
                     >
                       {service.active ? 'Active' : 'Inactive'}
                     </span>
@@ -1914,11 +1908,10 @@ export default function BusinessProfilePage() {
                     </button>
                     <button
                       onClick={() => handleToggleActiveService(service.id)}
-                      className={`flex-1 px-4 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all border ${
-                        service.active
-                          ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/50 hover:bg-amber-100'
-                          : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
-                      }`}
+                      className={`flex-1 px-4 py-2 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all border ${service.active
+                        ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/50 hover:bg-amber-100'
+                        : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/50 hover:bg-emerald-100'
+                        }`}
                     >
                       {service.active ? 'Deactivate' : 'Activate'}
                     </button>

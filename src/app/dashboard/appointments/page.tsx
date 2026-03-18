@@ -109,6 +109,16 @@ export default function AppointmentsPage() {
     } catch { alert('Failed to confirm appointment'); }
   };
 
+  const handleNoShow = async (id: string) => {
+    if (!canEdit) return;
+    if (!confirm('Mark this appointment as No Show?')) return;
+    try {
+      await dashboardService.updateAppointmentStatus(id, 'no_show');
+      setAppointments(prev => prev.map(a => a.id === id ? { ...a, status: 'No Show' } : a));
+      setSelectedAppointment(null);
+    } catch { alert('Failed to mark appointment as no show'); }
+  };
+
   const handleCancel = async (id: string) => {
     if (!canEdit) return;
     if (!confirm('Cancel this appointment?')) return;
@@ -470,6 +480,10 @@ export default function AppointmentsPage() {
                   <button onClick={() => handleConfirm(selectedAppointment.id)}
                     className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-wider hover:bg-emerald-100 transition-all text-xs">
                     <CheckCircle className="w-4 h-4" /> Confirm
+                  </button>
+                  <button onClick={() => handleNoShow(selectedAppointment.id)}
+                    className="flex-1 px-6 py-4 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 rounded-2xl font-black uppercase tracking-wider hover:bg-orange-100 transition-all text-xs">
+                    Mark No Show
                   </button>
                   <button onClick={() => handleCancel(selectedAppointment.id)}
                     className="flex-1 px-6 py-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-2xl font-black uppercase tracking-wider hover:bg-red-100 transition-all text-xs">

@@ -1,46 +1,104 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
-  User, Building2, Volume2, Calendar, Check, ArrowRight, ArrowLeft,
-  Loader2, Plus, Trash2, Play, Square, Eye, EyeOff, Globe, Clock, Settings, Info, Search, X,
-  Briefcase, Stethoscope, Scale, Dumbbell, Coffee, ShoppingBag, Car, GraduationCap, Scissors, UserCheck, MoreHorizontal, LayoutGrid
-} from 'lucide-react';
-import { authService, aiConfigService, servicesService, twilioService } from '@/lib/api';
-import { useToast } from '@/components/ui/ToastProvider';
-import { ThemeToggle } from '@/components/ThemeToggle';
+  User,
+  Building2,
+  Volume2,
+  Calendar,
+  Check,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  Plus,
+  Trash2,
+  Play,
+  Square,
+  Eye,
+  EyeOff,
+  Globe,
+  Clock,
+  Settings,
+  Info,
+  Search,
+  X,
+  Briefcase,
+  Stethoscope,
+  Scale,
+  Dumbbell,
+  Coffee,
+  ShoppingBag,
+  Car,
+  GraduationCap,
+  Scissors,
+  UserCheck,
+  MoreHorizontal,
+  LayoutGrid,
+} from 'lucide-react'
+import {
+  authService,
+  aiConfigService,
+  servicesService,
+  twilioService,
+} from '@/lib/api'
+import { useToast } from '@/components/ui/ToastProvider'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 // Available Voices
 const AVAILABLE_VOICES = [
-  { id: 'jennifer', name: 'Jennifer', provider: 'playht', gender: 'female', description: 'Professional, Warm' },
-  { id: 'michael', name: 'Michael', provider: 'playht', gender: 'male', description: 'Trustworthy, Clear' },
-  { id: 'sarah', name: 'Sarah', provider: 'playht', gender: 'female', description: 'Friendly, Energetic' },
-  { id: 'david', name: 'David', provider: 'playht', gender: 'male', description: 'Calm, Authoritative' },
-];
+  {
+    id: 'jennifer',
+    name: 'Jennifer',
+    provider: 'playht',
+    gender: 'female',
+    description: 'Professional, Warm',
+  },
+  {
+    id: 'michael',
+    name: 'Michael',
+    provider: 'playht',
+    gender: 'male',
+    description: 'Trustworthy, Clear',
+  },
+  {
+    id: 'sarah',
+    name: 'Sarah',
+    provider: 'playht',
+    gender: 'female',
+    description: 'Friendly, Energetic',
+  },
+  {
+    id: 'david',
+    name: 'David',
+    provider: 'playht',
+    gender: 'male',
+    description: 'Calm, Authoritative',
+  },
+]
 
 export default function Page() {
-  const router = useRouter();
-  const { showToast } = useToast();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const router = useRouter()
+  const { showToast } = useToast()
+  const [currentStep, setCurrentStep] = useState(1)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token');
-      const role = localStorage.getItem('user_role');
+      const token = localStorage.getItem('auth_token')
+      const role = localStorage.getItem('user_role')
       if (token && role) {
         if (role === 'owner') {
-          router.push('/dashboard/owner-page');
+          router.push('/dashboard/owner-page')
         } else if (role === 'staff') {
-          router.push('/dashboard/staff-dashboard');
+          router.push('/dashboard/staff-dashboard')
         } else {
-          router.push('/dashboard');
+          router.push('/dashboard')
         }
       }
     }
-  }, [router]);
+  }, [router])
 
   // Form Data State
   const [formData, setFormData] = useState({
@@ -85,24 +143,37 @@ export default function Page() {
       thursday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
       friday: { open: '09:00', close: '17:00', closed: false, breaks: [] },
       saturday: { open: '10:00', close: '14:00', closed: false, breaks: [] },
-      sunday: { open: '', close: '', closed: true, breaks: [] }
+      sunday: { open: '', close: '', closed: true, breaks: [] },
     },
     holidays: [] as { id: string; date: string; name: string }[],
     bufferTime: 15,
-    services: [{ id: '1', name: 'General Consultation', description: 'Standard consultation', duration: 30, price: 100, active: true }],
+    services: [
+      {
+        id: '1',
+        name: 'General Consultation',
+        description: 'Standard consultation',
+        duration: 30,
+        price: 100,
+        active: true,
+      },
+    ],
 
     // Step 5: Phone Config
     twilioPhoneNumber: '',
-  });
+  })
 
   // UI States
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null)
 
   // Service Management State
-  const [showServiceForm, setShowServiceForm] = useState(false);
-  const [newService, setNewService] = useState({ name: '', description: '', duration: 30 });
+  const [showServiceForm, setShowServiceForm] = useState(false)
+  const [newService, setNewService] = useState({
+    name: '',
+    description: '',
+    duration: 30,
+  })
 
   const steps = [
     { number: 1, title: 'Account', icon: User },
@@ -111,284 +182,322 @@ export default function Page() {
     { number: 4, title: 'AI Config', icon: Volume2 },
     { number: 5, title: 'Schedule', icon: Calendar },
     { number: 6, title: 'Services', icon: Plus },
-    { number: 7, title: 'Phone', icon: Check }
-  ];
+    { number: 7, title: 'Phone', icon: Check },
+  ]
 
   const handleInputChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
 
   // Twilio Search State
-  const [areaCode, setAreaCode] = useState('');
-  const [availableNumbers, setAvailableNumbers] = useState<any[]>([]);
-  const [searchingNumbers, setSearchingNumbers] = useState(false);
-  const [searchError, setSearchError] = useState('');
+  const [areaCode, setAreaCode] = useState('')
+  const [availableNumbers, setAvailableNumbers] = useState<any[]>([])
+  const [searchingNumbers, setSearchingNumbers] = useState(false)
+  const [searchError, setSearchError] = useState('')
 
   const handleSearchNumbers = async () => {
     if (!areaCode || areaCode.length < 3) {
-      setSearchError('Please enter a valid 3-digit area code.');
-      return;
+      setSearchError('Please enter a valid 3-digit area code.')
+      return
     }
 
-    setSearchingNumbers(true);
-    setSearchError('');
-    setAvailableNumbers([]);
+    setSearchingNumbers(true)
+    setSearchError('')
+    setAvailableNumbers([])
 
     try {
-      const response = await twilioService.searchNumbers(areaCode);
+      const response = await twilioService.searchNumbers(areaCode)
       // Handle response safely - ensure numbers is an array
-      const numbers = response?.numbers || [];
+      const numbers = response?.numbers || []
 
       if (numbers.length === 0) {
-        setSearchError('No numbers found. Please try a different area code near your location.');
-        setAvailableNumbers([]);
+        setSearchError(
+          'No numbers found. Please try a different area code near your location.'
+        )
+        setAvailableNumbers([])
       } else {
-        setAvailableNumbers(numbers);
+        setAvailableNumbers(numbers)
       }
     } catch (err) {
-      console.error('Search failed', err);
-      setSearchError('Failed to search numbers. Please try again.');
+      console.error('Search failed', err)
+      setSearchError('Failed to search numbers. Please try again.')
     } finally {
-      setSearchingNumbers(false);
+      setSearchingNumbers(false)
     }
-  };
+  }
 
   const handleSelectNumber = (number: string) => {
-    handleInputChange('twilioPhoneNumber', number);
-  };
+    handleInputChange('twilioPhoneNumber', number)
+  }
 
   const nextStep = async () => {
     if (validateStep(currentStep)) {
       // Step 1: Check if email already exists
       if (currentStep === 1) {
-        setLoading(true);
+        setLoading(true)
         try {
-          const { exists } = await authService.checkEmail(formData.email);
+          const { exists } = await authService.checkEmail(formData.email)
           if (exists) {
-            showToast('This email is already registered. Please use a different email or sign in.', 'error');
-            setLoading(false);
-            return;
+            showToast(
+              'This email is already registered. Please use a different email or sign in.',
+              'error'
+            )
+            setLoading(false)
+            return
           }
         } catch (error: any) {
-          console.error('Email check failed:', error);
+          console.error('Email check failed:', error)
           // Proceed anyway if check fails, signup will catch it later?
           // Better to block if it's a real error, but maybe allow if it's just a network glitch?
           // Let's at least log it.
         } finally {
-          setLoading(false);
+          setLoading(false)
         }
       }
 
-      setCurrentStep(prev => prev + 1);
+      setCurrentStep((prev) => prev + 1)
     } else {
-      showToast('Please fill in all required fields to continue', 'error');
+      showToast('Please fill in all required fields to continue', 'error')
     }
-  };
-
+  }
 
   // Helper validation
   const validateStep = (step: number) => {
     switch (step) {
       case 1: // Account
-        return !!(formData.agentName && formData.email && formData.password &&
-          formData.password.length >= 6 && formData.password === formData.confirmPassword);
+        return !!(
+          formData.agentName &&
+          formData.email &&
+          formData.password &&
+          formData.password.length >= 6 &&
+          formData.password === formData.confirmPassword
+        )
       case 2: // Industry
-        return !!formData.industry;
+        return !!formData.industry
       case 3: // Business
-        return !!formData.businessName;
+        return !!formData.businessName
       case 4: // AI
-        return !!(formData.aiWelcomeGreeting && formData.aiAfterHoursMessage);
+        return !!(formData.aiWelcomeGreeting && formData.aiAfterHoursMessage)
       case 5: // Schedule
-        return true;
+        return true
       case 6: // Services
-        return formData.services.length > 0 && formData.services.every((s: any) => s.name.trim() !== '');
+        return (
+          formData.services.length > 0 &&
+          formData.services.every((s: any) => s.name.trim() !== '')
+        )
       case 7: // Phone
-        return !!formData.twilioPhoneNumber;
+        return !!formData.twilioPhoneNumber
       default:
-        return false;
+        return false
     }
-  };
+  }
 
   const addBreak = (day: string) => {
-    setFormData(prev => {
-      const hours = { ...prev.weeklyHours } as any;
+    setFormData((prev) => {
+      const hours = { ...prev.weeklyHours } as any
       if (hours[day]) {
         hours[day] = {
           ...hours[day],
-          breaks: [...(hours[day].breaks || []), { start: '12:00', end: '13:00' }],
-        };
+          breaks: [
+            ...(hours[day].breaks || []),
+            { start: '12:00', end: '13:00' },
+          ],
+        }
       }
-      return { ...prev, weeklyHours: hours };
-    });
-  };
+      return { ...prev, weeklyHours: hours }
+    })
+  }
 
   const removeBreak = (day: string, index: number) => {
-    setFormData(prev => {
-      const hours = { ...prev.weeklyHours } as any;
+    setFormData((prev) => {
+      const hours = { ...prev.weeklyHours } as any
       if (hours[day]) {
         hours[day] = {
           ...hours[day],
-          breaks: (hours[day].breaks || []).filter((_: any, i: number) => i !== index),
-        };
+          breaks: (hours[day].breaks || []).filter(
+            (_: any, i: number) => i !== index
+          ),
+        }
       }
-      return { ...prev, weeklyHours: hours };
-    });
-  };
+      return { ...prev, weeklyHours: hours }
+    })
+  }
 
   const addService = () => {
-    if (!newService.name) return;
+    if (!newService.name) return
     const service = {
       id: Date.now().toString(),
       ...newService,
       price: 0,
-      active: true
-    };
-    setFormData(prev => ({ ...prev, services: [...prev.services, service] }));
-    setShowServiceForm(false);
-    setNewService({ name: '', description: '', duration: 30 });
-  };
+      active: true,
+    }
+    setFormData((prev) => ({ ...prev, services: [...prev.services, service] }))
+    setShowServiceForm(false)
+    setNewService({ name: '', description: '', duration: 30 })
+  }
 
   const removeService = (id: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      services: prev.services.filter(s => s.id !== id)
-    }));
-  };
+      services: prev.services.filter((s) => s.id !== id),
+    }))
+  }
 
   // Schedule helpers
 
   const addHoliday = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      holidays: [...prev.holidays, { id: Date.now().toString(), date: '', name: '' }]
-    }));
-  };
+      holidays: [
+        ...prev.holidays,
+        { id: Date.now().toString(), date: '', name: '' },
+      ],
+    }))
+  }
 
   const removeHoliday = (id: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      holidays: prev.holidays.filter(h => h.id !== id)
-    }));
-  };
+      holidays: prev.holidays.filter((h) => h.id !== id),
+    }))
+  }
 
   const handlePlayVoice = (voiceId: string) => {
     // Stop any current speech
-    window.speechSynthesis.cancel();
+    window.speechSynthesis.cancel()
 
     if (isPlayingVoice === voiceId) {
-      setIsPlayingVoice(null);
-      return;
+      setIsPlayingVoice(null)
+      return
     }
 
-    setIsPlayingVoice(voiceId);
+    setIsPlayingVoice(voiceId)
 
     // Find voice details
-    const voiceData = AVAILABLE_VOICES.find(v => v.id === voiceId);
-    const text = `Hi, I'm ${voiceData?.name}. I am a ${voiceData?.description.toLowerCase()} AI assistant ready to help.`;
+    const voiceData = AVAILABLE_VOICES.find((v) => v.id === voiceId)
+    const text = `Hi, I'm ${voiceData?.name}. I am a ${voiceData?.description.toLowerCase()} AI assistant ready to help.`
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.9; // Slightly slower for clarity
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.rate = 0.9 // Slightly slower for clarity
 
     // Try to select a matching system voice
-    const systemVoices = window.speechSynthesis.getVoices();
-    const targetGender = voiceData?.gender;
+    const systemVoices = window.speechSynthesis.getVoices()
+    const targetGender = voiceData?.gender
 
     // Simple heuristic to find a matching voice
-    const specificVoice = systemVoices.find(v =>
-      v.name.toLowerCase().includes(voiceId) || // Try exact name match
-      (targetGender === 'female' && (v.name.includes('Female') || v.name.includes('Zira') || v.name.includes('Google US English'))) ||
-      (targetGender === 'male' && (v.name.includes('Male') || v.name.includes('David') || v.name.includes('Mark')))
-    );
+    const specificVoice = systemVoices.find(
+      (v) =>
+        v.name.toLowerCase().includes(voiceId) || // Try exact name match
+        (targetGender === 'female' &&
+          (v.name.includes('Female') ||
+            v.name.includes('Zira') ||
+            v.name.includes('Google US English'))) ||
+        (targetGender === 'male' &&
+          (v.name.includes('Male') ||
+            v.name.includes('David') ||
+            v.name.includes('Mark')))
+    )
 
     if (specificVoice) {
-      utterance.voice = specificVoice;
+      utterance.voice = specificVoice
     }
 
-    utterance.onend = () => setIsPlayingVoice(null);
-    utterance.onerror = () => setIsPlayingVoice(null);
+    utterance.onend = () => setIsPlayingVoice(null)
+    utterance.onerror = () => setIsPlayingVoice(null)
 
-    window.speechSynthesis.speak(utterance);
-  };
+    window.speechSynthesis.speak(utterance)
+  }
 
   const handleSubmit = async () => {
     // Validate final step before submitting
     if (!validateStep(currentStep)) {
-      showToast('Please select a phone number to continue', 'error');
-      return;
+      showToast('Please select a phone number to continue', 'error')
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
     try {
       // Use selected Twilio phone number as the primary business phone
       const finalFormData = {
         ...formData,
-        businessPhone: formData.twilioPhoneNumber
-      };
-      const response = await authService.signup(finalFormData);
+        businessPhone: formData.twilioPhoneNumber,
+      }
+      const response = await authService.signup(finalFormData)
 
       if (typeof window !== 'undefined' && response.token) {
         // 1. Clear any stale session
-        localStorage.clear();
+        localStorage.clear()
 
         // 2. Store new session data
-        localStorage.setItem('auth_token', response.token);
+        localStorage.setItem('auth_token', response.token)
 
-        const business = (response.business || {}) as any;
+        const business = (response.business || {}) as any
         const normalizedBusiness = {
           ...business,
           id: business.id || business._id || business.business_id || '',
           name: business.name || business.business_name || 'System',
           email: business.email || formData.email,
-        };
-        localStorage.setItem('business_info', JSON.stringify(normalizedBusiness));
+        }
+        localStorage.setItem(
+          'business_info',
+          JSON.stringify(normalizedBusiness)
+        )
 
         if (response.role) {
-          localStorage.setItem('user_role', response.role);
+          localStorage.setItem('user_role', response.role)
           // Set cookies for middleware/SSR support
-          document.cookie = `user_role=${response.role}; path=/; max-age=86400`;
-          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`;
+          document.cookie = `user_role=${response.role}; path=/; max-age=86400`
+          document.cookie = `auth_token=${response.token}; path=/; max-age=86400`
         }
 
         if (response.user) {
-          localStorage.setItem('user_info', JSON.stringify(response.user));
+          localStorage.setItem('user_info', JSON.stringify(response.user))
         }
 
-        showToast('Account created successfully! Redirecting...', 'success');
+        showToast('Account created successfully! Redirecting...', 'success')
 
         // 3. Redirect to dashboard
         setTimeout(() => {
-          router.push('/dashboard');
-        }, 1500);
+          router.push('/dashboard')
+        }, 1500)
       } else {
-        throw new Error('No token received from server after signup');
+        throw new Error('No token received from server after signup')
       }
     } catch (error: any) {
       // Check for specific backend errors
-      const errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
+      const errorMsg =
+        error.response?.data?.error ||
+        error.message ||
+        'Failed to create account'
 
       // Check if user already exists
-      if (errorMsg.toLowerCase().includes('already exists') ||
+      if (
+        errorMsg.toLowerCase().includes('already exists') ||
         errorMsg.toLowerCase().includes('already registered') ||
         errorMsg.toLowerCase().includes('email already') ||
-        errorMsg.toLowerCase().includes('user already')) {
-        showToast('This email is already registered. Redirecting to sign in...', 'error');
+        errorMsg.toLowerCase().includes('user already')
+      ) {
+        showToast(
+          'This email is already registered. Redirecting to sign in...',
+          'error'
+        )
 
         // Redirect to sign in page after a short delay
         setTimeout(() => {
-          router.push('/signin');
-        }, 2000);
+          router.push('/signin')
+        }, 2000)
       } else {
-        showToast(errorMsg, 'error');
+        showToast(errorMsg, 'error')
 
         // If critical error, alert user
         if (errorMsg.includes('Twilio Trial Limit')) {
-          alert(errorMsg);
+          alert(errorMsg)
         }
       }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300">
@@ -412,8 +521,12 @@ export default function Page() {
 
       <div className="max-w-4xl mx-auto relative">
         <div className="mb-10 text-center pt-4">
-          <h1 className="text-3xl md:text-4xl font-black text-slate-950 dark:text-white mb-4 uppercase tracking-tight">Create Your Account</h1>
-          <p className="text-base md:text-lg text-slate-500 dark:text-slate-400 font-medium italic">Get started with your AI secretary in minutes</p>
+          <h1 className="text-3xl md:text-4xl font-black text-slate-950 dark:text-white mb-4 uppercase tracking-tight">
+            Create Your Account
+          </h1>
+          <p className="text-base md:text-lg text-slate-500 dark:text-slate-400 font-medium italic">
+            Get started with your AI secretary in minutes
+          </p>
         </div>
 
         {/* Improved Stepper */}
@@ -422,39 +535,55 @@ export default function Page() {
             <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 dark:bg-slate-800 -z-10 rounded-full" />
             <div
               className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-blue-600 to-purple-600 -z-10 rounded-full transition-all duration-500 ease-in-out"
-              style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
+              style={{
+                width: `${((currentStep - 1) / (steps.length - 1)) * 100}%`,
+              }}
             />
 
             {steps.map((step) => {
-              const Icon = step.icon;
-              const isActive = step.number === currentStep;
-              const isCompleted = step.number < currentStep;
+              const Icon = step.icon
+              const isActive = step.number === currentStep
+              const isCompleted = step.number < currentStep
 
               return (
-                <div key={step.number} className="flex flex-col items-center gap-2 bg-transparent px-2 flex-shrink-0">
+                <div
+                  key={step.number}
+                  className="flex flex-col items-center gap-2 bg-transparent px-2 flex-shrink-0"
+                >
                   <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${isActive
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20 scale-110 ring-4 ring-blue-500/10'
-                      : isCompleted
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800'
-                      }`}
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${
+                      isActive
+                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20 scale-110 ring-4 ring-blue-500/10'
+                        : isCompleted
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800'
+                    }`}
                   >
-                    {isCompleted ? <Check className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
+                    {isCompleted ? (
+                      <Check className="w-6 h-6" />
+                    ) : (
+                      <Icon className="w-5 h-5" />
+                    )}
                   </div>
-                  <span className={`text-[10px] font-black uppercase tracking-widest hidden sm:block ${isActive ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : 'text-slate-400 dark:text-slate-600'
-                    }`}>
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-widest hidden sm:block ${
+                      isActive
+                        ? 'text-blue-600'
+                        : isCompleted
+                          ? 'text-emerald-600'
+                          : 'text-slate-400 dark:text-slate-600'
+                    }`}
+                  >
                     {step.title}
                   </span>
                 </div>
-              );
+              )
             })}
           </div>
         </div>
 
         {/* Main Content Card */}
         <div className="bg-white dark:bg-slate-900/40 dark:backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-8 md:p-12 border border-slate-200 dark:border-slate-800 relative">
-
           {/* Step 1: Account Details */}
           {currentStep === 1 && (
             <div className="space-y-6 animate-fadeIn">
@@ -465,17 +594,23 @@ export default function Page() {
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Full Name</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Full Name
+                  </label>
                   <input
                     type="text"
                     value={formData.agentName}
-                    onChange={(e) => handleInputChange('agentName', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('agentName', e.target.value)
+                    }
                     className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
                     placeholder="John Doe"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Email Address</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Email Address
+                  </label>
                   <input
                     type="email"
                     value={formData.email}
@@ -485,12 +620,16 @@ export default function Page() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Password</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Password
+                  </label>
                   <div className="relative">
                     <input
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       value={formData.password}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange('password', e.target.value)
+                      }
                       className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
                       placeholder="Min 6 characters"
                     />
@@ -499,29 +638,45 @@ export default function Page() {
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
                     </button>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Confirm Password</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Confirm Password
+                  </label>
                   <div className="relative">
                     <input
-                      type={showConfirmPassword ? "text" : "password"}
+                      type={showConfirmPassword ? 'text' : 'password'}
                       value={formData.confirmPassword}
-                      onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                      className={`w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border rounded-2xl focus:ring-4 outline-none transition-all dark:text-white font-medium ${formData.confirmPassword && formData.password !== formData.confirmPassword
-                        ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10'
-                        : 'border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-blue-500/10'
-                        }`}
+                      onChange={(e) =>
+                        handleInputChange('confirmPassword', e.target.value)
+                      }
+                      className={`w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border rounded-2xl focus:ring-4 outline-none transition-all dark:text-white font-medium ${
+                        formData.confirmPassword &&
+                        formData.password !== formData.confirmPassword
+                          ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10'
+                          : 'border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-blue-500/10'
+                      }`}
                       placeholder="Confirm password"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                     >
-                      {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showConfirmPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -537,39 +692,108 @@ export default function Page() {
                   <LayoutGrid className="w-6 h-6 text-blue-600" />
                   Choose Industry Type
                 </h2>
-                <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">This helps us tailor your AI Receptionist and automations.</p>
+                <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
+                  This helps us tailor your AI Receptionist and automations.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[
-                  { id: 'home_services', name: 'Home Services', icon: Briefcase, desc: 'HVAC, Plumbing, Electrical, Cleaning' },
-                  { id: 'healthcare', name: 'Healthcare', icon: Stethoscope, desc: 'Medical, Dental, Therapy, Clinics' },
-                  { id: 'legal', name: 'Legal', icon: Scale, desc: 'Law Firms, Attorneys, Legal Services' },
-                  { id: 'fitness', name: 'Fitness', icon: Dumbbell, desc: 'Gyms, Yoga, Personal Trainers' },
-                  { id: 'hospitality', name: 'Hospitality', icon: Coffee, desc: 'Hotels, Restaurants, Travel' },
-                  { id: 'retail', name: 'Retail', icon: ShoppingBag, desc: 'Local Shops, E-commerce, Boutiques' },
-                  { id: 'automotive', name: 'Automotive', icon: Car, desc: 'Repair, Sales, Detailing' },
-                  { id: 'education', name: 'Education', icon: GraduationCap, desc: 'Private Schools, Tutors, Training' },
-                  { id: 'beauty', name: 'Beauty & Personal Care', icon: Scissors, desc: 'Salons, Spas, Barbers' },
-                  { id: 'professional_services', name: 'Professional Services', icon: UserCheck, desc: 'Consulting, Marketing, Accounting' },
-                  { id: 'other', name: 'Other', icon: MoreHorizontal, desc: 'Other unique business types' },
+                  {
+                    id: 'home_services',
+                    name: 'Home Services',
+                    icon: Briefcase,
+                    desc: 'HVAC, Plumbing, Electrical, Cleaning',
+                  },
+                  {
+                    id: 'healthcare',
+                    name: 'Healthcare',
+                    icon: Stethoscope,
+                    desc: 'Medical, Dental, Therapy, Clinics',
+                  },
+                  {
+                    id: 'legal',
+                    name: 'Legal',
+                    icon: Scale,
+                    desc: 'Law Firms, Attorneys, Legal Services',
+                  },
+                  {
+                    id: 'fitness',
+                    name: 'Fitness',
+                    icon: Dumbbell,
+                    desc: 'Gyms, Yoga, Personal Trainers',
+                  },
+                  {
+                    id: 'hospitality',
+                    name: 'Hospitality',
+                    icon: Coffee,
+                    desc: 'Hotels, Restaurants, Travel',
+                  },
+                  {
+                    id: 'retail',
+                    name: 'Retail',
+                    icon: ShoppingBag,
+                    desc: 'Local Shops, E-commerce, Boutiques',
+                  },
+                  {
+                    id: 'automotive',
+                    name: 'Automotive',
+                    icon: Car,
+                    desc: 'Repair, Sales, Detailing',
+                  },
+                  {
+                    id: 'education',
+                    name: 'Education',
+                    icon: GraduationCap,
+                    desc: 'Private Schools, Tutors, Training',
+                  },
+                  {
+                    id: 'beauty',
+                    name: 'Beauty & Personal Care',
+                    icon: Scissors,
+                    desc: 'Salons, Spas, Barbers',
+                  },
+                  {
+                    id: 'professional_services',
+                    name: 'Professional Services',
+                    icon: UserCheck,
+                    desc: 'Consulting, Marketing, Accounting',
+                  },
+                  {
+                    id: 'other',
+                    name: 'Other',
+                    icon: MoreHorizontal,
+                    desc: 'Other unique business types',
+                  },
                 ].map((ind) => (
                   <div
                     key={ind.id}
                     onClick={() => handleInputChange('industry', ind.id)}
-                    className={`p-5 rounded-[2rem] border-2 transition-all cursor-pointer group hover:scale-[1.02] active:scale-[0.98] ${formData.industry === ind.id
-                      ? 'border-blue-600 bg-blue-600/5 dark:bg-blue-600/10 shadow-xl shadow-blue-500/10 ring-4 ring-blue-500/5'
-                      : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-blue-400/30'
-                      }`}
+                    className={`p-5 rounded-[2rem] border-2 transition-all cursor-pointer group hover:scale-[1.02] active:scale-[0.98] ${
+                      formData.industry === ind.id
+                        ? 'border-blue-600 bg-blue-600/5 dark:bg-blue-600/10 shadow-xl shadow-blue-500/10 ring-4 ring-blue-500/5'
+                        : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-blue-400/30'
+                    }`}
                   >
                     <div className="flex flex-col items-center text-center gap-3">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${formData.industry === ind.id ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-blue-500 group-hover:text-white'
-                        }`}>
+                      <div
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
+                          formData.industry === ind.id
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-blue-500 group-hover:text-white'
+                        }`}
+                      >
                         <ind.icon className="w-6 h-6" />
                       </div>
                       <div>
-                        <h3 className={`font-black uppercase tracking-tight text-xs ${formData.industry === ind.id ? 'text-blue-600' : 'text-slate-900 dark:text-white'}`}>{ind.name}</h3>
-                        <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 leading-relaxed opacity-70">{ind.desc}</p>
+                        <h3
+                          className={`font-black uppercase tracking-tight text-xs ${formData.industry === ind.id ? 'text-blue-600' : 'text-slate-900 dark:text-white'}`}
+                        >
+                          {ind.name}
+                        </h3>
+                        <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 leading-relaxed opacity-70">
+                          {ind.desc}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -588,40 +812,84 @@ export default function Page() {
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Business Name</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Business Name
+                  </label>
                   <input
                     type="text"
                     value={formData.businessName}
-                    onChange={(e) => handleInputChange('businessName', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('businessName', e.target.value)
+                    }
                     className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
                     placeholder="Acme Corp"
                   />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Street Address</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Street Address
+                  </label>
                   <input
                     type="text"
                     value={formData.businessAddress}
-                    onChange={(e) => handleInputChange('businessAddress', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('businessAddress', e.target.value)
+                    }
                     className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
                     placeholder="123 Main St"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">City</label>
-                  <input type="text" value={formData.businessCity} onChange={(e) => handleInputChange('businessCity', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.businessCity}
+                    onChange={(e) =>
+                      handleInputChange('businessCity', e.target.value)
+                    }
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">State</label>
-                  <input type="text" value={formData.businessState} onChange={(e) => handleInputChange('businessState', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    State
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.businessState}
+                    onChange={(e) =>
+                      handleInputChange('businessState', e.target.value)
+                    }
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Zip Code</label>
-                  <input type="text" value={formData.businessZip} onChange={(e) => handleInputChange('businessZip', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Zip Code
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.businessZip}
+                    onChange={(e) =>
+                      handleInputChange('businessZip', e.target.value)
+                    }
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Website (Optional)</label>
-                  <input type="url" value={formData.businessWebsite} onChange={(e) => handleInputChange('businessWebsite', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white" />
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Website (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.businessWebsite}
+                    onChange={(e) =>
+                      handleInputChange('businessWebsite', e.target.value)
+                    }
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white"
+                  />
                 </div>
               </div>
             </div>
@@ -637,21 +905,29 @@ export default function Page() {
 
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Welcome Greeting</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Welcome Greeting
+                  </label>
                   <textarea
                     rows={3}
                     value={formData.aiWelcomeGreeting}
-                    onChange={(e) => handleInputChange('aiWelcomeGreeting', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('aiWelcomeGreeting', e.target.value)
+                    }
                     className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white placeholder:text-slate-400 font-medium"
                     placeholder="Hello, thanks for calling..."
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">After-Hours Message</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    After-Hours Message
+                  </label>
                   <textarea
                     rows={2}
                     value={formData.aiAfterHoursMessage}
-                    onChange={(e) => handleInputChange('aiAfterHoursMessage', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('aiAfterHoursMessage', e.target.value)
+                    }
                     className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white placeholder:text-slate-400 font-medium"
                     placeholder="We are currently closed..."
                   />
@@ -659,16 +935,32 @@ export default function Page() {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Tone of Voice</label>
-                    <select value={formData.aiTone} onChange={(e) => handleInputChange('aiTone', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-medium uppercase text-xs tracking-widest">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                      Tone of Voice
+                    </label>
+                    <select
+                      value={formData.aiTone}
+                      onChange={(e) =>
+                        handleInputChange('aiTone', e.target.value)
+                      }
+                      className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-medium uppercase text-xs tracking-widest"
+                    >
                       <option value="professional">Professional</option>
                       <option value="friendly">Friendly</option>
                       <option value="empathetic">Empathetic</option>
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">AI Pacing</label>
-                    <select value={formData.aiPacing} onChange={(e) => handleInputChange('aiPacing', e.target.value)} className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-medium uppercase text-xs tracking-widest">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                      AI Pacing
+                    </label>
+                    <select
+                      value={formData.aiPacing}
+                      onChange={(e) =>
+                        handleInputChange('aiPacing', e.target.value)
+                      }
+                      className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-medium uppercase text-xs tracking-widest"
+                    >
                       <option value="slow">Slow</option>
                       <option value="medium">Medium</option>
                       <option value="fast">Fast</option>
@@ -677,7 +969,9 @@ export default function Page() {
                 </div>
 
                 <div className="space-y-4">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Select AI Voice</label>
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                    Select AI Voice
+                  </label>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {AVAILABLE_VOICES.map((voice) => (
                       <div
@@ -685,26 +979,41 @@ export default function Page() {
                         onClick={() => handleInputChange('aiVoiceId', voice.id)}
                         className={`
                             relative p-5 rounded-2xl border transition-all hover:shadow-lg group
-                            ${formData.aiVoiceId === voice.id
-                            ? 'border-blue-500 bg-blue-500/5 dark:bg-blue-500/10 ring-2 ring-blue-500/20'
-                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500/30'
-                          }
+                            ${
+                              formData.aiVoiceId === voice.id
+                                ? 'border-blue-500 bg-blue-500/5 dark:bg-blue-500/10 ring-2 ring-blue-500/20'
+                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500/30'
+                            }
                           `}
                       >
                         <div className="flex items-center justify-between mb-3">
-                          <span className={`font-black uppercase tracking-tight ${formData.aiVoiceId === voice.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-950 dark:text-white'}`}>{voice.name}</span>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); handlePlayVoice(voice.id); }}
-                            className={`p-2.5 rounded-xl transition-all ${isPlayingVoice === voice.id
-                              ? 'bg-blue-600 text-white animate-pulse'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white'
-                              }`}
+                          <span
+                            className={`font-black uppercase tracking-tight ${formData.aiVoiceId === voice.id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-950 dark:text-white'}`}
                           >
-                            {isPlayingVoice === voice.id ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+                            {voice.name}
+                          </span>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handlePlayVoice(voice.id)
+                            }}
+                            className={`p-2.5 rounded-xl transition-all ${
+                              isPlayingVoice === voice.id
+                                ? 'bg-blue-600 text-white animate-pulse'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-blue-600 hover:text-white'
+                            }`}
+                          >
+                            {isPlayingVoice === voice.id ? (
+                              <Square className="w-4 h-4 fill-current" />
+                            ) : (
+                              <Play className="w-4 h-4 fill-current ml-0.5" />
+                            )}
                           </button>
                         </div>
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600">
-                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md italic">{voice.gender}</span>
+                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md italic">
+                            {voice.gender}
+                          </span>
                           <span>•</span>
                           <span>{voice.description}</span>
                         </div>
@@ -726,114 +1035,158 @@ export default function Page() {
                 </h2>
 
                 <div className="space-y-6">
-                  {Object.entries(formData.weeklyHours).map(([day, times]: [string, any]) => (
-                    <div key={day} className="border-b border-slate-100 dark:border-slate-800 pb-6 last:border-0">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
-                        <div className="min-w-[120px]">
-                          <p className="font-black text-slate-950 dark:text-white uppercase tracking-widest text-xs">{day}</p>
-                        </div>
-
-                        {times.closed ? (
-                          <div className="flex-1">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full italic">Closed</span>
+                  {Object.entries(formData.weeklyHours).map(
+                    ([day, times]: [string, any]) => (
+                      <div
+                        key={day}
+                        className="border-b border-slate-100 dark:border-slate-800 pb-6 last:border-0"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
+                          <div className="min-w-[120px]">
+                            <p className="font-black text-slate-950 dark:text-white uppercase tracking-widest text-xs">
+                              {day}
+                            </p>
                           </div>
-                        ) : (
-                          <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
-                            <input
-                              type="time"
-                              value={times.open}
-                              onChange={(e) => {
-                                const newHours: any = { ...formData.weeklyHours };
-                                newHours[day] = { ...times, open: e.target.value };
-                                handleInputChange('weeklyHours', newHours);
-                              }}
-                              className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none text-sm font-black dark:text-white"
-                            />
-                            <span className="text-slate-400 dark:text-slate-600 font-bold text-xs uppercase">to</span>
-                            <input
-                              type="time"
-                              value={times.close}
-                              onChange={(e) => {
-                                const newHours: any = { ...formData.weeklyHours };
-                                newHours[day] = { ...times, close: e.target.value };
-                                handleInputChange('weeklyHours', newHours);
-                              }}
-                              className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none text-sm font-black dark:text-white"
-                            />
-                          </div>
-                        )}
 
-                        <button
-                          onClick={() => {
-                            const newHours: any = { ...formData.weeklyHours };
-                            newHours[day] = { ...times, closed: !times.closed };
-                            handleInputChange('weeklyHours', newHours);
-                          }}
-                          className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${times.closed
-                            ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20'
-                            : 'bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-500/20'
-                            }`}
-                        >
-                          {times.closed ? 'Open' : 'Close'}
-                        </button>
-                      </div>
-
-                      {!times.closed && (
-                        <div className="ml-0 sm:ml-[136px] space-y-4 mt-6 p-4 rounded-2xl bg-blue-500/5 dark:bg-blue-500/[0.02] border border-blue-500/10">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">Daily Breaks</p>
-                          {times.breaks?.map((brk: any, index: number) => (
-                            <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                              <input
-                                type="time"
-                                value={brk.start}
-                                onChange={(e) => {
-                                  const newHours: any = { ...formData.weeklyHours };
-                                  const newBreaks = [...times.breaks];
-                                  newBreaks[index].start = e.target.value;
-                                  newHours[day] = { ...times, breaks: newBreaks };
-                                  handleInputChange('weeklyHours', newHours);
-                                }}
-                                className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold dark:text-white"
-                              />
-                              <span className="text-[10px] text-slate-400 dark:text-slate-600 font-black uppercase tracking-widest">to</span>
-                              <input
-                                type="time"
-                                value={brk.end}
-                                onChange={(e) => {
-                                  const newHours: any = { ...formData.weeklyHours };
-                                  const newBreaks = [...times.breaks];
-                                  newBreaks[index].end = e.target.value;
-                                  newHours[day] = { ...times, breaks: newBreaks };
-                                  handleInputChange('weeklyHours', newHours);
-                                }}
-                                className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold dark:text-white"
-                              />
-                              <button
-                                onClick={() => removeBreak(day, index)}
-                                className="w-full sm:w-auto p-2 bg-red-500/10 text-red-600 rounded-lg hover:bg-red-500/20 transition-all"
-                              >
-                                <Trash2 className="w-4 h-4 mx-auto" />
-                              </button>
+                          {times.closed ? (
+                            <div className="flex-1">
+                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full italic">
+                                Closed
+                              </span>
                             </div>
-                          ))}
+                          ) : (
+                            <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+                              <input
+                                type="time"
+                                value={times.open}
+                                onChange={(e) => {
+                                  const newHours: any = {
+                                    ...formData.weeklyHours,
+                                  }
+                                  newHours[day] = {
+                                    ...times,
+                                    open: e.target.value,
+                                  }
+                                  handleInputChange('weeklyHours', newHours)
+                                }}
+                                className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none text-sm font-black dark:text-white"
+                              />
+                              <span className="text-slate-400 dark:text-slate-600 font-bold text-xs uppercase">
+                                to
+                              </span>
+                              <input
+                                type="time"
+                                value={times.close}
+                                onChange={(e) => {
+                                  const newHours: any = {
+                                    ...formData.weeklyHours,
+                                  }
+                                  newHours[day] = {
+                                    ...times,
+                                    close: e.target.value,
+                                  }
+                                  handleInputChange('weeklyHours', newHours)
+                                }}
+                                className="w-full sm:w-auto px-4 py-2 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none text-sm font-black dark:text-white"
+                              />
+                            </div>
+                          )}
+
                           <button
-                            onClick={() => addBreak(day)}
-                            className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+                            onClick={() => {
+                              const newHours: any = { ...formData.weeklyHours }
+                              newHours[day] = {
+                                ...times,
+                                closed: !times.closed,
+                              }
+                              handleInputChange('weeklyHours', newHours)
+                            }}
+                            className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                              times.closed
+                                ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20'
+                                : 'bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-500/20'
+                            }`}
                           >
-                            <Plus className="w-4 h-4" />
-                            Add Break
+                            {times.closed ? 'Open' : 'Close'}
                           </button>
                         </div>
-                      )}
-                    </div>
-                  ))}
+
+                        {!times.closed && (
+                          <div className="ml-0 sm:ml-[136px] space-y-4 mt-6 p-4 rounded-2xl bg-blue-500/5 dark:bg-blue-500/[0.02] border border-blue-500/10">
+                            <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">
+                              Daily Breaks
+                            </p>
+                            {times.breaks?.map((brk: any, index: number) => (
+                              <div
+                                key={index}
+                                className="flex flex-col sm:flex-row items-start sm:items-center gap-3"
+                              >
+                                <input
+                                  type="time"
+                                  value={brk.start}
+                                  onChange={(e) => {
+                                    const newHours: any = {
+                                      ...formData.weeklyHours,
+                                    }
+                                    const newBreaks = [...times.breaks]
+                                    newBreaks[index].start = e.target.value
+                                    newHours[day] = {
+                                      ...times,
+                                      breaks: newBreaks,
+                                    }
+                                    handleInputChange('weeklyHours', newHours)
+                                  }}
+                                  className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold dark:text-white"
+                                />
+                                <span className="text-[10px] text-slate-400 dark:text-slate-600 font-black uppercase tracking-widest">
+                                  to
+                                </span>
+                                <input
+                                  type="time"
+                                  value={brk.end}
+                                  onChange={(e) => {
+                                    const newHours: any = {
+                                      ...formData.weeklyHours,
+                                    }
+                                    const newBreaks = [...times.breaks]
+                                    newBreaks[index].end = e.target.value
+                                    newHours[day] = {
+                                      ...times,
+                                      breaks: newBreaks,
+                                    }
+                                    handleInputChange('weeklyHours', newHours)
+                                  }}
+                                  className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold dark:text-white"
+                                />
+                                <button
+                                  onClick={() => removeBreak(day, index)}
+                                  className="w-full sm:w-auto p-2 bg-red-500/10 text-red-600 rounded-lg hover:bg-red-500/20 transition-all"
+                                >
+                                  <Trash2 className="w-4 h-4 mx-auto" />
+                                </button>
+                              </div>
+                            ))}
+                            <button
+                              onClick={() => addBreak(day)}
+                              className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20"
+                            >
+                              <Plus className="w-4 h-4" />
+                              Add Break
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  )}
                 </div>
               </div>
 
               {/* Holidays */}
               <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                  <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Holidays</h2>
+                  <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">
+                    Holidays
+                  </h2>
                   <button
                     onClick={addHoliday}
                     className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
@@ -845,13 +1198,20 @@ export default function Page() {
 
                 <div className="space-y-4">
                   {formData.holidays.map((holiday: any) => (
-                    <div key={holiday.id} className="flex flex-col sm:flex-row items-center gap-4 bg-white/50 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div
+                      key={holiday.id}
+                      className="flex flex-col sm:flex-row items-center gap-4 bg-white/50 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    >
                       <input
                         type="date"
                         value={holiday.date}
                         onChange={(e) => {
-                          const newHolidays = formData.holidays.map((h: any) => h.id === holiday.id ? { ...h, date: e.target.value } : h);
-                          handleInputChange('holidays', newHolidays);
+                          const newHolidays = formData.holidays.map((h: any) =>
+                            h.id === holiday.id
+                              ? { ...h, date: e.target.value }
+                              : h
+                          )
+                          handleInputChange('holidays', newHolidays)
                         }}
                         className="w-full sm:w-auto px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none transition-all dark:text-white font-bold"
                       />
@@ -859,8 +1219,12 @@ export default function Page() {
                         type="text"
                         value={holiday.name}
                         onChange={(e) => {
-                          const newHolidays = formData.holidays.map((h: any) => h.id === holiday.id ? { ...h, name: e.target.value } : h);
-                          handleInputChange('holidays', newHolidays);
+                          const newHolidays = formData.holidays.map((h: any) =>
+                            h.id === holiday.id
+                              ? { ...h, name: e.target.value }
+                              : h
+                          )
+                          handleInputChange('holidays', newHolidays)
                         }}
                         placeholder="Holiday Name"
                         className="w-full sm:flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none transition-all dark:text-white placeholder:text-slate-400 font-bold"
@@ -874,18 +1238,26 @@ export default function Page() {
                     </div>
                   ))}
                   {formData.holidays.length === 0 && (
-                    <p className="text-slate-400 dark:text-slate-600 font-bold text-center py-8 uppercase tracking-widest text-[10px] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-3xl">No holidays added</p>
+                    <p className="text-slate-400 dark:text-slate-600 font-bold text-center py-8 uppercase tracking-widest text-[10px] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-3xl">
+                      No holidays added
+                    </p>
                   )}
                 </div>
               </div>
 
               {/* Buffer Time */}
               <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-800 transition-all">
-                <h2 className="text-xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">Buffer Time</h2>
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 italic">Minutes between appointments</p>
+                <h2 className="text-xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
+                  Buffer Time
+                </h2>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-8 italic">
+                  Minutes between appointments
+                </p>
                 <select
                   value={formData.bufferTime}
-                  onChange={(e) => handleInputChange('bufferTime', parseInt(e.target.value))}
+                  onChange={(e) =>
+                    handleInputChange('bufferTime', parseInt(e.target.value))
+                  }
                   className="w-full max-w-xs px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black uppercase text-xs tracking-widest"
                 >
                   <option value={0}>0 minutes</option>
@@ -901,7 +1273,9 @@ export default function Page() {
           {currentStep === 6 && (
             <div className="space-y-6">
               <div className="flex items-center justify-between mb-8">
-                <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">Active Services</h2>
+                <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">
+                  Active Services
+                </h2>
                 <button
                   onClick={() => setShowServiceForm(true)}
                   className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg"
@@ -919,34 +1293,57 @@ export default function Page() {
                   >
                     <X className="w-5 h-5" />
                   </button>
-                  <h3 className="text-sm font-black text-slate-950 dark:text-white mb-6 uppercase tracking-widest">Service Details</h3>
+                  <h3 className="text-sm font-black text-slate-950 dark:text-white mb-6 uppercase tracking-widest">
+                    Service Details
+                  </h3>
                   <div className="space-y-6">
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Service Name</label>
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">
+                          Service Name
+                        </label>
                         <input
                           type="text"
                           value={newService.name}
-                          onChange={(e) => setNewService({ ...newService, name: e.target.value })}
+                          onChange={(e) =>
+                            setNewService({
+                              ...newService,
+                              name: e.target.value,
+                            })
+                          }
                           className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
                           placeholder="Standard Consultation"
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Duration (min)</label>
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">
+                          Duration (min)
+                        </label>
                         <input
                           type="number"
                           value={newService.duration}
-                          onChange={(e) => setNewService({ ...newService, duration: parseInt(e.target.value) })}
+                          onChange={(e) =>
+                            setNewService({
+                              ...newService,
+                              duration: parseInt(e.target.value),
+                            })
+                          }
                           className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Description</label>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">
+                        Description
+                      </label>
                       <textarea
                         value={newService.description}
-                        onChange={(e) => setNewService({ ...newService, description: e.target.value })}
+                        onChange={(e) =>
+                          setNewService({
+                            ...newService,
+                            description: e.target.value,
+                          })
+                        }
                         className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
                         rows={2}
                       />
@@ -971,17 +1368,27 @@ export default function Page() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 {formData.services.map((service: any) => (
-                  <div key={service.id} className="bg-white/50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all group relative">
+                  <div
+                    key={service.id}
+                    className="bg-white/50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all group relative"
+                  >
                     <div className="flex justify-between items-start mb-4">
                       <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-600 group-hover:scale-110 transition-transform">
                         <Settings className="w-6 h-6" />
                       </div>
-                      <button onClick={() => removeService(service.id)} className="p-2 text-slate-400 hover:text-red-500 transition-colors">
+                      <button
+                        onClick={() => removeService(service.id)}
+                        className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                      >
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
-                    <h3 className="font-black text-slate-950 dark:text-white uppercase tracking-tight mb-2">{service.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4 line-clamp-2 italic">{service.description}</p>
+                    <h3 className="font-black text-slate-950 dark:text-white uppercase tracking-tight mb-2">
+                      {service.name}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4 line-clamp-2 italic">
+                      {service.description}
+                    </p>
                     <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/5 dark:bg-blue-500/10 px-3 py-1.5 rounded-full w-fit">
                       <Clock className="w-3.5 h-3.5" />
                       {service.duration} minutes
@@ -989,7 +1396,9 @@ export default function Page() {
                   </div>
                 ))}
                 {formData.services.length === 0 && !showServiceForm && (
-                  <p className="col-span-full text-slate-400 dark:text-slate-600 font-bold text-center py-12 uppercase tracking-widest text-[10px] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-[2.5rem]">No services added yet</p>
+                  <p className="col-span-full text-slate-400 dark:text-slate-600 font-bold text-center py-12 uppercase tracking-widest text-[10px] border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-[2.5rem]">
+                    No services added yet
+                  </p>
                 )}
               </div>
             </div>
@@ -1008,8 +1417,13 @@ export default function Page() {
                     <Info className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="font-black text-blue-900 dark:text-blue-300 uppercase tracking-tight mb-2">Twilio Requirement</h3>
-                    <p className="text-sm text-blue-700 dark:text-blue-400 font-medium italic">You need a dedicated phone number for your AI secretary. Search by area code below.</p>
+                    <h3 className="font-black text-blue-900 dark:text-blue-300 uppercase tracking-tight mb-2">
+                      Twilio Requirement
+                    </h3>
+                    <p className="text-sm text-blue-700 dark:text-blue-400 font-medium italic">
+                      You need a dedicated phone number for your AI secretary.
+                      Search by area code below.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -1017,13 +1431,17 @@ export default function Page() {
               {availableNumbers.length === 0 ? (
                 <div className="space-y-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">Area Code</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                      Area Code
+                    </label>
                     <div className="flex gap-4">
                       <input
                         type="text"
                         maxLength={3}
                         value={areaCode}
-                        onChange={(e) => setAreaCode(e.target.value.replace(/\D/g, ''))}
+                        onChange={(e) =>
+                          setAreaCode(e.target.value.replace(/\D/g, ''))
+                        }
                         className="flex-1 min-w-[100px] px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black text-xl tracking-widest placeholder:text-slate-300"
                         placeholder="e.g. 212"
                       />
@@ -1032,19 +1450,32 @@ export default function Page() {
                         disabled={searchingNumbers || areaCode.length < 3}
                         className="px-6 sm:px-8 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/25 disabled:opacity-50 flex items-center gap-3 min-w-[120px] sm:min-w-[180px] justify-center"
                       >
-                        {searchingNumbers ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                        {searchingNumbers ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <Search className="w-5 h-5" />
+                        )}
                         Search
                       </button>
                     </div>
-                    {searchError && <p className="text-[10px] font-black uppercase text-red-500 mt-2 ml-1">{searchError}</p>}
+                    {searchError && (
+                      <p className="text-[10px] font-black uppercase text-red-500 mt-2 ml-1">
+                        {searchError}
+                      </p>
+                    )}
                   </div>
                 </div>
               ) : (
                 <div className="space-y-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">Available Numbers</h3>
+                    <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">
+                      Available Numbers
+                    </h3>
                     <button
-                      onClick={() => { setAvailableNumbers([]); setAreaCode(''); }}
+                      onClick={() => {
+                        setAvailableNumbers([])
+                        setAreaCode('')
+                      }}
                       className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest hover:underline"
                     >
                       New Search
@@ -1057,17 +1488,24 @@ export default function Page() {
                         onClick={() => handleSelectNumber(num.phoneNumber)}
                         className={`
                             p-5 rounded-2xl border-2 transition-all cursor-pointer group flex items-center justify-between
-                            ${formData.twilioPhoneNumber === num.phoneNumber
-                            ? 'border-blue-600 bg-blue-600 text-white shadow-xl shadow-blue-600/20'
-                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600/30'
-                          }
+                            ${
+                              formData.twilioPhoneNumber === num.phoneNumber
+                                ? 'border-blue-600 bg-blue-600 text-white shadow-xl shadow-blue-600/20'
+                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600/30'
+                            }
                           `}
                       >
-                        <span className={`text-xl font-black tracking-widest ${formData.twilioPhoneNumber === num.phoneNumber ? 'text-white' : 'text-slate-950 dark:text-white'}`}>
+                        <span
+                          className={`text-xl font-black tracking-widest ${formData.twilioPhoneNumber === num.phoneNumber ? 'text-white' : 'text-slate-950 dark:text-white'}`}
+                        >
                           {num.phoneNumber}
                         </span>
-                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${formData.twilioPhoneNumber === num.phoneNumber ? 'border-white bg-white text-blue-600' : 'border-slate-200 dark:border-slate-700'}`}>
-                          {formData.twilioPhoneNumber === num.phoneNumber && <Check className="w-4 h-4" />}
+                        <div
+                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${formData.twilioPhoneNumber === num.phoneNumber ? 'border-white bg-white text-blue-600' : 'border-slate-200 dark:border-slate-700'}`}
+                        >
+                          {formData.twilioPhoneNumber === num.phoneNumber && (
+                            <Check className="w-4 h-4" />
+                          )}
                         </div>
                       </div>
                     ))}
@@ -1115,19 +1553,23 @@ export default function Page() {
 
         {/* Improved Step Legend in Footer */}
         <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 dark:text-slate-600 mt-10">
-          &copy; 2026 KEHi AI Intelligence Systems • Step {currentStep} of {steps.length}
+          &copy; 2026 KEHi AI Intelligence Systems • Step {currentStep} of{' '}
+          {steps.length}
         </p>
 
         {/* Login Link */}
         <div className="mt-8 text-center">
           <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
             Already have an account?{' '}
-            <Link href="/login" className="text-blue-600 dark:text-blue-400 font-black hover:underline underline-offset-4 decoration-2">
+            <Link
+              href="/login"
+              className="text-blue-600 dark:text-blue-400 font-black hover:underline underline-offset-4 decoration-2"
+            >
               Sign In
             </Link>
           </p>
         </div>
-      </div >
-    </div >
-  );
+      </div>
+    </div>
+  )
 }
