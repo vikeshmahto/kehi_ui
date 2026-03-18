@@ -503,12 +503,15 @@ export default function FollowUpPage() {
                             {step.type === 'wait' && <Clock className="w-5 h-5" />}
                           </div>
                           <div>
-                            <p className="font-bold text-slate-800 dark:text-white capitalize">{step.type}</p>
+                            <p className="font-bold text-slate-800 dark:text-white">
+                              <span className="capitalize">{step.type}</span>
+                              {step.metadata?.template_name ? ` - ${step.metadata.template_name}` : ''}
+                            </p>
                             {step.type === 'wait' ? (
                               <p className="text-sm text-slate-500">Wait {step.wait_time_value} {step.wait_time_unit}</p>
                             ) : (
                               <p className="text-sm text-slate-500 line-clamp-1">
-                                {step.metadata?.template_name ? `${step.type === 'sms' ? 'SMS' : 'Email'} - ${step.metadata.template_name}` : (step.content || step.vapi_assistant_id)}
+                                {step.content || step.vapi_assistant_id}
                               </p>
                             )}
                           </div>
