@@ -5,6 +5,7 @@ import { Upload, FileUp, CheckCircle, AlertTriangle, Loader2, Play, Trash2, BarC
 import { leadsService, Campaign, CampaignStats } from '@/lib/leadsService';
 import { getStoredBusinessId, apiClient } from '@/lib/api';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useToast } from '@/components/ui/ToastProvider';
 
 interface TagItem {
   tag_id: string;
@@ -21,6 +22,7 @@ interface SegmentItem {
 export default function LeadsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showToast } = useToast();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<Record<string, CampaignStats | null>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -251,10 +253,10 @@ export default function LeadsPage() {
   const handleStart = async (id: string) => {
     try {
       await leadsService.startCampaign(id);
-      alert('Campaign started successfully!');
+      showToast('Campaign started successfully!', 'success');
       fetchCampaigns();
-    } catch (err) {
-      alert('Failed to start campaign');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'Failed to start campaign', 'error');
     }
   };
 
