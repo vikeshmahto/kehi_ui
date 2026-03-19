@@ -7,9 +7,11 @@ import { getStoredBusinessId } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { getStoredUserRole } from '@/lib/role';
 import { Template, getTemplates } from '@/lib/templateService';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export default function AppointmentQualifierPage() {
   const router = useRouter();
+  const { showToast } = useToast();
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
 
   // Role-based access control - only agents can access this page
@@ -215,10 +217,10 @@ export default function AppointmentQualifierPage() {
     try {
       const templateId = selectedTemplateForCampaign[id];
       await leadsService.startCampaign(id, templateId);
-      alert('Campaign started successfully!');
+      showToast('Campaign started successfully!', 'success');
       fetchCampaigns();
-    } catch (err) {
-      alert('Failed to start campaign');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || 'Failed to start campaign', 'error');
     }
   };
 

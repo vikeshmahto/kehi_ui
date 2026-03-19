@@ -192,6 +192,7 @@ const navigationByRole: Record<string, NavGroup[]> = {
           href: '/dashboard/profile',
           icon: Building2,
         },
+        { name: 'Services', href: '/dashboard/services', icon: BookOpen },
         { name: 'Staff Management', href: '/dashboard/staff', icon: Users },
         { name: 'Locations', href: '/dashboard/locations', icon: MapPin },
         { name: 'Integrations', href: '/dashboard/integrations', icon: Link2 },
