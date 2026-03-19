@@ -93,7 +93,7 @@ const navigationByRole: Record<string, NavGroup[]> = {
           href: '/dashboard/owner-businesses',
           icon: Building2,
         },
-        { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
+        // { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
         { name: 'Locations', href: '/dashboard/locations', icon: MapPin },
         { name: 'Integrations', href: '/dashboard/integrations', icon: Link2 },
         {
@@ -254,7 +254,7 @@ const navigationByRole: Record<string, NavGroup[]> = {
       groupName: 'COMMUNICATION',
       icon: Inbox,
       items: [
-        { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
+        // { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
         {
           name: 'Templates',
           href: '/dashboard/templates',
@@ -460,25 +460,23 @@ export default function Sidebar() {
                 </div>
               </div>
             ))}
-            
+
             {/* Direct Help Center Link - inside scrollable area */}
             <div className="pt-2">
               <Link
                 href="/dashboard/help"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${
-                  pathname.replace(/\/$/, '') === '/dashboard/help'
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
-                    : theme === 'dark'
-                      ? 'text-slate-400 hover:bg-slate-900/50 hover:text-white'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'
-                }`}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 ${pathname.replace(/\/$/, '') === '/dashboard/help'
+                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
+                  : theme === 'dark'
+                    ? 'text-slate-400 hover:bg-slate-900/50 hover:text-white'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'
+                  }`}
               >
-                <HelpCircle className={`w-4 h-4 ${
-                  pathname.replace(/\/$/, '') === '/dashboard/help'
-                    ? 'text-white'
-                    : theme === 'dark' ? 'text-slate-500' : 'text-slate-400'
-                }`} />
+                <HelpCircle className={`w-4 h-4 ${pathname.replace(/\/$/, '') === '/dashboard/help'
+                  ? 'text-white'
+                  : theme === 'dark' ? 'text-slate-500' : 'text-slate-400'
+                  }`} />
                 Help Center
               </Link>
             </div>
