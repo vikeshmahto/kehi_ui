@@ -114,7 +114,7 @@ export default function DeduplicationPage() {
           <UserMinus className="w-7 h-7 text-amber-600" />
           Deduplication
         </h1>
-        <p className="text-slate-500 dark:text-slate-400">Find and merge duplicate leads and patients</p>
+        <p className="text-slate-500 dark:text-slate-400">Find and merge duplicate leads and Clients</p>
       </div>
 
       {/* Stats */}
@@ -216,7 +216,7 @@ export default function DeduplicationPage() {
           {duplicatePatients.length === 0 ? (
             <div className="bg-green-50 dark:bg-green-900/20 p-8 rounded-xl text-center border border-green-200 dark:border-green-800">
               <CheckCircle className="w-12 h-12 mx-auto mb-4 text-green-500" />
-              <p className="text-green-700 dark:text-green-400">No duplicate patients found. Great job!</p>
+              <p className="text-green-700 dark:text-green-400">No duplicate Clients found. Great job!</p>
             </div>
           ) : (
             duplicatePatients.map((dup) => (
