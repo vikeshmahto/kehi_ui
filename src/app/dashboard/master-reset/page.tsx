@@ -33,7 +33,7 @@ const PROTECTED_ITEMS = [
   'Twilio phone number',
   'Account billing & plan',
   'Call logs & analytics',
-  'Patient records',
+  'Clients records',
   'Usage credits',
 ];
 

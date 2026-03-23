@@ -435,7 +435,7 @@ export default function TemplatesPage() {
                   rows={6}
                   className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white resize-none font-mono text-sm"
                 />
-                {extractedVars.length > 0 && (
+                {/* {extractedVars.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <span className="text-[9px] font-bold text-slate-500">Variables found:</span>
                     {extractedVars.map((v, i) => (
@@ -444,7 +444,7 @@ export default function TemplatesPage() {
                       </span>
                     ))}
                   </div>
-                )}
+                )} */}
 
                 {/* Variable Legend */}
                 <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">

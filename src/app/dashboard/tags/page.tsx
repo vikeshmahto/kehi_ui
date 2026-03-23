@@ -155,7 +155,7 @@ export default function TagsPage() {
             <Tag className="w-7 h-7 text-indigo-600" />
             Tags & Segments
           </h1>
-          <p className="text-slate-500 dark:text-slate-400">Organize and segment your patients</p>
+          <p className="text-slate-500 dark:text-slate-400">Organize and segment your Clients</p>
         </div>
       </div>
 
