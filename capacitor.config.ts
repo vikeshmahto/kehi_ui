@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'KEHi AI Secretary',
   webDir: 'out', // Next.js static export directory
   server: {
+    // Use HTTPS scheme for better compatibility with web features
     androidScheme: 'https',
     iosScheme: 'https',
   },

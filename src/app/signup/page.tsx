@@ -46,7 +46,7 @@ import {
 import { useToast } from '@/components/ui/ToastProvider'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
-// Available Voices
+// Available Voices with Preview Audio for Mobile/Web Compatibility
 const AVAILABLE_VOICES = [
   {
     id: 'jennifer',
@@ -54,6 +54,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'female',
     description: 'Professional, Warm',
+    previewUrl: '/audio/voice-jennifer.mp3',
   },
   {
     id: 'michael',
@@ -61,6 +62,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'male',
     description: 'Trustworthy, Clear',
+    previewUrl: '/audio/voice-michael.mp3',
   },
   {
     id: 'sarah',
@@ -68,6 +70,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'female',
     description: 'Friendly, Energetic',
+    previewUrl: '/audio/voice-sarah.mp3',
   },
   {
     id: 'david',
@@ -75,6 +78,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'male',
     description: 'Calm, Authoritative',
+    previewUrl: '/audio/voice-david.mp3',
   },
 ]
 
@@ -166,6 +170,17 @@ export default function Page() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null)
+  const [audioPlayer, setAudioPlayer] = useState<HTMLAudioElement | null>(null)
+
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioPlayer) {
+        audioPlayer.pause()
+        audioPlayer.currentTime = 0
+      }
+    }
+  }, [audioPlayer])
 
   // Service Management State
   const [showServiceForm, setShowServiceForm] = useState(false)
@@ -363,129 +378,244 @@ export default function Page() {
   }
 
   const handlePlayVoice = (voiceId: string) => {
-    // Stop any current speech
-    window.speechSynthesis.cancel()
+    // Stop any currently playing audio
+    if (audioPlayer) {
+      audioPlayer.pause()
+      audioPlayer.currentTime = 0
+      setAudioPlayer(null)
+    }
 
+    // Stop any speech synthesis
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel()
+    }
+
+    // If clicking the same voice, just stop
     if (isPlayingVoice === voiceId) {
       setIsPlayingVoice(null)
       return
     }
 
+    // Find voice data
+    const voiceData = AVAILABLE_VOICES.find((v) => v.id === voiceId)
+    if (!voiceData) {
+      console.error('Voice not found:', voiceId)
+      return
+    }
+
     setIsPlayingVoice(voiceId)
 
-    // Find voice details for the CLICKED voice
-    const voiceData = AVAILABLE_VOICES.find((v) => v.id === voiceId)
-    const text = `Hi, I'm ${voiceData?.name}. I am a ${voiceData?.description.toLowerCase()} AI assistant ready to help.`
+    // Detect if running in Capacitor mobile app
+    const isNativeMobile =
+      typeof window !== 'undefined' &&
+      (window as any).Capacitor?.isNativePlatform?.() === true
 
-    const utterance = new SpeechSynthesisUtterance(text)
+    console.log('Platform detection:', {
+      isNativeMobile,
+      hasCapacitor: typeof (window as any).Capacitor !== 'undefined',
+      platform: (window as any).Capacitor?.getPlatform?.(),
+    })
 
-    // Get all available system voices
-    const systemVoices = window.speechSynthesis.getVoices()
+    // Use HTML5 Audio for native mobile apps, Speech Synthesis for web
+    if (isNativeMobile) {
+      console.log('Using HTML5 Audio for mobile app')
 
-    // Voice mapping with specific characteristics for each voice
-    const voiceSettings: Record<
-      string,
-      {
-        rate: number
-        pitch: number
-        preferredNames: string[]
+      if (!voiceData.previewUrl) {
+        console.error('No preview URL for voice:', voiceId)
+        showToast('Voice preview not available', 'error')
+        setIsPlayingVoice(null)
+        return
       }
-    > = {
-      jennifer: {
-        rate: 0.95,
-        pitch: 1.1,
-        preferredNames: [
-          'Google US English Female',
-          'Microsoft Zira',
-          'Samantha',
-          'Victoria',
-        ],
-      },
-      sarah: {
-        rate: 1.05,
-        pitch: 1.2,
-        preferredNames: [
-          'Google UK English Female',
-          'Microsoft Susan',
-          'Karen',
-          'Moira',
-        ],
-      },
-      michael: {
-        rate: 0.9,
-        pitch: 0.95,
-        preferredNames: [
-          'Google US English Male',
-          'Microsoft David',
-          'Daniel',
-          'Alex',
-        ],
-      },
-      david: {
-        rate: 0.85,
-        pitch: 0.85,
-        preferredNames: [
-          'Google UK English Male',
-          'Microsoft Mark',
-          'Fred',
-          'Oliver',
-        ],
-      },
+
+      const audio = new Audio(voiceData.previewUrl)
+
+      audio.onended = () => {
+        setIsPlayingVoice(null)
+        setAudioPlayer(null)
+      }
+
+      audio.onerror = (e) => {
+        console.error('Audio playback error:', e)
+        showToast('Failed to play voice preview', 'error')
+        setIsPlayingVoice(null)
+        setAudioPlayer(null)
+      }
+
+      audio.play().catch((err) => {
+        console.error('Failed to play audio:', err)
+        showToast('Failed to play voice preview', 'error')
+        setIsPlayingVoice(null)
+        setAudioPlayer(null)
+      })
+
+      setAudioPlayer(audio)
+    } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+      console.log('Using Web Speech Synthesis for browser')
+      const text = `Hi, I'm ${voiceData.name}. I am a ${voiceData.description.toLowerCase()} AI assistant ready to help.`
+
+      // Function to speak with proper voice selection
+      const speakText = () => {
+        const utterance = new SpeechSynthesisUtterance(text)
+
+        // Voice settings for better quality
+        const voiceSettings: Record<
+          string,
+          { rate: number; pitch: number; preferredNames: string[] }
+        > = {
+          jennifer: {
+            rate: 0.95,
+            pitch: 1.1,
+            preferredNames: [
+              'Google US English Female',
+              'Microsoft Zira',
+              'Samantha',
+              'Google US English',
+            ],
+          },
+          sarah: {
+            rate: 1.05,
+            pitch: 1.2,
+            preferredNames: [
+              'Google UK English Female',
+              'Microsoft Susan',
+              'Karen',
+              'Google UK English',
+            ],
+          },
+          michael: {
+            rate: 0.9,
+            pitch: 0.95,
+            preferredNames: [
+              'Google US English Male',
+              'Microsoft David',
+              'Daniel',
+              'Google US English',
+            ],
+          },
+          david: {
+            rate: 0.85,
+            pitch: 0.85,
+            preferredNames: [
+              'Google UK English Male',
+              'Microsoft Mark',
+              'Fred',
+              'Google UK English',
+            ],
+          },
+        }
+
+        const settings = voiceSettings[voiceId] || {
+          rate: 0.9,
+          pitch: 1.0,
+          preferredNames: [],
+        }
+        utterance.rate = settings.rate
+        utterance.pitch = settings.pitch
+
+        // Get available voices
+        const systemVoices = window.speechSynthesis.getVoices()
+        let selectedVoice = null
+
+        console.log(
+          'Available voices:',
+          systemVoices.map((v) => v.name)
+        )
+
+        // Try to find matching voice by name
+        for (const preferredName of settings.preferredNames) {
+          selectedVoice = systemVoices.find((v) =>
+            v.name.includes(preferredName)
+          )
+          if (selectedVoice) break
+        }
+
+        // Fallback to gender-based selection
+        if (!selectedVoice) {
+          const targetGender = voiceData.gender
+          const genderVoices = systemVoices.filter((v) => {
+            const voiceName = v.name.toLowerCase()
+            if (targetGender === 'female') {
+              return (
+                voiceName.includes('female') ||
+                voiceName.includes('zira') ||
+                voiceName.includes('susan') ||
+                (v.name.includes('Google') && !voiceName.includes('male'))
+              )
+            } else {
+              return (
+                (voiceName.includes('male') && !voiceName.includes('female')) ||
+                voiceName.includes('david') ||
+                voiceName.includes('mark')
+              )
+            }
+          })
+
+          if (genderVoices.length > 0) {
+            const voiceIndex =
+              voiceId === 'jennifer'
+                ? 0
+                : voiceId === 'sarah'
+                  ? 1
+                  : voiceId === 'michael'
+                    ? 0
+                    : 1
+            selectedVoice = genderVoices[voiceIndex % genderVoices.length]
+          }
+        }
+
+        // Use the first available voice if still nothing found
+        if (!selectedVoice && systemVoices.length > 0) {
+          selectedVoice = systemVoices[0]
+        }
+
+        if (selectedVoice) {
+          utterance.voice = selectedVoice
+          console.log('Using voice:', selectedVoice.name)
+        } else {
+          console.warn('No voice found, using default')
+        }
+
+        utterance.onend = () => {
+          console.log('Speech ended')
+          setIsPlayingVoice(null)
+        }
+
+        utterance.onerror = (e) => {
+          console.error('Speech error:', e)
+          setIsPlayingVoice(null)
+        }
+
+        console.log('Speaking:', text)
+        window.speechSynthesis.speak(utterance)
+      }
+
+      // Load voices and speak
+      const voices = window.speechSynthesis.getVoices()
+      if (voices.length > 0) {
+        console.log('Voices already loaded, speaking immediately')
+        speakText()
+      } else {
+        console.log('Waiting for voices to load...')
+        // Wait for voices to load
+        window.speechSynthesis.onvoiceschanged = () => {
+          console.log('Voices loaded via event')
+          speakText()
+        }
+        // Fallback timeout
+        setTimeout(() => {
+          if (window.speechSynthesis.getVoices().length > 0) {
+            console.log('Voices loaded via timeout')
+            speakText()
+          } else {
+            console.error('No voices available after timeout')
+            setIsPlayingVoice(null)
+          }
+        }, 100)
+      }
+    } else {
+      console.error('Speech synthesis not available and not in mobile app')
+      setIsPlayingVoice(null)
     }
-
-    const settings = voiceSettings[voiceId] || {
-      rate: 0.9,
-      pitch: 1.0,
-      preferredNames: [],
-    }
-
-    // Apply voice-specific settings
-    utterance.rate = settings.rate
-    utterance.pitch = settings.pitch
-
-    // Try to find a specific system voice for this voice ID
-    let selectedVoice = null
-
-    // First, try to match preferred voice names
-    for (const preferredName of settings.preferredNames) {
-      selectedVoice = systemVoices.find((v) => v.name.includes(preferredName))
-      if (selectedVoice) break
-    }
-
-    // Fallback: Find by gender with index to get different voices
-    if (!selectedVoice) {
-      const targetGender = voiceData?.gender
-      const genderVoices = systemVoices.filter((v) =>
-        targetGender === 'female'
-          ? v.name.toLowerCase().includes('female') ||
-            v.name.includes('Zira') ||
-            v.name.includes('Susan')
-          : v.name.toLowerCase().includes('male') ||
-            v.name.includes('David') ||
-            v.name.includes('Mark')
-      )
-
-      // Use different index for different voices of the same gender
-      const voiceIndex =
-        voiceId === 'jennifer'
-          ? 0
-          : voiceId === 'sarah'
-            ? 1
-            : voiceId === 'michael'
-              ? 0
-              : 1
-      selectedVoice =
-        genderVoices[voiceIndex % genderVoices.length] || genderVoices[0]
-    }
-
-    if (selectedVoice) {
-      utterance.voice = selectedVoice
-    }
-
-    utterance.onend = () => setIsPlayingVoice(null)
-    utterance.onerror = () => setIsPlayingVoice(null)
-
-    window.speechSynthesis.speak(utterance)
   }
 
   const handleSubmit = async () => {

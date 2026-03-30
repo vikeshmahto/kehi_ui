@@ -373,6 +373,50 @@ export const authService = {
   async resetPassword(token: string, new_password: string) {
     return apiClient.post('/auth/reset-password', { token, new_password })
   },
+
+  async verifyPassword(
+    password: string
+  ): Promise<{ valid: boolean; message?: string }> {
+    const response = await apiClient.post('/auth/verify-password', { password })
+    return response.data
+  },
+
+  async deleteAccount(password: string): Promise<{
+    message: string
+    recovery_deadline: string
+    recovery_days: number
+  }> {
+    const response = await apiClient.post('/auth/delete-account', { password })
+    return response.data
+  },
+
+  async initiateRecovery(
+    email: string,
+    password: string
+  ): Promise<{ message: string }> {
+    const response = await apiClient.post('/auth/initiate-recovery', {
+      email,
+      password,
+    })
+    return response.data
+  },
+
+  async verifyRecovery(
+    token: string,
+    newPassword: string
+  ): Promise<{
+    message: string
+    token: string
+    user: any
+    business?: any
+    role?: string
+  }> {
+    const response = await apiClient.post('/auth/verify-recovery', {
+      token,
+      newPassword,
+    })
+    return response.data
+  },
 }
 
 export const twilioService = {
