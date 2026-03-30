@@ -115,7 +115,6 @@ function LoginForm() {
         } else {
           router.push('/dashboard')
         }
-
       } else {
         throw new Error('No token received from server')
       }
@@ -125,6 +124,21 @@ function LoginForm() {
         err.response?.data?.message ||
         err.message ||
         'Login failed. Please check your credentials.'
+
+      // Check for deleted account (recoverable)
+      const errorCode = err.response?.data?.errorCode
+      if (errorCode === 'ACCOUNT_DELETED_RECOVERABLE') {
+        // Clear any stale tokens before redirecting
+        localStorage.clear()
+        sessionStorage.clear()
+
+        // Redirect to recovery page with email pre-filled
+        router.push(
+          `/account-recovery?email=${encodeURIComponent(formData.email)}`
+        )
+        return
+      }
+
       setError(errorMessage)
     } finally {
       setLoading(false)
@@ -154,7 +168,11 @@ function LoginForm() {
         {/* Logo/Branding */}
         <div className="text-center mt-5 mb-1 sm:mb-2">
           <div className="inline-flex items-center justify-center w-full h-16 sm:h-12 hover:scale-105 transition-transform duration-500">
-            <img src="/logo kehi.png" alt="KEHi Logo" className="w-full h-full object-contain" />
+            <img
+              src="/logo kehi.png"
+              alt="KEHi Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
             {' '}
