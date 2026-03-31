@@ -25,6 +25,7 @@ export const dynamic = 'force-dynamic'
 function StaffLoginForm() {
   const searchParams = useSearchParams()
   const isExpired = searchParams.get('expired') === 'true'
+  const isResetSuccess = searchParams.get('reset') === 'success'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -54,7 +55,14 @@ function StaffLoginForm() {
         'error'
       )
     }
-  }, [isExpired, showToast, router])
+
+    if (isResetSuccess) {
+      showToast(
+        'Password reset successful! You can now log in with your new password.',
+        'success'
+      )
+    }
+  }, [isExpired, isResetSuccess, showToast, router])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -180,6 +188,16 @@ function StaffLoginForm() {
                   )}
                 </button>
               </div>
+            </div>
+
+            {/* Forgot Password Link */}
+            <div className="flex justify-end -mt-2">
+              <Link
+                href="/staff-forgot-password"
+                className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+              >
+                Forgot Password?
+              </Link>
             </div>
 
             {/* Submit Button */}

@@ -375,12 +375,36 @@ export const authService = {
     return response.data
   },
 
-  async forgotPassword(email: string) {
-    return apiClient.post('/auth/forgot-password', { email })
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const response = await apiClient.post('/auth/forgot-password', { email })
+    return response.data
   },
 
-  async resetPassword(token: string, new_password: string) {
-    return apiClient.post('/auth/reset-password', { token, new_password })
+  async resetPassword(
+    token: string,
+    newPassword: string
+  ): Promise<{ message: string }> {
+    const response = await apiClient.post('/auth/reset-password', {
+      token,
+      newPassword,
+    })
+    return response.data
+  },
+
+  async staffForgotPassword(email: string): Promise<{ message: string }> {
+    const response = await apiClient.post('/staff/forgot-password', { email })
+    return response.data
+  },
+
+  async staffResetPassword(
+    token: string,
+    newPassword: string
+  ): Promise<{ message: string }> {
+    const response = await apiClient.post('/staff/reset-password', {
+      token,
+      newPassword,
+    })
+    return response.data
   },
 
   async verifyPassword(
@@ -422,6 +446,17 @@ export const authService = {
   }> {
     const response = await apiClient.post('/auth/verify-recovery', {
       token,
+      newPassword,
+    })
+    return response.data
+  },
+
+  async changePassword(
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ message: string }> {
+    const response = await apiClient.post('/auth/change-password', {
+      currentPassword,
       newPassword,
     })
     return response.data
