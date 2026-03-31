@@ -1,95 +1,97 @@
-'use client';
+'use client'
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams, useParams } from 'next/navigation';
-import { FileText, Loader2, CheckCircle, AlertCircle, Save } from 'lucide-react';
-import { apiClient } from '@/lib/api';
+import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams, useParams } from 'next/navigation'
+import { FileText, Loader2, CheckCircle, AlertCircle, Save } from 'lucide-react'
+import { apiClient } from '@/lib/api'
 
 interface FormField {
-  id: string;
-  type: string;
-  label: string;
-  required?: boolean;
-  options?: string[];
-  placeholder?: string;
+  id: string
+  type: string
+  label: string
+  required?: boolean
+  options?: string[]
+  placeholder?: string
 }
 
 interface IntakeForm {
-  form_id: string;
-  name: string;
-  description: string;
-  fields: FormField[];
-  business_id: string;
+  form_id: string
+  name: string
+  description: string
+  fields: FormField[]
+  business_id: string
 }
 
 function PublicFormContent() {
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()
   // Support both param (if we could) or search param. Here we prioritize search param.
-  const formId = searchParams.get('formId');
-  const patientId = searchParams.get('patientId');
-  const appointmentId = searchParams.get('appointmentId');
-  const callId = searchParams.get('callId');
+  const formId = searchParams.get('formId')
+  const patientId = searchParams.get('patientId')
+  const appointmentId = searchParams.get('appointmentId')
+  const callId = searchParams.get('callId')
 
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState<IntakeForm | null>(null);
-  const [responses, setResponses] = useState<Record<string, any>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [form, setForm] = useState<IntakeForm | null>(null)
+  const [responses, setResponses] = useState<Record<string, any>>({})
+  const [submitted, setSubmitted] = useState(false)
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (formId) {
-      loadForm();
+      loadForm()
     } else {
-      setError('No form ID provided.');
-      setLoading(false);
+      setError('No form ID provided.')
+      setLoading(false)
     }
-  }, [formId]);
+  }, [formId])
 
   const loadForm = async () => {
     try {
-      const res = await apiClient.get(`/public/forms/${formId}`);
+      const res = await apiClient.get(`/public/forms/${formId}`)
       if (res.data.success) {
-        setForm(res.data.data);
+        setForm(res.data.data)
         // Initialize responses
-        const initialResponses: Record<string, any> = {};
+        const initialResponses: Record<string, any> = {}
         res.data.data.fields.forEach((f: FormField) => {
-          if (f.type === 'checkbox') initialResponses[f.id] = false;
-          else initialResponses[f.id] = '';
-        });
-        setResponses(initialResponses);
+          if (f.type === 'checkbox') initialResponses[f.id] = false
+          else initialResponses[f.id] = ''
+        })
+        setResponses(initialResponses)
 
         // ✅ Check if patient already submitted (only if patientId in URL)
         if (patientId) {
           try {
-            const statusRes = await apiClient.get(`/public/forms/${formId}/status?patientId=${patientId}`);
+            const statusRes = await apiClient.get(
+              `/public/forms/${formId}/status?patientId=${patientId}`
+            )
             if (statusRes.data.alreadySubmitted) {
-              setAlreadySubmitted(true);
+              setAlreadySubmitted(true)
             }
           } catch {
             // Fail safe — just show the form
           }
         }
       } else {
-        setError('Form not found or is no longer active.');
+        setError('Form not found or is no longer active.')
       }
     } catch (err) {
-      console.error('Load form error:', err);
-      setError('Failed to load the form. Please check your link.');
+      console.error('Load form error:', err)
+      setError('Failed to load the form. Please check your link.')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const handleInputChange = (fieldId: string, value: any) => {
-    setResponses({ ...responses, [fieldId]: value });
-  };
+    setResponses({ ...responses, [fieldId]: value })
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
+    e.preventDefault()
+    setSubmitting(true)
+    setError(null)
 
     try {
       const payload = {
@@ -97,34 +99,37 @@ function PublicFormContent() {
         appointment_id: appointmentId,
         call_id: callId,
         responses: responses,
-        complete: true
-      };
+        complete: true,
+      }
 
-      const res = await apiClient.post(`/public/forms/${formId}/submit`, payload);
+      const res = await apiClient.post(
+        `/public/forms/${formId}/submit`,
+        payload
+      )
 
       if (res.data.success) {
         if (res.data.alreadySubmitted) {
-          setAlreadySubmitted(true);  // Show already submitted screen
+          setAlreadySubmitted(true) // Show already submitted screen
         } else {
-          setSubmitted(true);
+          setSubmitted(true)
         }
       } else {
-        setError(res.data.error || 'Failed to submit form.');
+        setError(res.data.error || 'Failed to submit form.')
       }
     } catch (err) {
-      console.error('Submit error:', err);
-      setError('An error occurred while submitting. Please try again.');
+      console.error('Submit error:', err)
+      setError('An error occurred while submitting. Please try again.')
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
-  };
+  }
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
         <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
       </div>
-    );
+    )
   }
 
   if (error) {
@@ -132,17 +137,23 @@ function PublicFormContent() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
         <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Oops!</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+            Oops!
+          </h1>
           <p className="text-slate-600 dark:text-slate-400 mb-6">{error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => {
+              setError(null)
+              setLoading(true)
+              loadForm()
+            }}
             className="w-full py-3 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-colors"
           >
             Try Again
           </button>
         </div>
       </div>
-    );
+    )
   }
 
   if (submitted) {
@@ -152,14 +163,19 @@ function PublicFormContent() {
           <div className="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-12 h-12 text-green-600" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Thank You!</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+            Thank You!
+          </h1>
           <p className="text-slate-600 dark:text-slate-400 mb-8">
-            Your intake form has been successfully submitted. We look forward to seeing you!
+            Your intake form has been successfully submitted. We look forward to
+            seeing you!
           </p>
-          <p className="text-sm text-slate-400">You can safely close this window.</p>
+          <p className="text-sm text-slate-400">
+            You can safely close this window.
+          </p>
         </div>
       </div>
-    );
+    )
   }
 
   // ✅ Already submitted screen (shown when patient tries to fill form again)
@@ -170,14 +186,18 @@ function PublicFormContent() {
           <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-12 h-12 text-blue-500" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Already Submitted ✓</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+            Already Submitted ✓
+          </h1>
           <p className="text-slate-600 dark:text-slate-400 mb-4">
             You have already filled out this form. No need to submit again!
           </p>
-          <p className="text-sm text-slate-400">We have your information on file. See you at your appointment!</p>
+          <p className="text-sm text-slate-400">
+            We have your information on file. See you at your appointment!
+          </p>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -204,14 +224,18 @@ function PublicFormContent() {
               <div key={field.id} className="space-y-2">
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
 
                 {field.type === 'textarea' ? (
                   <textarea
                     required={field.required}
                     value={responses[field.id]}
-                    onChange={(e) => handleInputChange(field.id, e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
                     placeholder={field.placeholder}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-900 focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all min-h-[120px]"
                   />
@@ -219,7 +243,9 @@ function PublicFormContent() {
                   <select
                     required={field.required}
                     value={responses[field.id]}
-                    onChange={(e) => handleInputChange(field.id, e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-900 focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
                   >
                     <option value="">Select an option</option>
@@ -235,7 +261,9 @@ function PublicFormContent() {
                       type="checkbox"
                       required={field.required}
                       checked={responses[field.id]}
-                      onChange={(e) => handleInputChange(field.id, e.target.checked)}
+                      onChange={(e) =>
+                        handleInputChange(field.id, e.target.checked)
+                      }
                       className="w-5 h-5 rounded text-purple-600 focus:ring-purple-600 border-slate-300"
                     />
                     <span className="text-sm text-slate-600 dark:text-slate-400">
@@ -245,14 +273,19 @@ function PublicFormContent() {
                 ) : field.type === 'radio' ? (
                   <div className="space-y-3 p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                     {field.options?.map((opt) => (
-                      <label key={opt} className="flex items-center gap-3 cursor-pointer group">
+                      <label
+                        key={opt}
+                        className="flex items-center gap-3 cursor-pointer group"
+                      >
                         <input
                           type="radio"
                           name={field.id}
                           required={field.required}
                           value={opt}
                           checked={responses[field.id] === opt}
-                          onChange={(e) => handleInputChange(field.id, e.target.value)}
+                          onChange={(e) =>
+                            handleInputChange(field.id, e.target.value)
+                          }
                           className="w-4 h-4 text-purple-600 focus:ring-purple-600 border-slate-300"
                         />
                         <span className="text-sm text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
@@ -266,7 +299,9 @@ function PublicFormContent() {
                     type={field.type}
                     required={field.required}
                     value={responses[field.id]}
-                    onChange={(e) => handleInputChange(field.id, e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
                     placeholder={field.placeholder}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-900 focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
                   />
@@ -294,22 +329,25 @@ function PublicFormContent() {
           </button>
 
           <p className="text-center text-xs text-slate-400">
-            Securely processed. Your information is protected under HIPAA guidelines.
+            Securely processed. Your information is protected under HIPAA
+            guidelines.
           </p>
         </form>
       </div>
     </div>
-  );
+  )
 }
 
 export default function PublicFormPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+          <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+        </div>
+      }
+    >
       <PublicFormContent />
     </Suspense>
-  );
+  )
 }

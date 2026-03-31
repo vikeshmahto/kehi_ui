@@ -155,7 +155,7 @@ function LoginForm() {
       {/* Back to Home */}
       <Link
         href="/"
-        className="absolute top-4 sm:top-6 left-4 sm:left-6 text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+        className="absolute top-4 sm:top-6 left-4 sm:left-6 z-50 text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
       </Link>

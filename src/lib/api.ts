@@ -21,15 +21,20 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token')
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
+      try {
+        const token = localStorage.getItem('auth_token')
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`
+        }
 
-      // [NEW] Include x-business-id for owners if present in localStorage
-      const activeBusinessId = localStorage.getItem('active_business_id')
-      if (activeBusinessId) {
-        config.headers['x-business-id'] = activeBusinessId
+        // [NEW] Include x-business-id for owners if present in localStorage
+        const activeBusinessId = localStorage.getItem('active_business_id')
+        if (activeBusinessId) {
+          config.headers['x-business-id'] = activeBusinessId
+        }
+      } catch (error) {
+        console.error('[API] Error accessing localStorage:', error)
+        // Continue without auth headers if localStorage fails
       }
     }
     return config
@@ -82,9 +87,13 @@ apiClient.interceptors.response.use(
       )
 
       if (typeof window !== 'undefined') {
-        // Clear ALL auth-related data immediately
-        localStorage.clear()
-        sessionStorage.clear()
+        try {
+          // Clear ALL auth-related data immediately
+          localStorage.clear()
+          sessionStorage.clear()
+        } catch (error) {
+          console.error('[API] Error clearing storage:', error)
+        }
 
         // Immediately redirect - no delays
         window.location.replace('/login?expired=true')
@@ -104,15 +113,15 @@ apiClient.interceptors.response.use(
 export const getStoredBusinessId = (): string | null => {
   if (typeof window === 'undefined') return null
 
-  const storedInfo = localStorage.getItem('business_info')
-  if (!storedInfo) return null
-
   try {
+    const storedInfo = localStorage.getItem('business_info')
+    if (!storedInfo) return null
+
     const business = JSON.parse(storedInfo)
     // Handle different possible field names for ID
     return business.id || business._id || business.business_id || null
   } catch (e) {
-    console.error('Failed to parse business info:', e)
+    console.error('Failed to access or parse business info:', e)
     return null
   }
 }
@@ -121,13 +130,13 @@ export const getStoredBusinessId = (): string | null => {
 export const getStoredBusinessInfo = (): any | null => {
   if (typeof window === 'undefined') return null
 
-  const storedInfo = localStorage.getItem('business_info')
-  if (!storedInfo) return null
-
   try {
+    const storedInfo = localStorage.getItem('business_info')
+    if (!storedInfo) return null
+
     return JSON.parse(storedInfo)
   } catch (e) {
-    console.error('Failed to parse business info:', e)
+    console.error('Failed to access or parse business info:', e)
     return null
   }
 }

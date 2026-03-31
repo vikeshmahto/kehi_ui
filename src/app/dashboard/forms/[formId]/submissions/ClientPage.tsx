@@ -18,6 +18,7 @@ import {
   Clock,
 } from 'lucide-react'
 import { apiClient } from '@/lib/api'
+import { exportCSV as exportCSVMobile } from '@/lib/csvExport'
 
 interface FormField {
   id: string
@@ -111,7 +112,7 @@ export default function FormSubmissionsPage() {
     currentPage * itemsPerPage
   )
 
-  const exportCSV = () => {
+  const exportCSV = async () => {
     if (!form || submissions.length === 0) return
 
     const headers = [
@@ -135,18 +136,14 @@ export default function FormSubmissionsPage() {
       ...rows.map((r) => r.map((c) => `"${c}"`).join(',')),
     ].join('\n')
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.setAttribute('href', url)
-    link.setAttribute(
-      'download',
-      `submissions_${form.name.replace(/\s+/g, '_')}.csv`
+    // Use mobile-friendly export
+    await exportCSVMobile(
+      csvContent,
+      `submissions_${form.name.replace(/\s+/g, '_')}`,
+      (message, type) => {
+        console.log(`[Export] ${type}: ${message}`)
+      }
     )
-    link.style.visibility = 'hidden'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
   }
 
   if (loading) {

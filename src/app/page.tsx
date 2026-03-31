@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Phone,
   Settings,
@@ -8,11 +10,58 @@ import {
   Users,
   ArrowRight,
   Building2,
+  Loader2,
 } from 'lucide-react'
 import Link from 'next/link'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
 export default function HomePage() {
+  const router = useRouter()
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true)
+
+  // Auto-login: Redirect to dashboard if already authenticated
+  useEffect(() => {
+    const checkAuth = () => {
+      if (typeof window !== 'undefined') {
+        try {
+          const token = localStorage.getItem('auth_token')
+          const role = localStorage.getItem('user_role')
+
+          console.log('[HomePage] Auth check:', { hasToken: !!token, role })
+
+          if (token) {
+            // User is logged in, redirect to appropriate dashboard
+            console.log(
+              '[HomePage] Redirecting authenticated user to dashboard'
+            )
+            if (role === 'owner') {
+              router.push('/dashboard/owner-page')
+            } else if (role === 'staff') {
+              router.push('/dashboard/staff-dashboard')
+            } else {
+              router.push('/dashboard')
+            }
+            return
+          }
+        } catch (error) {
+          console.error('[HomePage] Error checking auth:', error)
+        }
+      }
+      setIsCheckingAuth(false)
+    }
+
+    checkAuth()
+  }, [router])
+
+  // Show loading spinner while checking authentication
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center transition-colors duration-300">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300">
       {/* Theme Toggle - Scrolls with content */}
