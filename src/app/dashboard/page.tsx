@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   PhoneCall,
   Calendar,
@@ -31,11 +31,14 @@ export default function DashboardPage() {
         const business = JSON.parse(storedInfo)
         const bizId = business.id || business._id || business.business_id
         await dashboardService.syncCalls(bizId, 168) // Sync last 7 days
-        // Reload page to reflect changes
-        window.location.reload()
+
+        // Refresh data instead of reloading the entire page (mobile-friendly)
+        await loadDashboardData()
+        setIsSyncing(false)
       }
     } catch (err) {
       console.error('Sync failed', err)
+      alert('Failed to sync data. Please try again.')
       setIsSyncing(false)
     }
   }
@@ -54,123 +57,126 @@ export default function DashboardPage() {
   const [recentCalls, setRecentCalls] = useState<any[]>([])
   const [upcomingAppointments, setUpcomingAppointments] = useState<any[]>([])
 
+  // Load dashboard data function (can be called on mount and after sync)
+  const loadDashboardData = async () => {
+    try {
+      const storedInfo = localStorage.getItem('business_info')
+      if (storedInfo) {
+        const business = JSON.parse(storedInfo)
+        const bizId = business.id || business._id || business.business_id
+        setBusinessName(business.name || 'Your Business')
+        setBusinessId(bizId)
+
+        if (!bizId) {
+          console.error('No business ID found:', business)
+          return
+        }
+
+        // Fetch analytics for stats
+        try {
+          const analytics = await dashboardService.getAnalytics(bizId, '7d')
+          const data = analytics?.summary || analytics || {}
+
+          setStats({
+            callsToday: data.total_calls || 0,
+            callsChange: data.calls_change || '0%',
+            appointmentsToday: data.appointments_booked || 0,
+            appointmentsChange: data.appointments_change || '0%',
+            totalPatients: data.total_patients || 0,
+            patientsChange: data.patients_change || '0%',
+            avgCallDuration: data.avg_call_duration_seconds
+              ? `${Math.floor(data.avg_call_duration_seconds / 60)}m ${data.avg_call_duration_seconds % 60}s`
+              : '0m 0s',
+            durationChange: data.duration_change || '0%',
+          })
+        } catch (e) {
+          console.log('Analytics API failed', e)
+        }
+
+        // Fetch recent calls
+        try {
+          const callsResponse = await dashboardService.getCalls(bizId, {
+            limit: 4,
+          })
+          const calls = Array.isArray(callsResponse)
+            ? callsResponse
+            : (callsResponse as any)?.data ||
+              (callsResponse as any)?.calls ||
+              []
+
+          if (Array.isArray(calls)) {
+            setRecentCalls(
+              calls.map((c: any) => ({
+                id: c.id,
+                // Prioritize patient_name from backend, then phone
+                caller:
+                  c.patient_name ||
+                  c.phone_number ||
+                  c.caller_phone ||
+                  'Unknown Caller',
+                time: c.started_at
+                  ? formatTimeAgo(new Date(c.started_at))
+                  : 'Unknown',
+                outcome: mapOutcome(c.call_status || c.outcome),
+                duration: formatDuration(
+                  c.duration_seconds || c.call_duration || 0
+                ),
+              }))
+            )
+          }
+        } catch (e) {
+          console.log('Calls API failed', e)
+        }
+
+        // Fetch upcoming appointments
+        try {
+          const aptsResponse = await dashboardService.getAppointments(bizId)
+          const apts = Array.isArray(aptsResponse)
+            ? aptsResponse
+            : (aptsResponse as any)?.data ||
+              (aptsResponse as any)?.appointments ||
+              []
+
+          if (Array.isArray(apts)) {
+            setUpcomingAppointments(
+              apts.slice(0, 3).map((apt: any) => ({
+                id: apt.id,
+                // Prioritize patient_name from backend, then phone
+                patient:
+                  apt.patient_name ||
+                  apt.phone_number ||
+                  apt.patient_phone ||
+                  'Unknown Patient',
+                time: apt.scheduled_time
+                  ? formatAppointmentTime(new Date(apt.scheduled_time))
+                  : 'Unknown',
+                reason:
+                  apt.reason_for_visit ||
+                  apt.reason ||
+                  apt.service_name ||
+                  'Appointment',
+                status:
+                  apt.status === 'confirmed' || apt.status === 'scheduled'
+                    ? 'Confirmed'
+                    : 'Pending',
+              }))
+            )
+          }
+        } catch (e) {
+          console.log('Appointments API failed', e)
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load dashboard data:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   // Fetch dashboard data on mount
   useEffect(() => {
-    const loadDashboardData = async () => {
-      try {
-        const storedInfo = localStorage.getItem('business_info')
-        if (storedInfo) {
-          const business = JSON.parse(storedInfo)
-          const bizId = business.id || business._id || business.business_id
-          setBusinessName(business.name || 'Your Business')
-          setBusinessId(bizId)
-
-          if (!bizId) {
-            console.error('No business ID found:', business)
-            return
-          }
-
-          // Fetch analytics for stats
-          try {
-            const analytics = await dashboardService.getAnalytics(bizId, '7d')
-            const data = analytics?.summary || analytics || {}
-
-            setStats({
-              callsToday: data.total_calls || 0,
-              callsChange: data.calls_change || '0%',
-              appointmentsToday: data.appointments_booked || 0,
-              appointmentsChange: data.appointments_change || '0%',
-              totalPatients: data.total_patients || 0,
-              patientsChange: data.patients_change || '0%',
-              avgCallDuration: data.avg_call_duration_seconds
-                ? `${Math.floor(data.avg_call_duration_seconds / 60)}m ${data.avg_call_duration_seconds % 60}s`
-                : '0m 0s',
-              durationChange: data.duration_change || '0%',
-            })
-          } catch (e) {
-            console.log('Analytics API failed', e)
-          }
-
-          // Fetch recent calls
-          try {
-            const callsResponse = await dashboardService.getCalls(bizId, {
-              limit: 4,
-            })
-            const calls = Array.isArray(callsResponse)
-              ? callsResponse
-              : (callsResponse as any)?.data ||
-                (callsResponse as any)?.calls ||
-                []
-
-            if (Array.isArray(calls)) {
-              setRecentCalls(
-                calls.map((c: any) => ({
-                  id: c.id,
-                  // Prioritize patient_name from backend, then phone
-                  caller:
-                    c.patient_name ||
-                    c.phone_number ||
-                    c.caller_phone ||
-                    'Unknown Caller',
-                  time: c.started_at
-                    ? formatTimeAgo(new Date(c.started_at))
-                    : 'Unknown',
-                  outcome: mapOutcome(c.call_status || c.outcome),
-                  duration: formatDuration(
-                    c.duration_seconds || c.call_duration || 0
-                  ),
-                }))
-              )
-            }
-          } catch (e) {
-            console.log('Calls API failed', e)
-          }
-
-          // Fetch upcoming appointments
-          try {
-            const aptsResponse = await dashboardService.getAppointments(bizId)
-            const apts = Array.isArray(aptsResponse)
-              ? aptsResponse
-              : (aptsResponse as any)?.data ||
-                (aptsResponse as any)?.appointments ||
-                []
-
-            if (Array.isArray(apts)) {
-              setUpcomingAppointments(
-                apts.slice(0, 3).map((apt: any) => ({
-                  id: apt.id,
-                  // Prioritize patient_name from backend, then phone
-                  patient:
-                    apt.patient_name ||
-                    apt.phone_number ||
-                    apt.patient_phone ||
-                    'Unknown Patient',
-                  time: apt.scheduled_time
-                    ? formatAppointmentTime(new Date(apt.scheduled_time))
-                    : 'Unknown',
-                  reason:
-                    apt.reason_for_visit ||
-                    apt.reason ||
-                    apt.service_name ||
-                    'Appointment',
-                  status:
-                    apt.status === 'confirmed' || apt.status === 'scheduled'
-                      ? 'Confirmed'
-                      : 'Pending',
-                }))
-              )
-            }
-          } catch (e) {
-            console.log('Appointments API failed', e)
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load dashboard data:', err)
-      } finally {
-        setIsLoading(false)
-      }
-    }
     loadDashboardData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Helper functions
