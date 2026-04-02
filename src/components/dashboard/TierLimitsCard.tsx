@@ -3,33 +3,38 @@
  * Displays current usage vs tier limits with progress bars
  */
 
-'use client';
+'use client'
 
-import { useTierLimits } from '@/lib/hooks/useTierLimits';
-import { ArrowUpCircle, Loader2, AlertCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useTierLimits } from '@/lib/hooks/useTierLimits'
+import { ArrowUpCircle, Loader2, AlertCircle } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 interface UsageProgressBarProps {
-  label: string;
-  current: number;
-  limit: number | null;
-  unit?: string;
+  label: string
+  current: number
+  limit: number | null
+  unit?: string
 }
 
-function UsageProgressBar({ label, current, limit, unit = '' }: UsageProgressBarProps) {
+function UsageProgressBar({
+  label,
+  current,
+  limit,
+  unit = '',
+}: UsageProgressBarProps) {
   // Calculate percentage
-  const percentage = limit === null ? 0 : Math.min((current / limit) * 100, 100);
-  const isUnlimited = limit === null;
-  const isNearLimit = percentage >= 80;
-  const isAtLimit = percentage >= 100;
+  const percentage = limit === null ? 0 : Math.min((current / limit) * 100, 100)
+  const isUnlimited = limit === null
+  const isNearLimit = percentage >= 80
+  const isAtLimit = percentage >= 100
 
   // Determine color
   const getColor = () => {
-    if (isUnlimited) return 'bg-blue-500';
-    if (isAtLimit) return 'bg-red-500';
-    if (isNearLimit) return 'bg-yellow-500';
-    return 'bg-green-500';
-  };
+    if (isUnlimited) return 'bg-blue-500'
+    if (isAtLimit) return 'bg-red-500'
+    if (isNearLimit) return 'bg-yellow-500'
+    return 'bg-green-500'
+  }
 
   return (
     <div className="space-y-2">
@@ -37,7 +42,9 @@ function UsageProgressBar({ label, current, limit, unit = '' }: UsageProgressBar
         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
           {label}
         </span>
-        <span className={`text-sm font-semibold ${isAtLimit ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
+        <span
+          className={`text-sm font-semibold ${isAtLimit ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}
+        >
           {current} / {isUnlimited ? '∞' : limit} {unit}
         </span>
       </div>
@@ -59,35 +66,42 @@ function UsageProgressBar({ label, current, limit, unit = '' }: UsageProgressBar
         </p>
       )}
     </div>
-  );
+  )
 }
 
 interface TierLimitsCardProps {
-  businessId: string;
-  compact?: boolean;
+  businessId: string
+  compact?: boolean
 }
 
-export default function TierLimitsCard({ businessId, compact = false }: TierLimitsCardProps) {
-  const { limits, loading, error } = useTierLimits(businessId);
-  const router = useRouter();
+export default function TierLimitsCard({
+  businessId,
+  compact = false,
+}: TierLimitsCardProps) {
+  const { limits, loading, error } = useTierLimits(businessId)
+  const router = useRouter()
 
   if (loading) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
-          <span className="ml-2 text-gray-600 dark:text-gray-400">Loading usage...</span>
+          <span className="ml-2 text-gray-600 dark:text-gray-400">
+            Loading usage...
+          </span>
         </div>
       </div>
-    );
+    )
   }
 
   if (error || !limits) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <p className="text-red-600 dark:text-red-400">Failed to load tier limits</p>
+        <p className="text-red-600 dark:text-red-400">
+          Failed to load tier limits
+        </p>
       </div>
-    );
+    )
   }
 
   const getTierDisplay = (tier: string) => {
@@ -96,26 +110,26 @@ export default function TierLimitsCard({ businessId, compact = false }: TierLimi
       tier1: 'Professional',
       tier2: 'Business',
       enterprise: 'Enterprise',
-    };
-    return tierNames[tier] || tier.toUpperCase();
-  };
+    }
+    return tierNames[tier] || tier.toUpperCase()
+  }
 
   const getTierBadgeColor = (tier: string) => {
     switch (tier) {
       case 'free':
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
       case 'tier1':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300'
       case 'tier2':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300';
+        return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300'
       case 'enterprise':
-        return 'bg-gradient-to-r from-yellow-100 to-orange-100 text-orange-800 dark:from-yellow-900 dark:to-orange-900 dark:text-orange-300';
+        return 'bg-gradient-to-r from-yellow-100 to-orange-100 text-orange-800 dark:from-yellow-900 dark:to-orange-900 dark:text-orange-300'
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800'
     }
-  };
+  }
 
-  const shouldShowUpgrade = limits.tier !== 'enterprise';
+  const shouldShowUpgrade = limits.tier !== 'enterprise'
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -126,13 +140,15 @@ export default function TierLimitsCard({ businessId, compact = false }: TierLimi
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               Usage & Limits
             </h3>
-            <span className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${getTierBadgeColor(limits.tier)}`}>
+            <span
+              className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${getTierBadgeColor(limits.tier)}`}
+            >
               {getTierDisplay(limits.tier)} Plan
             </span>
           </div>
           {shouldShowUpgrade && (
             <button
-              onClick={() => router.push('/dashboard/owner-billing')}
+              onClick={() => router.push('/dashboard/upgrade')}
               className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 text-sm font-medium shadow-md hover:shadow-lg"
             >
               <ArrowUpCircle className="w-4 h-4" />
@@ -182,5 +198,5 @@ export default function TierLimitsCard({ businessId, compact = false }: TierLimi
         )}
       </div>
     </div>
-  );
+  )
 }
