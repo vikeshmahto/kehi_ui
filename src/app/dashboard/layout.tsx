@@ -85,6 +85,7 @@ export default function DashboardLayout({
   if (!isAuthenticated) {
     return null;
   }
+
   // Optionally, restrict dashboard entirely by role here
   // Example: Only allow agent/staff/owner
   if (userRole && !['owner', 'agent', 'staff'].includes(userRole)) {

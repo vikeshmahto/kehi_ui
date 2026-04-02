@@ -24,19 +24,22 @@ const ThemeContext = createContext<ThemeContextType>({
 function getInitialTheme(): Theme {
   // Only run on client side
   if (typeof window === 'undefined') return 'dark'
-  
+
   try {
     // First priority: user's saved preference
     const stored = localStorage.getItem('theme') as Theme
     if (stored && ['light', 'dark'].includes(stored)) {
       return stored
     }
-    
+
     // Second priority: system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    if (
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: light)').matches
+    ) {
       return 'light'
     }
-    
+
     // Default: dark
     return 'dark'
   } catch (error) {
@@ -58,7 +61,7 @@ export function ThemeProvider({
     const initialTheme = getInitialTheme()
     setTheme(initialTheme)
     setMounted(true)
-    
+
     // Apply theme immediately to prevent flash
     const root = window.document.documentElement
     root.classList.remove('light', 'dark')
@@ -88,19 +91,19 @@ export function ThemeProvider({
   const toggleTheme = () => {
     setTheme((prev) => {
       const newTheme = prev === 'light' ? 'dark' : 'light'
-      
+
       // Immediately apply to DOM to prevent flicker
       const root = window.document.documentElement
       root.classList.remove('light', 'dark')
       root.classList.add(newTheme)
-      
+
       // Save immediately
       try {
         localStorage.setItem('theme', newTheme)
       } catch (error) {
         console.warn('Failed to save theme')
       }
-      
+
       return newTheme
     })
   }
@@ -109,7 +112,13 @@ export function ThemeProvider({
   const currentTheme = theme || defaultTheme
 
   return (
-    <ThemeContext.Provider value={{ theme: currentTheme, setTheme: setTheme as (theme: Theme) => void, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme: currentTheme,
+        setTheme: setTheme as (theme: Theme) => void,
+        toggleTheme,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   )

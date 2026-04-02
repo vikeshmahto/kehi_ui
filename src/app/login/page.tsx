@@ -44,8 +44,8 @@ function LoginForm() {
     }
 
     if (isExpired) {
-      setSuccess(
-        'Your session has expired based on HIPAA security policy. Please log in again.'
+      setError(
+        'Session expired due to 30 minutes of inactivity (HIPAA compliance). Please log in again.'
       )
     }
 
