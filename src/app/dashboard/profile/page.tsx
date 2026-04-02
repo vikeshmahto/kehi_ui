@@ -937,7 +937,7 @@ export default function BusinessProfilePage() {
 
       {/* Post-Reset setup banner */}
       {postReset && (
-        <div className="sticky top-0 z-40 bg-amber-500 text-white px-6 py-4 rounded-2xl shadow-xl shadow-amber-500/30 flex items-center gap-4 border border-amber-400">
+        <div className="sticky top-safe z-40 bg-amber-500 text-white px-6 py-4 rounded-2xl shadow-xl shadow-amber-500/30 flex items-center gap-4 border border-amber-400">
           <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
             <AlertTriangle className="w-5 h-5 text-white" />
           </div>

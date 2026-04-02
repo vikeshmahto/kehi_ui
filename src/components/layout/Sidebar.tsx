@@ -350,11 +350,15 @@ export default function Sidebar() {
     <>
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className={`lg:hidden fixed top-4 left-4 z-50 p-2 rounded-xl shadow-lg transition-colors duration-300 ${
+        className={`lg:hidden fixed z-50 p-2 rounded-xl shadow-lg transition-colors duration-300 ${
           theme === 'dark'
             ? 'bg-slate-900 border border-slate-800'
             : 'bg-white border border-slate-200'
         }`}
+        style={{ 
+          top: 'calc(env(safe-area-inset-top, 0px) + 1rem)',
+          left: 'calc(env(safe-area-inset-left, 0px) + 1rem)'
+        }}
       >
         {mobileMenuOpen ? (
           <X

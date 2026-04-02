@@ -501,7 +501,7 @@ export default function AIConfigPage() {
 
       {/* Global Toast for Success */}
       {success && (
-        <div className="fixed top-6 right-6 z-[100] sm:hidden animate-in fade-in slide-in-from-top-4">
+        <div className="fixed z-[100] sm:hidden animate-in fade-in slide-in-from-top-4" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)', right: 'calc(env(safe-area-inset-right, 0px) + 1.5rem)' }}>
           <div className="flex items-center gap-2 px-6 py-4 bg-emerald-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl">
             <CheckCircle className="w-5 h-5" />
             Saved!

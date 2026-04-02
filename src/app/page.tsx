@@ -65,12 +65,18 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300">
       {/* Theme Toggle - Scrolls with content */}
-      <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-50">
+      <div 
+        className="absolute z-50" 
+        style={{ 
+          top: 'calc(env(safe-area-inset-top, 0px) + 1rem)',
+          right: 'calc(env(safe-area-inset-right, 0px) + 1rem)'
+        }}
+      >
         <ThemeToggle />
       </div>
 
       {/* Hero Section */}
-      <header className="relative pt-safe-top px-4 sm:px-6 lg:px-8 py-16 sm:py-24 md:py-32 lg:py-40 mt-20 sm:mt-0 text-center overflow-hidden">
+      <header className="relative pt-safe px-4 sm:px-6 lg:px-8 py-16 sm:py-24 md:py-32 lg:py-40 mt-20 sm:mt-0 text-center overflow-hidden">
         {/* Background Decorative Elements */}
         <div className="absolute inset-0 -z-10 opacity-30 dark:opacity-20 pointer-events-none overflow-hidden">
           <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-blue-400 dark:bg-blue-600 blur-[120px] rounded-full animate-pulse" />
