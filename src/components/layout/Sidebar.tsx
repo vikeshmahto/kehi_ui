@@ -93,6 +93,11 @@ const navigationByRole: Record<string, NavGroup[]> = {
           href: '/dashboard/owner-businesses',
           icon: Building2,
         },
+        {
+          name: 'Billing & Invoices',
+          href: '/dashboard/owner-billing',
+          icon: CreditCard,
+        },
         // { name: 'Messages', href: '/dashboard/messages', icon: Inbox },
         { name: 'Locations', href: '/dashboard/locations', icon: MapPin },
         { name: 'Integrations', href: '/dashboard/integrations', icon: Link2 },
