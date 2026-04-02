@@ -391,6 +391,37 @@ export const authService = {
     return response.data
   },
 
+  // OTP-based password reset flow
+  async sendOtp(
+    email: string
+  ): Promise<{ message: string; expiresIn: number }> {
+    const response = await apiClient.post('/auth/send-otp', { email })
+    return response.data
+  },
+
+  async verifyOtp(
+    email: string,
+    otp: string
+  ): Promise<{
+    message: string
+    resetToken: string
+    expiresIn: number
+  }> {
+    const response = await apiClient.post('/auth/verify-otp', { email, otp })
+    return response.data
+  },
+
+  async resetPasswordWithOtp(
+    resetToken: string,
+    newPassword: string
+  ): Promise<{ message: string; testMode?: boolean }> {
+    const response = await apiClient.post('/auth/reset-password-otp', {
+      resetToken,
+      newPassword,
+    })
+    return response.data
+  },
+
   async staffForgotPassword(email: string): Promise<{ message: string }> {
     const response = await apiClient.post('/staff/forgot-password', { email })
     return response.data
@@ -447,6 +478,35 @@ export const authService = {
     const response = await apiClient.post('/auth/verify-recovery', {
       token,
       newPassword,
+    })
+    return response.data
+  },
+
+  // OTP-based account recovery
+  async initiateRecoveryOtp(
+    email: string,
+    password: string
+  ): Promise<{ message: string; expiresIn: number }> {
+    const response = await apiClient.post('/auth/initiate-recovery-otp', {
+      email,
+      password,
+    })
+    return response.data
+  },
+
+  async verifyRecoveryOtp(
+    email: string,
+    otp: string
+  ): Promise<{
+    message: string
+    token: string
+    user: any
+    business?: any
+    role?: string
+  }> {
+    const response = await apiClient.post('/auth/verify-recovery-otp', {
+      email,
+      otp,
     })
     return response.data
   },

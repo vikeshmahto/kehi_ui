@@ -1,35 +1,36 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: "KEHi AI Secretary - Your Smart Appointment Assistant",
-  description: "Book, manage, and never miss your appointments with our AI-powered secretary",
-  manifest: "/manifest.json",
+  title: 'KEHi AI Secretary - Your Smart Appointment Assistant',
+  description:
+    'Book, manage, and never miss your appointments with our AI-powered secretary',
+  manifest: '/manifest.json',
   icons: {
-    icon: "/logo kehi.png",
-    apple: "/logo kehi.png",
+    icon: '/logo kehi.png',
+    apple: '/logo kehi.png',
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "KEHi AI",
+    statusBarStyle: 'default',
+    title: 'KEHi AI',
   },
-};
+}
 
 export const viewport: Viewport = {
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  viewportFit: "cover",
-};
+  viewportFit: 'cover',
+}
 
-import Providers from "@/components/Providers";
+import Providers from '@/components/Providers'
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -42,13 +43,13 @@ export default function RootLayout({
               (function() {
                 try {
                   const stored = localStorage.getItem('theme');
-                  const theme = stored && ['light', 'dark'].includes(stored) 
-                    ? stored 
-                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches 
-                      ? 'light' 
+                  const theme = stored && ['light', 'dark'].includes(stored)
+                    ? stored
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                      ? 'light'
                       : 'dark');
                   document.documentElement.classList.add(theme);
-                  
+
                   // Enable transitions after initial render
                   setTimeout(function() {
                     document.documentElement.classList.add('loaded');
@@ -64,7 +65,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning={true} className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
+      <body
+        suppressHydrationWarning={true}
+        className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300"
+      >
         <Providers>
           <div className="min-h-screen-safe bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
             {children}
@@ -72,5 +76,5 @@ export default function RootLayout({
         </Providers>
       </body>
     </html>
-  );
+  )
 }
