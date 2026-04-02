@@ -21,6 +21,7 @@ function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const isExpired = searchParams.get('expired') === 'true'
+  const isResetSuccess = searchParams.get('reset') === 'success'
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +48,13 @@ function LoginForm() {
         'Your session has expired based on HIPAA security policy. Please log in again.'
       )
     }
-  }, [isExpired, router])
+
+    if (isResetSuccess) {
+      setSuccess(
+        'Password reset successful! You can now log in with your new password.'
+      )
+    }
+  }, [isExpired, isResetSuccess, router])
 
   const [formData, setFormData] = useState({
     email: '',
@@ -115,7 +122,6 @@ function LoginForm() {
         } else {
           router.push('/dashboard')
         }
-
       } else {
         throw new Error('No token received from server')
       }
@@ -125,6 +131,21 @@ function LoginForm() {
         err.response?.data?.message ||
         err.message ||
         'Login failed. Please check your credentials.'
+
+      // Check for deleted account (recoverable)
+      const errorCode = err.response?.data?.errorCode
+      if (errorCode === 'ACCOUNT_DELETED_RECOVERABLE') {
+        // Clear any stale tokens before redirecting
+        localStorage.clear()
+        sessionStorage.clear()
+
+        // Redirect to recovery page with email pre-filled
+        router.push(
+          `/account-recovery?email=${encodeURIComponent(formData.email)}`
+        )
+        return
+      }
+
       setError(errorMessage)
     } finally {
       setLoading(false)
@@ -141,7 +162,7 @@ function LoginForm() {
       {/* Back to Home */}
       <Link
         href="/"
-        className="absolute top-4 sm:top-6 left-4 sm:left-6 text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+        className="absolute top-4 sm:top-6 left-4 sm:left-6 z-50 text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
       </Link>
@@ -154,7 +175,11 @@ function LoginForm() {
         {/* Logo/Branding */}
         <div className="text-center mt-5 mb-1 sm:mb-2">
           <div className="inline-flex items-center justify-center w-full h-16 sm:h-12 hover:scale-105 transition-transform duration-500">
-            <img src="/logo kehi.png" alt="KEHi Logo" className="w-full h-full object-contain" />
+            <img
+              src="/logo kehi.png"
+              alt="KEHi Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-2 uppercase tracking-tight">
             {' '}
@@ -244,6 +269,16 @@ function LoginForm() {
                   )}
                 </button>
               </div>
+            </div>
+
+            {/* Forgot Password Link */}
+            <div className="flex justify-end -mt-2">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+              >
+                Forgot Password?
+              </Link>
             </div>
 
             {/* Submit Button */}

@@ -46,7 +46,7 @@ import {
 import { useToast } from '@/components/ui/ToastProvider'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
-// Available Voices
+// Available Voices with Preview Audio for Mobile/Web Compatibility
 const AVAILABLE_VOICES = [
   {
     id: 'jennifer',
@@ -54,6 +54,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'female',
     description: 'Professional, Warm',
+    previewUrl: '/audio/voice-jennifer.mp3',
   },
   {
     id: 'michael',
@@ -61,6 +62,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'male',
     description: 'Trustworthy, Clear',
+    previewUrl: '/audio/voice-michael.mp3',
   },
   {
     id: 'sarah',
@@ -68,6 +70,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'female',
     description: 'Friendly, Energetic',
+    previewUrl: '/audio/voice-sarah.mp3',
   },
   {
     id: 'david',
@@ -75,6 +78,7 @@ const AVAILABLE_VOICES = [
     provider: 'playht',
     gender: 'male',
     description: 'Calm, Authoritative',
+    previewUrl: '/audio/voice-david.mp3',
   },
 ]
 
@@ -166,6 +170,17 @@ export default function Page() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null)
+  const [audioPlayer, setAudioPlayer] = useState<HTMLAudioElement | null>(null)
+
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioPlayer) {
+        audioPlayer.pause()
+        audioPlayer.currentTime = 0
+      }
+    }
+  }, [audioPlayer])
 
   // Service Management State
   const [showServiceForm, setShowServiceForm] = useState(false)
@@ -363,49 +378,244 @@ export default function Page() {
   }
 
   const handlePlayVoice = (voiceId: string) => {
-    // Stop any current speech
-    window.speechSynthesis.cancel()
+    // Stop any currently playing audio
+    if (audioPlayer) {
+      audioPlayer.pause()
+      audioPlayer.currentTime = 0
+      setAudioPlayer(null)
+    }
 
+    // Stop any speech synthesis
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel()
+    }
+
+    // If clicking the same voice, just stop
     if (isPlayingVoice === voiceId) {
       setIsPlayingVoice(null)
       return
     }
 
-    setIsPlayingVoice(voiceId)
-
-    // Find voice details
+    // Find voice data
     const voiceData = AVAILABLE_VOICES.find((v) => v.id === voiceId)
-    const text = `Hi, I'm ${voiceData?.name}. I am a ${voiceData?.description.toLowerCase()} AI assistant ready to help.`
-
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.rate = 0.9 // Slightly slower for clarity
-
-    // Try to select a matching system voice
-    const systemVoices = window.speechSynthesis.getVoices()
-    const targetGender = voiceData?.gender
-
-    // Simple heuristic to find a matching voice
-    const specificVoice = systemVoices.find(
-      (v) =>
-        v.name.toLowerCase().includes(voiceId) || // Try exact name match
-        (targetGender === 'female' &&
-          (v.name.includes('Female') ||
-            v.name.includes('Zira') ||
-            v.name.includes('Google US English'))) ||
-        (targetGender === 'male' &&
-          (v.name.includes('Male') ||
-            v.name.includes('David') ||
-            v.name.includes('Mark')))
-    )
-
-    if (specificVoice) {
-      utterance.voice = specificVoice
+    if (!voiceData) {
+      console.error('Voice not found:', voiceId)
+      return
     }
 
-    utterance.onend = () => setIsPlayingVoice(null)
-    utterance.onerror = () => setIsPlayingVoice(null)
+    setIsPlayingVoice(voiceId)
 
-    window.speechSynthesis.speak(utterance)
+    // Detect if running in Capacitor mobile app
+    const isNativeMobile =
+      typeof window !== 'undefined' &&
+      (window as any).Capacitor?.isNativePlatform?.() === true
+
+    console.log('Platform detection:', {
+      isNativeMobile,
+      hasCapacitor: typeof (window as any).Capacitor !== 'undefined',
+      platform: (window as any).Capacitor?.getPlatform?.(),
+    })
+
+    // Use HTML5 Audio for native mobile apps, Speech Synthesis for web
+    if (isNativeMobile) {
+      console.log('Using HTML5 Audio for mobile app')
+
+      if (!voiceData.previewUrl) {
+        console.error('No preview URL for voice:', voiceId)
+        showToast('Voice preview not available', 'error')
+        setIsPlayingVoice(null)
+        return
+      }
+
+      const audio = new Audio(voiceData.previewUrl)
+
+      audio.onended = () => {
+        setIsPlayingVoice(null)
+        setAudioPlayer(null)
+      }
+
+      audio.onerror = (e) => {
+        console.error('Audio playback error:', e)
+        showToast('Failed to play voice preview', 'error')
+        setIsPlayingVoice(null)
+        setAudioPlayer(null)
+      }
+
+      audio.play().catch((err) => {
+        console.error('Failed to play audio:', err)
+        showToast('Failed to play voice preview', 'error')
+        setIsPlayingVoice(null)
+        setAudioPlayer(null)
+      })
+
+      setAudioPlayer(audio)
+    } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+      console.log('Using Web Speech Synthesis for browser')
+      const text = `Hi, I'm ${voiceData.name}. I am a ${voiceData.description.toLowerCase()} AI assistant ready to help.`
+
+      // Function to speak with proper voice selection
+      const speakText = () => {
+        const utterance = new SpeechSynthesisUtterance(text)
+
+        // Voice settings for better quality
+        const voiceSettings: Record<
+          string,
+          { rate: number; pitch: number; preferredNames: string[] }
+        > = {
+          jennifer: {
+            rate: 0.95,
+            pitch: 1.1,
+            preferredNames: [
+              'Google US English Female',
+              'Microsoft Zira',
+              'Samantha',
+              'Google US English',
+            ],
+          },
+          sarah: {
+            rate: 1.05,
+            pitch: 1.2,
+            preferredNames: [
+              'Google UK English Female',
+              'Microsoft Susan',
+              'Karen',
+              'Google UK English',
+            ],
+          },
+          michael: {
+            rate: 0.9,
+            pitch: 0.95,
+            preferredNames: [
+              'Google US English Male',
+              'Microsoft David',
+              'Daniel',
+              'Google US English',
+            ],
+          },
+          david: {
+            rate: 0.85,
+            pitch: 0.85,
+            preferredNames: [
+              'Google UK English Male',
+              'Microsoft Mark',
+              'Fred',
+              'Google UK English',
+            ],
+          },
+        }
+
+        const settings = voiceSettings[voiceId] || {
+          rate: 0.9,
+          pitch: 1.0,
+          preferredNames: [],
+        }
+        utterance.rate = settings.rate
+        utterance.pitch = settings.pitch
+
+        // Get available voices
+        const systemVoices = window.speechSynthesis.getVoices()
+        let selectedVoice = null
+
+        console.log(
+          'Available voices:',
+          systemVoices.map((v) => v.name)
+        )
+
+        // Try to find matching voice by name
+        for (const preferredName of settings.preferredNames) {
+          selectedVoice = systemVoices.find((v) =>
+            v.name.includes(preferredName)
+          )
+          if (selectedVoice) break
+        }
+
+        // Fallback to gender-based selection
+        if (!selectedVoice) {
+          const targetGender = voiceData.gender
+          const genderVoices = systemVoices.filter((v) => {
+            const voiceName = v.name.toLowerCase()
+            if (targetGender === 'female') {
+              return (
+                voiceName.includes('female') ||
+                voiceName.includes('zira') ||
+                voiceName.includes('susan') ||
+                (v.name.includes('Google') && !voiceName.includes('male'))
+              )
+            } else {
+              return (
+                (voiceName.includes('male') && !voiceName.includes('female')) ||
+                voiceName.includes('david') ||
+                voiceName.includes('mark')
+              )
+            }
+          })
+
+          if (genderVoices.length > 0) {
+            const voiceIndex =
+              voiceId === 'jennifer'
+                ? 0
+                : voiceId === 'sarah'
+                  ? 1
+                  : voiceId === 'michael'
+                    ? 0
+                    : 1
+            selectedVoice = genderVoices[voiceIndex % genderVoices.length]
+          }
+        }
+
+        // Use the first available voice if still nothing found
+        if (!selectedVoice && systemVoices.length > 0) {
+          selectedVoice = systemVoices[0]
+        }
+
+        if (selectedVoice) {
+          utterance.voice = selectedVoice
+          console.log('Using voice:', selectedVoice.name)
+        } else {
+          console.warn('No voice found, using default')
+        }
+
+        utterance.onend = () => {
+          console.log('Speech ended')
+          setIsPlayingVoice(null)
+        }
+
+        utterance.onerror = (e) => {
+          console.error('Speech error:', e)
+          setIsPlayingVoice(null)
+        }
+
+        console.log('Speaking:', text)
+        window.speechSynthesis.speak(utterance)
+      }
+
+      // Load voices and speak
+      const voices = window.speechSynthesis.getVoices()
+      if (voices.length > 0) {
+        console.log('Voices already loaded, speaking immediately')
+        speakText()
+      } else {
+        console.log('Waiting for voices to load...')
+        // Wait for voices to load
+        window.speechSynthesis.onvoiceschanged = () => {
+          console.log('Voices loaded via event')
+          speakText()
+        }
+        // Fallback timeout
+        setTimeout(() => {
+          if (window.speechSynthesis.getVoices().length > 0) {
+            console.log('Voices loaded via timeout')
+            speakText()
+          } else {
+            console.error('No voices available after timeout')
+            setIsPlayingVoice(null)
+          }
+        }, 100)
+      }
+    } else {
+      console.error('Speech synthesis not available and not in mobile app')
+      setIsPlayingVoice(null)
+    }
   }
 
   const handleSubmit = async () => {
@@ -502,14 +712,14 @@ export default function Page() {
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300">
       {/* Theme Toggle */}
-      <div className="absolute top-20 sm:top-10 right-6 z-50">
+      <div className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-6 z-50">
         <ThemeToggle />
       </div>
 
       {/* Back to Home */}
       <Link
         href="/"
-        className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+        className="absolute top-4 sm:top-6 md:top-8 left-4 sm:left-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
         Home
@@ -520,7 +730,7 @@ export default function Page() {
       <div className="absolute bottom-[-5%] right-[-5%] w-[30%] h-[30%] bg-purple-500/5 blur-[100px] rounded-full -z-10" />
 
       <div className="max-w-4xl mx-auto relative">
-        <div className="mb-10 text-center pt-4">
+        <div className="mb-10 text-center pt-4 sm:pt-8 md:pt-4">
           <h1 className="text-3xl md:text-4xl font-black text-slate-950 dark:text-white mb-4 uppercase tracking-tight">
             Create Your Account
           </h1>
@@ -995,6 +1205,7 @@ export default function Page() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
+                              handleInputChange('aiVoiceId', voice.id)
                               handlePlayVoice(voice.id)
                             }}
                             className={`p-2.5 rounded-xl transition-all ${
@@ -1304,6 +1515,7 @@ export default function Page() {
                         </label>
                         <input
                           type="text"
+                          maxLength={100}
                           value={newService.name}
                           onChange={(e) =>
                             setNewService({
@@ -1321,6 +1533,8 @@ export default function Page() {
                         </label>
                         <input
                           type="number"
+                          min={5}
+                          max={480}
                           value={newService.duration}
                           onChange={(e) =>
                             setNewService({
@@ -1337,6 +1551,7 @@ export default function Page() {
                         Description
                       </label>
                       <textarea
+                        maxLength={250}
                         value={newService.description}
                         onChange={(e) =>
                           setNewService({
@@ -1344,8 +1559,9 @@ export default function Page() {
                             description: e.target.value,
                           })
                         }
-                        className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold"
+                        className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-blue-500 outline-none dark:text-white font-bold resize-none"
                         rows={2}
+                        placeholder="Brief description of the service..."
                       />
                     </div>
                     <div className="flex gap-4">
@@ -1370,7 +1586,7 @@ export default function Page() {
                 {formData.services.map((service: any) => (
                   <div
                     key={service.id}
-                    className="bg-white/50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all group relative"
+                    className="bg-white/50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all group relative overflow-hidden"
                   >
                     <div className="flex justify-between items-start mb-4">
                       <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-600 group-hover:scale-110 transition-transform">
@@ -1378,15 +1594,15 @@ export default function Page() {
                       </div>
                       <button
                         onClick={() => removeService(service.id)}
-                        className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                        className="p-2 text-slate-400 hover:text-red-500 transition-colors flex-shrink-0"
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
-                    <h3 className="font-black text-slate-950 dark:text-white uppercase tracking-tight mb-2">
+                    <h3 className="font-black text-slate-950 dark:text-white uppercase tracking-tight mb-2 break-words line-clamp-2">
                       {service.name}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4 line-clamp-2 italic">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4 line-clamp-2 italic break-words">
                       {service.description}
                     </p>
                     <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/5 dark:bg-blue-500/10 px-3 py-1.5 rounded-full w-fit">
@@ -1406,21 +1622,23 @@ export default function Page() {
           {/* Step 7: Phone Setup */}
           {currentStep === 7 && (
             <div className="space-y-6 animate-fadeIn">
-              <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
-                <Globe className="w-6 h-6 text-blue-600" />
-                Phone Number Setup
+              <h2 className="text-xl md:text-2xl font-black text-slate-950 dark:text-white mb-6 md:mb-8 flex items-center gap-2 md:gap-3 uppercase tracking-tight">
+                <Globe className="w-5 h-5 md:w-6 md:h-6 text-blue-600" />
+                <span className="text-base md:text-xl lg:text-2xl">
+                  Phone Number Setup
+                </span>
               </h2>
 
-              <div className="bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 rounded-[2rem] p-8 mb-10">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-blue-600 text-white rounded-2xl shadow-lg">
-                    <Info className="w-6 h-6" />
+              <div className="bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 rounded-2xl md:rounded-[2rem] p-4 md:p-6 lg:p-8 mb-6 md:mb-10">
+                <div className="flex items-start gap-3 md:gap-4">
+                  <div className="p-2 md:p-3 bg-blue-600 text-white rounded-xl md:rounded-2xl shadow-lg flex-shrink-0">
+                    <Info className="w-5 h-5 md:w-6 md:h-6" />
                   </div>
                   <div>
-                    <h3 className="font-black text-blue-900 dark:text-blue-300 uppercase tracking-tight mb-2">
+                    <h3 className="text-xs md:text-sm font-black text-blue-900 dark:text-blue-300 uppercase tracking-tight mb-1 md:mb-2">
                       Twilio Requirement
                     </h3>
-                    <p className="text-sm text-blue-700 dark:text-blue-400 font-medium italic">
+                    <p className="text-xs md:text-sm text-blue-700 dark:text-blue-400 font-medium italic">
                       You need a dedicated phone number for your AI secretary.
                       Search by area code below.
                     </p>
@@ -1429,12 +1647,12 @@ export default function Page() {
               </div>
 
               {availableNumbers.length === 0 ? (
-                <div className="space-y-6">
+                <div className="space-y-4 md:space-y-6">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
                       Area Code
                     </label>
-                    <div className="flex gap-4">
+                    <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
                       <input
                         type="text"
                         maxLength={3}
@@ -1442,20 +1660,20 @@ export default function Page() {
                         onChange={(e) =>
                           setAreaCode(e.target.value.replace(/\D/g, ''))
                         }
-                        className="flex-1 min-w-[100px] px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black text-xl tracking-widest placeholder:text-slate-300"
+                        className="w-full sm:flex-1 px-4 md:px-5 py-3 md:py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl md:rounded-2xl focus:border-blue-500 outline-none dark:text-white font-black text-lg md:text-xl tracking-widest placeholder:text-slate-300 text-center sm:text-left"
                         placeholder="e.g. 212"
                       />
                       <button
                         onClick={handleSearchNumbers}
                         disabled={searchingNumbers || areaCode.length < 3}
-                        className="px-6 sm:px-8 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/25 disabled:opacity-50 flex items-center gap-3 min-w-[120px] sm:min-w-[180px] justify-center"
+                        className="w-full sm:w-auto px-6 md:px-8 py-3 md:py-4 bg-blue-600 text-white rounded-xl md:rounded-2xl text-[10px] md:text-xs font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/25 disabled:opacity-50 flex items-center gap-2 md:gap-3 justify-center whitespace-nowrap"
                       >
                         {searchingNumbers ? (
-                          <Loader2 className="w-5 h-5 animate-spin" />
+                          <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" />
                         ) : (
-                          <Search className="w-5 h-5" />
+                          <Search className="w-4 h-4 md:w-5 md:h-5" />
                         )}
-                        Search
+                        <span>Search</span>
                       </button>
                     </div>
                     {searchError && (
@@ -1466,9 +1684,9 @@ export default function Page() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">
+                <div className="space-y-4 md:space-y-6">
+                  <div className="flex items-center justify-between mb-2 md:mb-4">
+                    <h3 className="text-[10px] md:text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">
                       Available Numbers
                     </h3>
                     <button
@@ -1476,35 +1694,35 @@ export default function Page() {
                         setAvailableNumbers([])
                         setAreaCode('')
                       }}
-                      className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest hover:underline"
+                      className="text-[9px] md:text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest hover:underline"
                     >
                       New Search
                     </button>
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
+                  <div className="grid gap-3 max-h-[400px] overflow-y-auto p-1">
                     {availableNumbers.map((num: any) => (
                       <div
                         key={num.phoneNumber}
                         onClick={() => handleSelectNumber(num.phoneNumber)}
                         className={`
-                            p-5 rounded-2xl border-2 transition-all cursor-pointer group flex items-center justify-between
+                            p-4 md:p-5 rounded-xl md:rounded-2xl border-2 transition-all cursor-pointer group flex items-center justify-between gap-3
                             ${
                               formData.twilioPhoneNumber === num.phoneNumber
                                 ? 'border-blue-600 bg-blue-600 text-white shadow-xl shadow-blue-600/20'
-                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600/30'
+                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600/30 active:scale-[0.98]'
                             }
                           `}
                       >
                         <span
-                          className={`text-xl font-black tracking-widest ${formData.twilioPhoneNumber === num.phoneNumber ? 'text-white' : 'text-slate-950 dark:text-white'}`}
+                          className={`text-base md:text-lg lg:text-xl font-black tracking-wider md:tracking-widest break-all ${formData.twilioPhoneNumber === num.phoneNumber ? 'text-white' : 'text-slate-950 dark:text-white'}`}
                         >
                           {num.phoneNumber}
                         </span>
                         <div
-                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${formData.twilioPhoneNumber === num.phoneNumber ? 'border-white bg-white text-blue-600' : 'border-slate-200 dark:border-slate-700'}`}
+                          className={`w-5 h-5 md:w-6 md:h-6 rounded-full border-2 flex items-center justify-center transition-all flex-shrink-0 ${formData.twilioPhoneNumber === num.phoneNumber ? 'border-white bg-white text-blue-600' : 'border-slate-200 dark:border-slate-700'}`}
                         >
                           {formData.twilioPhoneNumber === num.phoneNumber && (
-                            <Check className="w-4 h-4" />
+                            <Check className="w-3 h-3 md:w-4 md:h-4" />
                           )}
                         </div>
                       </div>

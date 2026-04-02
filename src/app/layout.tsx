@@ -36,6 +36,33 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/logo%20kehi.png" type="image/png" />
         <meta name="theme-color" content="#2563eb" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  const stored = localStorage.getItem('theme');
+                  const theme = stored && ['light', 'dark'].includes(stored) 
+                    ? stored 
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches 
+                      ? 'light' 
+                      : 'dark');
+                  document.documentElement.classList.add(theme);
+                  
+                  // Enable transitions after initial render
+                  setTimeout(function() {
+                    document.documentElement.classList.add('loaded');
+                  }, 100);
+                } catch (e) {
+                  document.documentElement.classList.add('dark');
+                  setTimeout(function() {
+                    document.documentElement.classList.add('loaded');
+                  }, 100);
+                }
+              })();
+            `,
+          }}
+        />
       </head>
       <body suppressHydrationWarning={true} className="antialiased min-h-screen bg-background text-foreground transition-colors duration-300">
         <Providers>
