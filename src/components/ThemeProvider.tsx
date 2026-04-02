@@ -21,34 +21,53 @@ const ThemeContext = createContext<ThemeContextType>({
   toggleTheme: () => null,
 })
 
+function getInitialTheme(): Theme {
+  // Only run on client side
+  if (typeof window === 'undefined') return 'dark'
+  
+  try {
+    // First priority: user's saved preference
+    const stored = localStorage.getItem('theme') as Theme
+    if (stored && ['light', 'dark'].includes(stored)) {
+      return stored
+    }
+    
+    // Second priority: system preference
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light'
+    }
+    
+    // Default: dark
+    return 'dark'
+  } catch (error) {
+    console.warn('Failed to get initial theme:', error)
+    return 'dark'
+  }
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = 'dark',
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(defaultTheme)
+  // Initialize with undefined to prevent hydration mismatch
+  const [theme, setTheme] = useState<Theme | undefined>(undefined)
   const [mounted, setMounted] = useState(false)
 
+  // Initialize theme on mount
   useEffect(() => {
+    const initialTheme = getInitialTheme()
+    setTheme(initialTheme)
     setMounted(true)
-    // Check localStorage for saved theme
-    try {
-      const stored = localStorage.getItem('theme') as Theme
-      if (stored && ['light', 'dark'].includes(stored)) {
-        setTheme(stored)
-      } else {
-        // Default to dark theme
-        setTheme('dark')
-        localStorage.setItem('theme', 'dark')
-      }
-    } catch (error) {
-      // If localStorage fails (some mobile environments), use dark
-      console.warn('localStorage not available, using dark theme')
-      setTheme('dark')
-    }
+    
+    // Apply theme immediately to prevent flash
+    const root = window.document.documentElement
+    root.classList.remove('light', 'dark')
+    root.classList.add(initialTheme)
   }, [])
 
+  // Update DOM when theme changes
   useEffect(() => {
-    if (!mounted) return
+    if (!mounted || !theme) return
 
     const root = window.document.documentElement
 
@@ -67,11 +86,30 @@ export function ThemeProvider({
   }, [theme, mounted])
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+    setTheme((prev) => {
+      const newTheme = prev === 'light' ? 'dark' : 'light'
+      
+      // Immediately apply to DOM to prevent flicker
+      const root = window.document.documentElement
+      root.classList.remove('light', 'dark')
+      root.classList.add(newTheme)
+      
+      // Save immediately
+      try {
+        localStorage.setItem('theme', newTheme)
+      } catch (error) {
+        console.warn('Failed to save theme')
+      }
+      
+      return newTheme
+    })
   }
 
+  // Use fallback theme during hydration
+  const currentTheme = theme || defaultTheme
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: currentTheme, setTheme: setTheme as (theme: Theme) => void, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   )
