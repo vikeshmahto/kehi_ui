@@ -35,7 +35,9 @@ function AccountRecoveryContent() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [otpExpiresIn, setOtpExpiresIn] = useState(300) // 5 minutes
-  const [attemptsRemaining, setAttemptsRemaining] = useState<number | null>(null)
+  const [attemptsRemaining, setAttemptsRemaining] = useState<number | null>(
+    null
+  )
   const [recoveredUser, setRecoveredUser] = useState<any>(null)
 
   const otpInputs = useRef<(HTMLInputElement | null)[]>([])
@@ -104,7 +106,7 @@ function AccountRecoveryContent() {
         formData.email,
         otpCode
       )
-      
+
       // Store auth data
       if (typeof window !== 'undefined') {
         localStorage.setItem('auth_token', response.token)
@@ -116,7 +118,7 @@ function AccountRecoveryContent() {
       setRecoveredUser(response.user)
       setStep('success')
       showToast('Account recovered successfully!', 'success')
-      
+
       // Redirect to dashboard after 2 seconds
       setTimeout(() => {
         router.push('/dashboard')
@@ -127,7 +129,7 @@ function AccountRecoveryContent() {
         error.message ||
         'Invalid verification code'
       showToast(errorMsg, 'error')
-      
+
       if (error.response?.data?.attemptsRemaining !== undefined) {
         setAttemptsRemaining(error.response.data.attemptsRemaining)
       }
@@ -324,7 +326,8 @@ function AccountRecoveryContent() {
             {attemptsRemaining !== null && attemptsRemaining <= 2 && (
               <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 rounded-2xl p-4 mb-6">
                 <p className="text-xs text-red-900 dark:text-red-200 font-medium text-center">
-                  ⚠️ {attemptsRemaining} {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining
+                  ⚠️ {attemptsRemaining}{' '}
+                  {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining
                 </p>
               </div>
             )}
@@ -408,8 +411,8 @@ function AccountRecoveryContent() {
               Account Recovered!
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mb-6 leading-relaxed">
-              Welcome back{recoveredUser?.name ? `, ${recoveredUser.name}` : ''}! Your account has been
-              successfully recovered.
+              Welcome back{recoveredUser?.name ? `, ${recoveredUser.name}` : ''}
+              ! Your account has been successfully recovered.
             </p>
             <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30 rounded-2xl p-4 mb-6">
               <p className="text-xs text-emerald-900 dark:text-emerald-200 font-medium">

@@ -51,7 +51,7 @@ function StaffLoginForm() {
 
     if (isExpired) {
       showToast(
-        'Your session has expired based on HIPAA security policy.',
+        'Session expired due to 30 minutes of inactivity (HIPAA compliance). Please log in again.',
         'error'
       )
     }
