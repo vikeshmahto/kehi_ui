@@ -1,73 +1,71 @@
-'use client';
+'use client'
 
-
-import { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import Sidebar from '@/components/layout/Sidebar';
-import DashboardHeader from '@/components/layout/DashboardHeader';
-import { Loader2 } from 'lucide-react';
-import { getStoredUserRole } from '@/lib/role';
+import { useEffect, useState } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
+import Sidebar from '@/components/layout/Sidebar'
+import DashboardHeader from '@/components/layout/DashboardHeader'
+import { Loader2 } from 'lucide-react'
+import { getStoredUserRole } from '@/lib/role'
 
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [userRole, setUserRole] = useState<string | null>(null);
+  const router = useRouter()
+  const pathname = usePathname()
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
+  const [userRole, setUserRole] = useState<string | null>(null)
 
   // Check authentication on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token');
-      const businessInfo = localStorage.getItem('business_info');
-      const role = getStoredUserRole();
+      const token = localStorage.getItem('auth_token')
+      const businessInfo = localStorage.getItem('business_info')
+      const role = getStoredUserRole()
 
       if (!token || !businessInfo || !role) {
         // Not authenticated, redirect to login
-        router.push('/login');
-        return;
+        router.push('/login')
+        return
       }
 
-      setIsAuthenticated(true);
-      setUserRole(role);
+      setIsAuthenticated(true)
+      setUserRole(role)
 
       // ── Post-Reset Setup Guard ──────────────────────────────────────────────
       // Check the session flag (set by master-reset page or login handler).
       // IMPORTANT: never re-write localStorage here — that creates a redirect loop.
-      const postResetFlag = localStorage.getItem('post_reset') === 'true';
-      let setupRequiredFromDB = false;
+      const postResetFlag = localStorage.getItem('post_reset') === 'true'
+      let setupRequiredFromDB = false
       try {
-        const biz = JSON.parse(businessInfo);
+        const biz = JSON.parse(businessInfo)
         // Only trust the DB flag if the session flag is already set,
         // OR if the DB flag is true AND post_reset is not already cleared.
-        setupRequiredFromDB = biz.setup_required === true && postResetFlag;
+        setupRequiredFromDB = biz.setup_required === true && postResetFlag
       } catch (_) { }
 
-      const needsSetup = postResetFlag || setupRequiredFromDB;
+      const needsSetup = postResetFlag || setupRequiredFromDB
 
       if (needsSetup && pathname !== '/dashboard/profile') {
-        router.push('/dashboard/profile');
-        return;
+        router.push('/dashboard/profile')
+        return
       }
 
       // Role-based dashboard redirects (only when setup is complete)
       if (!needsSetup && pathname === '/dashboard') {
         if (role === 'owner') {
-          router.push('/dashboard/owner-page');
+          router.push('/dashboard/owner-page')
         } else if (role === 'staff') {
-          router.push('/dashboard/staff-dashboard');
+          router.push('/dashboard/staff-dashboard')
         }
       }
 
       // Store role in cookie for middleware
-      document.cookie = `user_role=${role}; path=/; max-age=86400`;
-      document.cookie = `auth_token=${token}; path=/; max-age=86400`;
-
+      document.cookie = `user_role=${role}; path=/; max-age=86400`
+      document.cookie = `auth_token=${token}; path=/; max-age=86400`
     }
-  }, [router, pathname]);
+  }, [router, pathname])
 
   // Show loading while checking auth
   if (isAuthenticated === null) {
@@ -78,21 +76,21 @@ export default function DashboardLayout({
           <p className="text-gray-600">Loading...</p>
         </div>
       </div>
-    );
+    )
   }
 
   // If not authenticated, show nothing (will redirect)
   if (!isAuthenticated) {
-    return null;
+    return null
   }
 
   // Optionally, restrict dashboard entirely by role here
   // Example: Only allow agent/staff/owner
   if (userRole && !['owner', 'agent', 'staff'].includes(userRole)) {
     if (typeof window !== 'undefined') {
-      router.push('/login');
+      router.push('/login')
     }
-    return null;
+    return null
   }
 
   return (
@@ -100,10 +98,8 @@ export default function DashboardLayout({
       <Sidebar />
       <div className="lg:ml-64 relative min-h-screen flex flex-col">
         <DashboardHeader />
-        <main className="p-4 md:p-8 flex-1">
-          {children}
-        </main>
+        <main className="p-4 md:p-8 flex-1">{children}</main>
       </div>
     </div>
-  );
+  )
 }

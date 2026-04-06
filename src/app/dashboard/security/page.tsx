@@ -12,6 +12,10 @@ import {
   X,
   Info,
   Lock,
+  ArrowRight,
+  User,
+  Mail,
+  CheckCircle2,
 } from 'lucide-react'
 import { authService } from '@/lib/api'
 import { useToast } from '@/components/ui/ToastProvider'
@@ -89,7 +93,7 @@ export default function SecurityPage() {
     } catch (err: any) {
       setPasswordError(
         err.response?.data?.error ||
-          'Failed to change password. Please try again.'
+        'Failed to change password. Please try again.'
       )
     } finally {
       setIsChangingPassword(false)
@@ -151,355 +155,231 @@ export default function SecurityPage() {
     }
   }
 
+  const userEmail =
+    typeof window !== 'undefined'
+      ? JSON.parse(localStorage.getItem('user_info') || '{}')?.email
+      : ''
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-blue-500/10 dark:bg-blue-500/20 rounded-2xl">
-              <Shield className="w-7 h-7 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h1 className="text-3xl font-black text-slate-950 dark:text-white uppercase tracking-tight">
-              Security & Account
+    <div className="min-h-screen bg-white dark:bg-slate-950 px-4 py-8 sm:p-8 transition-colors duration-500 relative overflow-hidden">
+      {/* Background Decorative Blurs */}
+      <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-[500px] h-[500px] bg-indigo-50 dark:bg-indigo-900/10 rounded-full blur-[120px] pointer-events-none -z-10" />
+      <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/4 w-[400px] h-[400px] bg-blue-50 dark:bg-blue-900/10 rounded-full blur-[100px] pointer-events-none -z-10" />
+
+      <div className="max-w-2xl mx-auto space-y-6 sm:space-y-8 relative z-10">
+        {/* Header Section - Minimal */}
+        <header className="flex items-center gap-4">
+          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <Shield className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white tracking-tight">
+              Account Security
             </h1>
+            <p className="text-xs sm:text-sm text-slate-400 font-medium tracking-tight">
+              Keep your account protected and your data secure
+            </p>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 font-medium ml-16">
-            Manage your account security and data
-          </p>
-        </div>
+        </header>
 
-        {/* Account Information Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 mb-6 shadow-sm">
-          <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-6">
-            Account Information
-          </h2>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                Email
-              </span>
-              <span className="text-sm font-bold text-slate-950 dark:text-white">
-                {typeof window !== 'undefined' &&
-                  JSON.parse(localStorage.getItem('user_info') || '{}')?.email}
-              </span>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                Account Status
-              </span>
-              <span className="text-xs font-black uppercase px-3 py-1 bg-emerald-500/10 text-emerald-600 rounded-full">
-                Active
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Change Password Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 mb-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-500/10 dark:bg-blue-500/20 rounded-2xl">
-                <Lock className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <h2 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">
-                  Change Password
-                </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-                  Update your account password
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setShowChangePassword(!showChangePassword)}
-              className="px-6 py-3 bg-slate-950 dark:bg-white text-white dark:text-slate-950 rounded-2xl font-black text-sm hover:scale-105 transition-all uppercase tracking-wide"
-            >
-              {showChangePassword ? 'Cancel' : 'Change Password'}
-            </button>
-          </div>
-
-          {showChangePassword && (
-            <div className="space-y-6 mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
-              {passwordError && (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-4 py-3 rounded-lg font-medium">
-                  {passwordError}
-                </div>
-              )}
-
-              {passwordSuccess && (
-                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 px-4 py-3 rounded-lg font-medium">
-                  {passwordSuccess}
-                </div>
-              )}
-
-              {/* Current Password */}
-              <div className="space-y-2">
-                <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Current Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type={showCurrentPassword ? 'text' : 'password'}
-                    value={passwordData.currentPassword}
-                    onChange={(e) =>
-                      setPasswordData({
-                        ...passwordData,
-                        currentPassword: e.target.value,
-                      })
-                    }
-                    className="w-full pl-12 pr-12 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-medium"
-                    placeholder="Enter current password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                  >
-                    {showCurrentPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* New Password */}
-              <div className="space-y-2">
-                <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  New Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={passwordData.newPassword}
-                    onChange={(e) =>
-                      setPasswordData({
-                        ...passwordData,
-                        newPassword: e.target.value,
-                      })
-                    }
-                    className="w-full pl-12 pr-12 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-medium"
-                    placeholder="Enter new password (min 8 characters)"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                  >
-                    {showNewPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Confirm Password */}
-              <div className="space-y-2">
-                <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={passwordData.confirmPassword}
-                    onChange={(e) =>
-                      setPasswordData({
-                        ...passwordData,
-                        confirmPassword: e.target.value,
-                      })
-                    }
-                    className="w-full pl-12 pr-12 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white font-medium"
-                    placeholder="Confirm new password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                onClick={handleChangePassword}
-                disabled={isChangingPassword}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 uppercase tracking-widest"
-              >
-                {isChangingPassword ? (
-                  <>
-                    <Loader2 className="w-6 h-6 animate-spin" />
-                    Updating...
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-6 h-6" />
-                    Update Password
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Danger Zone Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border-2 border-red-200 dark:border-red-900/30 shadow-sm">
-          <div className="flex items-center gap-3 mb-6">
-            <AlertTriangle className="w-6 h-6 text-red-600" />
-            <h2 className="text-xl font-black text-red-600 uppercase tracking-tight">
-              Danger Zone
+        {/* Profile Card - Single Container, No Nested Borders */}
+        <section className="bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl p-5 sm:p-6 border border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 mb-6">
+            <User className="w-4 h-4 text-slate-400" />
+            <h2 className="text-sm font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+              Profile Information
             </h2>
           </div>
 
-          <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 rounded-2xl p-6">
-            <h3 className="text-lg font-black text-slate-950 dark:text-white mb-3 uppercase tracking-tight">
-              Delete Account
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 font-medium mb-4 leading-relaxed">
-              Once you delete your account, all your data (appointments, AI chat
-              history, business settings) will become inaccessible. You will
-              have <strong className="text-red-600">90 days</strong> to recover
-              your account before it is permanently deleted.
-            </p>
+          <div className="space-y-4">
+            {/* Email Row */}
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/50">
+              <div className="flex items-center gap-3">
+                <Mail className="w-4 h-4 text-slate-300" />
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Email</p>
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{userEmail || 'Not set'}</p>
+                </div>
+              </div>
+              <span className="text-[9px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-black uppercase border border-blue-100/50 dark:border-blue-500/20">
+                Primary
+              </span>
+            </div>
 
-            <button
-              onClick={() => setShowDeleteModal(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg"
-            >
-              <Trash2 className="w-4 h-4" />
-              Delete My Account
-            </button>
+            {/* Status Row */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="w-4 h-4 text-slate-300" />
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Status</p>
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Active</p>
+                </div>
+              </div>
+              <span className="text-[9px] px-2 py-0.5 rounded-full bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 font-black uppercase border border-green-100/50 dark:border-green-500/20">
+                Verified
+              </span>
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Delete Confirmation Modal */}
-        {showDeleteModal && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-8 border border-slate-200 dark:border-slate-800 shadow-2xl animate-in fade-in slide-in-from-bottom-4">
-              <div className="flex items-start justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-red-500/10 rounded-2xl">
-                    <AlertTriangle className="w-7 h-7 text-red-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight">
-                      Delete Account?
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
-                      This action cannot be undone immediately
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => {
-                    setShowDeleteModal(false)
-                    setPassword('')
-                    setConfirming(false)
-                  }}
-                  className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
-                  disabled={loading}
-                >
-                  <X className="w-5 h-5 text-slate-400" />
-                </button>
-              </div>
+        {/* Credentials Section - Simplified */}
+        <section className="bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl p-5 sm:p-6 border border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 text-slate-400" />
+              <h2 className="text-sm font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                Security Options
+              </h2>
+            </div>
+            {!showChangePassword && (
+              <button
+                onClick={() => setShowChangePassword(true)}
+                className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400 hover:underline tracking-widest"
+              >
+                Change Password
+              </button>
+            )}
+          </div>
 
-              <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-2xl p-4 mb-6">
-                <div className="flex items-start gap-3">
-                  <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-amber-900 dark:text-amber-200 font-medium">
-                    <strong className="block mb-1">What happens next:</strong>
-                    <ul className="list-disc list-inside space-y-1 text-xs">
-                      <li>All your data becomes immediately inaccessible</li>
-                      <li>You can recover your account for 90 days</li>
-                      <li>After 90 days, deletion becomes permanent</li>
-                      <li>You'll receive a confirmation email</li>
-                    </ul>
+          {showChangePassword ? (
+            <div className="space-y-5 animate-in fade-in duration-300">
+              <div className="grid gap-4">
+                {/* Status Messages */}
+                {(passwordError || passwordSuccess) && (
+                  <div className={`p-3 rounded-xl border text-xs font-medium ${passwordError ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-900/30 text-red-600 dark:text-red-400' : 'bg-green-50 dark:bg-green-900/20 border-green-100 dark:border-green-900/30 text-green-600/80 dark:text-green-400'
+                    }`}>
+                    {passwordError || passwordSuccess}
                   </div>
-                </div>
-              </div>
+                )}
 
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">
-                    Confirm Your Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                {/* Input Groups - Single Border focus */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Current Password</label>
+                  <div className="relative group">
                     <input
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-12 pr-12 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-red-500 focus:ring-4 focus:ring-red-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
-                      placeholder="Enter your password"
-                      disabled={loading}
+                      type={showCurrentPassword ? 'text' : 'password'}
+                      value={passwordData.currentPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 outline-none transition-all dark:text-white text-sm"
+                      placeholder="••••••••"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                      disabled={loading}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-5 h-5" />
-                      ) : (
-                        <Eye className="w-5 h-5" />
-                      )}
+                    <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300">
+                      {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-2">
-                  <button
-                    onClick={() => {
-                      setShowDeleteModal(false)
-                      setPassword('')
-                      setConfirming(false)
-                    }}
-                    className="flex-1 px-6 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
-                    disabled={loading}
-                  >
-                    Cancel
-                  </button>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">New Password</label>
+                    <div className="relative group">
+                      <input
+                        type={showNewPassword ? 'text' : 'password'}
+                        value={passwordData.newPassword}
+                        onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 outline-none transition-all dark:text-white text-sm"
+                        placeholder="Min 8 chars"
+                      />
+                      <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300">
+                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Confirm New</label>
+                    <div className="relative group">
+                      <input
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        value={passwordData.confirmPassword}
+                        onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 outline-none transition-all dark:text-white text-sm"
+                        placeholder="Repeat new"
+                      />
+                      <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300">
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={handleChangePassword}
+                  disabled={isChangingPassword}
+                  className="flex-1 py-3 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-indigo-500/10"
+                >
+                  {isChangingPassword ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : 'Confirm Change'}
+                </button>
+                <button
+                  onClick={() => setShowChangePassword(false)}
+                  className="px-4 py-3 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-[10px] font-black uppercase tracking-widest"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-400 font-medium">Update your account credentials to keep your access secure.</p>
+          )}
+        </section>
+
+        {/* Danger Area - Much Slimmer */}
+        <section className="bg-red-50/5 dark:bg-red-950/5 rounded-2xl p-5 border border-red-100/20 dark:border-red-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-red-500">
+            <AlertTriangle className="w-4 h-4" />
+            <p className="text-xs font-bold uppercase tracking-widest">Permanent Account Deletion</p>
+          </div>
+          <button
+            onClick={() => setShowDeleteModal(true)}
+            className="text-[10px] font-black uppercase text-red-600 hover:underline tracking-widest"
+          >
+            Delete Account
+          </button>
+        </section>
+
+        {/* Delete Confirmation Modal - Simplified */}
+        {showDeleteModal && (
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-[999] p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl animate-in zoom-in-95 duration-200">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-600">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <h3 className="text-lg font-black text-slate-950 dark:text-white tracking-tight">Final Check</h3>
+              </div>
+
+              <div className="space-y-6">
+                <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+                  Your data will be frozen for 90 days. During this period, you can restore your account by logging in. After 90 days, data is removed <span className="text-red-500 underline decoration-red-500/20 underline-offset-2">permanently</span>.
+                </p>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Password Required</label>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-red-500 focus:ring-4 focus:ring-red-500/5 outline-none transition-all dark:text-white text-sm"
+                    placeholder="Enter password"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
                   <button
                     onClick={handleDeleteAccount}
                     disabled={loading || !password}
-                    className="flex-1 px-6 py-3 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full py-3.5 bg-red-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-xl shadow-red-600/10 transition-all hover:bg-red-700 active:scale-95 disabled:opacity-50"
                   >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Deleting...
-                      </>
-                    ) : confirming ? (
-                      <>
-                        <Trash2 className="w-4 h-4" />
-                        Confirm Deletion
-                      </>
-                    ) : (
-                      <>
-                        <Trash2 className="w-4 h-4" />
-                        Delete Account
-                      </>
-                    )}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : confirming ? 'Click again to confirm' : 'Request Deletion'}
+                  </button>
+                  <button
+                    onClick={() => { setShowDeleteModal(false); setConfirming(false); }}
+                    className="w-full py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl font-bold text-[10px] uppercase tracking-widest"
+                  >
+                    Keep Account
                   </button>
                 </div>
-
-                {confirming && !loading && (
-                  <p className="text-xs text-center text-amber-600 dark:text-amber-400 font-black uppercase animate-pulse">
-                    ⚠️ Click again to confirm
-                  </p>
-                )}
               </div>
             </div>
           </div>

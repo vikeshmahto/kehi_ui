@@ -246,10 +246,25 @@ export default function CreditsPage() {
 
   const handlePaymentSuccess = async (paymentIntent: any) => {
     try {
-      // Note: Stripe webhook automatically credits the account when payment succeeds
-      // No need for manual confirmation - the webhook handler processes it with idempotency
+      // Manual confirmation as fallback - works even if webhook is not configured
+      // The backend endpoint is idempotent, so calling it won't cause double-crediting
       if (paymentIntent && paymentIntent.id) {
         console.log('Payment succeeded:', paymentIntent.id)
+
+        // Call manual confirmation endpoint (idempotent - safe even if webhook already processed)
+        try {
+          await apiClient.post('/billing/confirm-payment', {
+            paymentIntentId: paymentIntent.id,
+          })
+          console.log('Manual confirmation successful')
+        } catch (confirmErr: any) {
+          console.warn(
+            'Manual confirmation failed (webhook may have processed it):',
+            confirmErr
+          )
+          // Don't throw - webhook might have already processed it
+        }
+
         showToast('Credits added successfully', 'success')
       } else {
         showToast('Processing payment...', 'info')
@@ -260,8 +275,8 @@ export default function CreditsPage() {
     } finally {
       setShowTopUpModal(false)
       setClientSecret(null)
-      // Refresh data after a short delay to allow webhook to process
-      setTimeout(() => fetchData(), 2000)
+      // Refresh data immediately to show updated balance
+      setTimeout(() => fetchData(), 500)
     }
   }
 
