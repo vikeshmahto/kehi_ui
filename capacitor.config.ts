@@ -26,6 +26,13 @@ const config: CapacitorConfig = {
       style: 'LIGHT',
       backgroundColor: '#2563EB',
     },
+    Geolocation: {
+      // Location services configuration
+      iosLocationUsageDescription:
+        'We need your location to provide location-based services',
+      androidLocationUsageDescription:
+        'We need your location to provide location-based services',
+    },
   },
 }
 

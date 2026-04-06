@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- App Basic Information -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>KEHi AI Secretary</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+
+	<!-- Supported Interface Orientations -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<!-- File Access Permissions -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library to upload CSV files and documents from your device.</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need permission to save files to your photo library for backup purposes.</string>
+
+	<key>NSCameraUsageDescription</key>
+	<string>We need camera access to scan documents and capture images for your business.</string>
+
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>We need access to your documents folder to upload CSV files and business documents.</string>
+
+	<!-- File Sharing Configuration -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+
+	<!-- Allow file access from other apps -->
+	<key>UISupportsDocumentBrowser</key>
+	<true/>
+
+	<!-- Location Permissions -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>We need your location to provide location-based services and improve your experience with local business features.</string>
+
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>We need your location to provide continuous location-based services for your business operations.</string>
+
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need your location to provide continuous location-based services for your business operations.</string>
+
+	<!-- Contacts Access (if needed for lead management) -->
+	<key>NSContactsUsageDescription</key>
+	<string>We need access to your contacts to help you manage your business leads and appointments.</string>
+
+	<!-- Calendar Access (if needed for appointments) -->
+	<key>NSCalendarsUsageDescription</key>
+	<string>We need access to your calendar to schedule and manage appointments for your business.</string>
+
+	<!-- Microphone Access (if needed for voice calls) -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We need microphone access to enable voice calls and voice features for your business communications.</string>
+
+	<!-- Speech Recognition (if using voice features) -->
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>We use speech recognition to improve voice-based features and transcription services.</string>
+
+	<!-- App Transport Security -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Allow insecure connections if needed for development -->
+		<!-- Remove or modify for production -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+
+	<!-- Launch Screen -->
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+
+	<!-- Status Bar -->
+	<key>UIStatusBarHidden</key>
+	<false/>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+
+	<!-- Background Modes (if needed) -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+		<string>location</string>
+		<string>voip</string>
+	</array>
+
+	<!-- URL Schemes for Deep Linking -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.kehi.secretary</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kehiapp</string>
+			</array>
+		</dict>
+	</array>
+
+	<!-- Universal Links (App Links) -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<!-- Add your domain when ready -->
+		<!-- <string>applinks:yourdomain.com</string> -->
+	</array>
+
+	<!-- Face ID / Touch ID (if using biometric authentication) -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>We use Face ID to securely authenticate you and protect your business data.</string>
+
+</dict>
+</plist>

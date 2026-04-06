@@ -285,27 +285,27 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 animate-fadeIn flex flex-col gap-5 sm:gap-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight uppercase">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight uppercase">
             Appointments
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium italic">
+          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium">
             Monitor and manage bookings — {sortedFiltered.length} total
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl p-1.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 p-1.5 shadow-sm w-full md:w-auto md:min-w-[220px]">
           <button
             onClick={() => setViewMode('list')}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${viewMode === 'list' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}`}
+            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wide transition-all ${viewMode === 'list' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'}`}
           >
             <List className="w-4 h-4" /> List
           </button>
           <button
             onClick={() => setViewMode('grid')}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${viewMode === 'grid' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}`}
+            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wide transition-all ${viewMode === 'grid' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'}`}
           >
             <Grid className="w-4 h-4" /> Grid
           </button>
@@ -313,9 +313,9 @@ export default function AppointmentsPage() {
       </div>
 
       {/* Search */}
-      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+      <div className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl rounded-[1.5rem] sm:rounded-[2rem] p-3 sm:p-4 shadow-sm border border-slate-200/60 dark:border-slate-800">
         <div className="relative">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
@@ -324,59 +324,89 @@ export default function AppointmentsPage() {
               setCurrentPage(1)
             }}
             placeholder="Search bookings by client name, phone, or reason..."
-            className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-[11px] font-black uppercase tracking-widest focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400"
+            className="w-full pl-11 sm:pl-14 pr-4 sm:pr-6 py-3.5 sm:py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs sm:text-[11px] font-bold uppercase tracking-wide focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400"
           />
         </div>
       </div>
 
       {/* List View */}
+      {/* List View */}
       {viewMode === 'list' && (
-        <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] shadow-lg border border-slate-200/50 dark:border-slate-800 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
-                <tr>
-                  {(
-                    [
-                      { key: 'patient', label: 'Patient' },
-                      { key: 'date', label: 'Schedule' },
-                      { key: 'reason', label: 'Service' },
-                      { key: 'duration', label: 'Duration' },
-                      { key: 'status', label: 'Status' },
-                    ] as { key: SortKey; label: string }[]
-                  ).map((col) => (
-                    <th
-                      key={col.key}
-                      onClick={() => handleSort(col.key)}
-                      className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest cursor-pointer hover:bg-slate-100/50 dark:hover:bg-slate-700/30 transition-colors select-none"
-                    >
-                      {col.label}
-                      <SortIcon col={col.key} />
-                    </th>
-                  ))}
-                  <th className="px-8 py-5 text-right text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-                {paginated.length === 0 ? (
+        <div className="space-y-6">
+          {/* Mobile minimal card list */}
+          <div className="md:hidden space-y-3">
+            {paginated.length === 0 ? (
+              <div className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] p-12 text-center border border-slate-200/50 dark:border-slate-800">
+                <Calendar className="w-12 h-12 text-slate-200 dark:text-slate-800 mx-auto mb-4" />
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
+                  No appointments found
+                </p>
+              </div>
+            ) : (
+              paginated.map((apt) => (
+                <div
+                  key={apt.id}
+                  onClick={() => setSelectedAppointment(apt)}
+                  className="bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between gap-4 active:scale-[0.98] transition-all"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-black text-slate-950 dark:text-white uppercase tracking-tight text-[13px] truncate">
+                        {apt.patient}
+                      </h3>
+                      <span className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider border ${getStatusColor(apt.status)}`}>
+                        {apt.status}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {formatTime(apt.time)}
+                      </span>
+                      <span>{formatDate(apt.date).split(',')[0]}</span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-300" />
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop minimal table view */}
+          <div className="hidden md:block bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2rem] shadow-sm border border-slate-200/50 dark:border-slate-800 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
                   <tr>
-                    <td colSpan={6} className="px-8 py-24 text-center">
-                      <Calendar className="w-16 h-16 text-slate-200 dark:text-slate-800 mx-auto mb-4" />
-                      <p className="font-black text-slate-400 uppercase tracking-widest text-xs">
-                        No appointments found
-                      </p>
-                    </td>
+                    {(
+                      [
+                        { key: 'patient', label: 'Patient' },
+                        { key: 'date', label: 'Schedule' },
+                        { key: 'reason', label: 'Service' },
+                        { key: 'status', label: 'Status' },
+                      ] as { key: SortKey; label: string }[]
+                    ).map((col) => (
+                      <th
+                        key={col.key}
+                        onClick={() => handleSort(col.key)}
+                        className="px-8 py-5 text-left text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest cursor-pointer hover:bg-slate-100/50 dark:hover:bg-slate-700/30 transition-colors select-none"
+                      >
+                        {col.label}
+                        <SortIcon col={col.key} />
+                      </th>
+                    ))}
+                    <th className="px-8 py-5 text-right text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest">
+                      Actions
+                    </th>
                   </tr>
-                ) : (
-                  paginated.map((apt) => (
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
+                  {paginated.map((apt) => (
                     <tr
                       key={apt.id}
                       className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group"
                     >
                       <td className="px-8 py-5">
-                        <p className="font-black text-slate-950 dark:text-white uppercase tracking-tight">
+                        <p className="font-black text-slate-950 dark:text-white uppercase tracking-tight text-sm">
                           {apt.patient}
                         </p>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
@@ -384,21 +414,16 @@ export default function AppointmentsPage() {
                         </p>
                       </td>
                       <td className="px-8 py-5">
-                        <p className="font-bold text-slate-700 dark:text-slate-300">
+                        <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">
                           {formatDate(apt.date)}
                         </p>
                         <p className="text-[10px] font-black text-blue-500 dark:text-blue-400 uppercase tracking-widest mt-0.5">
-                          {formatTime(apt.time)}
+                          {formatTime(apt.time)} · {apt.duration} min
                         </p>
                       </td>
                       <td className="px-8 py-5">
-                        <p className="text-[11px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
+                        <p className="text-[11px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest truncate max-w-[150px]">
                           {apt.reason}
-                        </p>
-                      </td>
-                      <td className="px-8 py-5">
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                          {apt.duration} min
                         </p>
                       </td>
                       <td className="px-8 py-5">
@@ -412,14 +437,14 @@ export default function AppointmentsPage() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setSelectedAppointment(apt)}
-                            className="inline-flex items-center gap-2 px-5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-all hover:scale-105"
+                            className="inline-flex items-center gap-2 px-5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 transition-all shadow-sm"
                           >
-                            <Eye className="w-3.5 h-3.5" /> Details
+                            Details
                           </button>
                           {canEdit && (
                             <button
                               onClick={() => setDeletingAppt(apt)}
-                              className="inline-flex items-center gap-2 px-3 py-2 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-100 dark:border-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all hover:scale-105"
+                              className="inline-flex items-center gap-2 px-3 py-2 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-100 dark:border-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all shadow-sm"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -427,51 +452,51 @@ export default function AppointmentsPage() {
                         </div>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          {/* Pagination */}
+          {/* Pagination for List View (Mobile & Desktop) */}
           {totalPages > 1 && (
-            <div className="px-8 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
-                {Math.min(currentPage * ITEMS_PER_PAGE, sortedFiltered.length)}{' '}
-                of {sortedFiltered.length}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
+              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest order-2 sm:order-1">
+                Page {currentPage} of {totalPages} — {sortedFiltered.length} total
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 order-1 sm:order-2">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-2 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+                  className="p-2 sm:px-4 py-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400"
                 >
-                  <ChevronLeft className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                  <ChevronLeft className="w-4 h-4" />
+                  <span className="hidden sm:inline">Prev</span>
                 </button>
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  const page = i + 1
-                  return (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`w-9 h-9 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${currentPage === page ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'}`}
-                    >
-                      {page}
-                    </button>
-                  )
-                })}
-                {totalPages > 5 && (
-                  <span className="text-slate-400 text-xs font-bold">...</span>
-                )}
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(totalPages, 3) }, (_, i) => {
+                    const page = i + 1
+                    return (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`w-9 h-9 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${currentPage === page ? 'bg-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                      >
+                        {page}
+                      </button>
+                    )
+                  })}
+                  {totalPages > 3 && <span className="text-slate-400 px-1">...</span>}
+                </div>
                 <button
                   onClick={() =>
                     setCurrentPage((p) => Math.min(totalPages, p + 1))
                   }
                   disabled={currentPage === totalPages}
-                  className="p-2 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+                  className="p-2 sm:px-4 py-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400"
                 >
-                  <ChevronRight className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -482,7 +507,7 @@ export default function AppointmentsPage() {
       {/* Grid View */}
       {viewMode === 'grid' && (
         <>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {paginated.length === 0 ? (
               <div className="col-span-full text-center py-12">
                 <Calendar className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
@@ -494,26 +519,26 @@ export default function AppointmentsPage() {
               paginated.map((apt) => (
                 <div
                   key={apt.id}
-                  className="group relative bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] p-8 shadow-sm hover:shadow-xl transition-all border border-slate-200/50 dark:border-slate-800 hover:border-blue-500/50 overflow-hidden"
+                  className="group relative bg-white/90 dark:bg-slate-900/40 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all border border-slate-200/50 dark:border-slate-800 hover:border-blue-500/30 overflow-hidden"
                 >
-                  <div className="flex items-start justify-between mb-6">
-                    <div className="w-14 h-14 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 flex items-center justify-center border border-blue-500/10 dark:border-blue-500/20">
-                      <Calendar className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 flex items-center justify-center border border-blue-500/10 dark:border-blue-500/20">
+                      <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     </div>
                     <span
-                      className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border ${getStatusColor(apt.status)}`}
+                      className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wide border ${getStatusColor(apt.status)}`}
                     >
                       {apt.status}
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-1">
+                  <h3 className="text-lg sm:text-xl font-black text-slate-950 dark:text-white uppercase tracking-tight mb-1 leading-tight">
                     {apt.patient}
                   </h3>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
+                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-5 break-all">
                     {apt.phone}
                   </p>
-                  <div className="space-y-2 mb-6">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
+                  <div className="space-y-2.5 mb-5">
+                    <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                       <Calendar className="w-3.5 h-3.5 text-slate-400" />{' '}
                       {formatDate(apt.date)}
                     </div>
@@ -522,23 +547,23 @@ export default function AppointmentsPage() {
                       {formatTime(apt.time)} · {apt.duration} min
                     </div>
                   </div>
-                  <p className="text-sm font-black text-slate-900 dark:text-white mb-1 uppercase tracking-wider">
+                  <p className="text-[11px] font-black text-slate-900 dark:text-white mb-1 uppercase tracking-wide">
                     Reason:
                   </p>
-                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-6 line-clamp-2">
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-5 line-clamp-2 leading-6">
                     {apt.reason}
                   </p>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setSelectedAppointment(apt)}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl font-bold uppercase tracking-wider hover:bg-blue-100 transition-all text-xs"
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl font-bold uppercase tracking-wide hover:bg-blue-100 transition-all text-[11px]"
                     >
-                      <Eye className="w-4 h-4" /> View Details
+                      <Eye className="w-4 h-4" /> Details
                     </button>
                     {canEdit && (
                       <button
                         onClick={() => setDeletingAppt(apt)}
-                        className="px-4 py-3 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-xl hover:bg-red-100 transition-all"
+                        className="px-3.5 py-3 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-xl hover:bg-red-100 transition-all"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -582,131 +607,135 @@ export default function AppointmentsPage() {
 
       {/* Detail Modal */}
       {selectedAppointment && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-                Appointment Details
-              </h3>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[1.5rem] sm:rounded-[2.25rem] p-4 sm:p-8 w-[calc(100vw-1rem)] sm:w-full sm:max-w-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] sm:text-xs font-black text-blue-500 uppercase tracking-[0.28em] mb-1">
+                  Appointment
+                </p>
+                <h3 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight truncate">
+                  {selectedAppointment.patient}
+                </h3>
+              </div>
               <button
                 onClick={() => setSelectedAppointment(null)}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-200 transition-all flex items-center gap-2 font-bold text-xs uppercase tracking-wider"
+                className="shrink-0 h-10 w-10 sm:h-auto sm:w-auto sm:px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-200 transition-all flex items-center justify-center gap-2 font-bold text-[10px] sm:text-xs uppercase tracking-wider"
+                aria-label="Close appointment details"
               >
-                <X className="w-4 h-4" /> Close
+                <X className="w-4 h-4" />
+                <span className="hidden sm:inline">Close</span>
               </button>
             </div>
-            <div className="space-y-8">
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
-                    Client Name
-                  </p>
-                  <p className="text-xl font-bold text-slate-900 dark:text-white">
-                    {selectedAppointment.patient}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
+            <div className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-5">
+                  <p className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest mb-1.5">
                     Status
                   </p>
                   <span
-                    className={`inline-block px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border ${getStatusColor(selectedAppointment.status)}`}
+                    className={`inline-block px-3 py-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-widest border ${getStatusColor(selectedAppointment.status)}`}
                   >
                     {selectedAppointment.status}
                   </span>
                 </div>
-              </div>
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
-                    Phone Number
+                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-5">
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-900 dark:text-white">
+                    <span className="font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[11px] sm:text-xs mr-2">
+                      Date:
+                    </span>
+                    <span className="font-bold">
+                      {formatDate(selectedAppointment.date)}
+                    </span>
                   </p>
-                  <p className="text-base font-bold text-slate-700 dark:text-slate-300">
-                    {selectedAppointment.phone}
+                </div>
+                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-5">
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-900 dark:text-white">
+                    <span className="font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[11px] sm:text-xs mr-2">
+                      Time:
+                    </span>
+                    <span className="font-bold">
+                      {formatTime(selectedAppointment.time)}
+                    </span>
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-5">
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-900 dark:text-white">
+                    <span className="font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[11px] sm:text-xs mr-2">
+                      Duration:
+                    </span>
+                    <span className="font-bold">
+                      {selectedAppointment.duration} min
+                    </span>
+                  </p>
+                </div>
+                <div className="col-span-2 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-5">
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 break-all">
+                    <span className="font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[11px] sm:text-xs mr-2">
+                      Phone Number:
+                    </span>
+                    <span className="font-bold">
+                      {selectedAppointment.phone || 'Not provided'}
+                    </span>
                   </p>
                 </div>
                 {selectedAppointment.email && (
-                  <div>
-                    <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
-                      Email
-                    </p>
-                    <p className="text-base font-bold text-slate-700 dark:text-slate-300">
-                      {selectedAppointment.email}
+                  <div className="col-span-2 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 sm:p-5">
+                    <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 break-all">
+                      <span className="font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide text-[11px] sm:text-xs mr-2">
+                        Email:
+                      </span>
+                      <span className="font-bold">
+                        {selectedAppointment.email}
+                      </span>
                     </p>
                   </div>
                 )}
               </div>
-              <div className="h-px bg-slate-100 dark:bg-slate-800" />
-              <div className="grid md:grid-cols-3 gap-8">
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
-                    Date
-                  </p>
-                  <p className="text-base font-bold text-slate-900 dark:text-white">
-                    {formatDate(selectedAppointment.date)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
-                    Time
-                  </p>
-                  <p className="text-base font-bold text-slate-900 dark:text-white">
-                    {formatTime(selectedAppointment.time)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
-                    Duration
-                  </p>
-                  <p className="text-base font-bold text-slate-900 dark:text-white">
-                    {selectedAppointment.duration} min
-                  </p>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
+              <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5">
+                <p className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
                   Reason for Visit
                 </p>
-                <p className="text-base font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
+                <p className="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-slate-900/40 p-3 sm:p-4 rounded-2xl border border-slate-100 dark:border-slate-800 leading-relaxed break-words">
                   {selectedAppointment.reason}
                 </p>
               </div>
               {selectedAppointment.symptoms && (
-                <div>
-                  <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
+                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5">
+                  <p className="text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
                     Symptoms/Notes
                   </p>
-                  <p className="text-slate-700 dark:text-slate-300 italic bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
+                  <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 italic bg-white/70 dark:bg-slate-900/40 p-3 sm:p-4 rounded-2xl border border-slate-100 dark:border-slate-800 leading-relaxed break-words">
                     {selectedAppointment.symptoms}
                   </p>
                 </div>
               )}
               {canEdit && (
-                <div className="flex gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <button
                     onClick={() => handleConfirm(selectedAppointment.id)}
-                    className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-wider hover:bg-emerald-100 transition-all text-xs"
+                    className="min-w-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-2xl font-black uppercase tracking-wide hover:bg-emerald-100 transition-all text-[10px] sm:text-xs leading-tight text-center"
                   >
                     <CheckCircle className="w-4 h-4" /> Confirm
                   </button>
                   <button
                     onClick={() => handleNoShow(selectedAppointment.id)}
-                    className="flex-1 px-6 py-4 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 rounded-2xl font-black uppercase tracking-wider hover:bg-orange-100 transition-all text-xs"
+                    className="min-w-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 rounded-2xl font-black uppercase tracking-wide hover:bg-orange-100 transition-all text-[10px] sm:text-xs leading-tight text-center"
                   >
-                    Mark No Show
+                    No Show
                   </button>
                   <button
                     onClick={() => handleCancel(selectedAppointment.id)}
-                    className="flex-1 px-6 py-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-2xl font-black uppercase tracking-wider hover:bg-red-100 transition-all text-xs"
+                    className="min-w-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-2xl font-black uppercase tracking-wide hover:bg-red-100 transition-all text-[10px] sm:text-xs leading-tight text-center"
                   >
-                    Cancel Booking
+                    Cancel
                   </button>
                   <button
                     onClick={() => {
                       setDeletingAppt(selectedAppointment)
                       setSelectedAppointment(null)
                     }}
-                    className="px-6 py-4 bg-slate-800 dark:bg-slate-700 text-white rounded-2xl font-black uppercase tracking-wider hover:bg-slate-900 transition-all text-xs flex items-center gap-2"
+                    className="min-w-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-slate-800 dark:bg-slate-700 text-white rounded-2xl font-black uppercase tracking-wide hover:bg-slate-900 transition-all text-[10px] sm:text-xs leading-tight text-center"
                   >
                     <Trash2 className="w-4 h-4" /> Delete
                   </button>
