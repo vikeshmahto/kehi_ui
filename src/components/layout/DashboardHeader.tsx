@@ -24,7 +24,7 @@ export default function DashboardHeader() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Load business info
+  // Load business info.
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedInfo = localStorage.getItem('business_info')
