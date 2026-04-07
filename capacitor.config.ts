@@ -34,6 +34,13 @@ const config: CapacitorConfig = {
       androidLocationUsageDescription:
         'We need your location to provide location-based services',
     },
+    Geolocation: {
+      // Location services configuration
+      iosLocationUsageDescription:
+        'We need your location to provide location-based services',
+      androidLocationUsageDescription:
+        'We need your location to provide location-based services',
+    },
   },
 }
 

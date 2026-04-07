@@ -76,7 +76,7 @@ export default function DashboardHeader() {
   }
 
   return (
-    <header className="bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 px-6 py-4 sticky top-safe z-40 transition-all duration-300">
+    <header className="bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 px-4 sm:px-6 py-4 sticky top-0 z-40 transition-all duration-300">
       <div className="flex items-center justify-between gap-6">
         {/* Search - Desktop */}
         <div className="hidden md:flex items-center flex-1 max-w-lg">
