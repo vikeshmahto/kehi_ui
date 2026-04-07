@@ -172,6 +172,16 @@ export default function Page() {
   const [isPlayingVoice, setIsPlayingVoice] = useState<string | null>(null)
   const [audioPlayer, setAudioPlayer] = useState<HTMLAudioElement | null>(null)
 
+  // Email Verification States
+  const [isEmailVerified, setIsEmailVerified] = useState(false)
+  const [showOtpInput, setShowOtpInput] = useState(false)
+  const [otp, setOtp] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [sendingOtp, setSendingOtp] = useState(false)
+  const [verifyingOtp, setVerifyingOtp] = useState(false)
+  const [verificationToken, setVerificationToken] = useState('')
+  const [resendTimer, setResendTimer] = useState(0)
+
   // Cleanup audio on unmount
   useEffect(() => {
     return () => {
@@ -181,6 +191,14 @@ export default function Page() {
       }
     }
   }, [audioPlayer])
+
+  // Resend timer countdown
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000)
+      return () => clearTimeout(timer)
+    }
+  }, [resendTimer])
 
   // Service Management State
   const [showServiceForm, setShowServiceForm] = useState(false)
@@ -202,6 +220,80 @@ export default function Page() {
 
   const handleInputChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
+
+    // Reset email verification if email changes
+    if (field === 'email' && isEmailVerified) {
+      setIsEmailVerified(false)
+      setShowOtpInput(false)
+      setOtp('')
+      setOtpSent(false)
+      setVerificationToken('')
+    }
+  }
+
+  // Send OTP for email verification
+  const handleSendVerificationCode = async () => {
+    if (!formData.email) {
+      showToast('Please enter your email address', 'error')
+      return
+    }
+
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(formData.email)) {
+      showToast('Please enter a valid email address', 'error')
+      return
+    }
+
+    setSendingOtp(true)
+    try {
+      await authService.sendVerificationEmail(formData.email)
+      setOtpSent(true)
+      setShowOtpInput(true)
+      setResendTimer(60) // 60 second cooldown
+      showToast('Verification code sent to your email!', 'success')
+    } catch (error: any) {
+      console.error('Failed to send verification code:', error)
+      const errorMessage =
+        error.response?.data?.error || 'Failed to send verification code'
+      showToast(errorMessage, 'error')
+    } finally {
+      setSendingOtp(false)
+    }
+  }
+
+  // Verify OTP
+  const handleVerifyEmail = async () => {
+    if (!otp || otp.length !== 6) {
+      showToast('Please enter the 6-digit verification code', 'error')
+      return
+    }
+
+    setVerifyingOtp(true)
+    try {
+      const response = await authService.verifyEmail(formData.email, otp)
+      setIsEmailVerified(true)
+      setVerificationToken(response.verificationToken)
+      showToast('Email verified successfully!', 'success')
+      setShowOtpInput(false)
+      setOtp('')
+    } catch (error: any) {
+      console.error('Failed to verify email:', error)
+      const errorMessage =
+        error.response?.data?.error || 'Invalid verification code'
+      const attemptsRemaining = error.response?.data?.attemptsRemaining
+
+      if (attemptsRemaining !== undefined) {
+        showToast(
+          `${errorMessage}. ${attemptsRemaining} attempts remaining.`,
+          'error'
+        )
+      } else {
+        showToast(errorMessage, 'error')
+      }
+    } finally {
+      setVerifyingOtp(false)
+    }
   }
 
   // Twilio Search State
@@ -283,6 +375,7 @@ export default function Page() {
         return !!(
           formData.agentName &&
           formData.email &&
+          isEmailVerified &&
           formData.password &&
           formData.password.length >= 6 &&
           formData.password === formData.confirmPassword
@@ -796,15 +889,23 @@ export default function Page() {
         <div className="bg-white dark:bg-slate-900/40 dark:backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-8 md:p-12 border border-slate-200 dark:border-slate-800 relative">
           {/* Step 1: Account Details */}
           {currentStep === 1 && (
-            <div className="space-y-6 animate-fadeIn">
-              <h2 className="text-2xl font-black text-slate-950 dark:text-white mb-8 flex items-center gap-3 uppercase tracking-tight">
-                <User className="w-6 h-6 text-blue-600" />
-                Account Details
-              </h2>
+            <div className="space-y-5 sm:space-y-6 animate-fadeIn">
+              <div className="space-y-1">
+                <h2 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+                    <User className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                  </div>
+                  Account Details
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 ml-10 sm:ml-12">
+                  Create your account to get started
+                </p>
+              </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4 sm:space-y-5">
+                {/* Full Name */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Full Name
                   </label>
                   <input
@@ -813,81 +914,230 @@ export default function Page() {
                     onChange={(e) =>
                       handleInputChange('agentName', e.target.value)
                     }
-                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
+                    className="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all dark:text-white placeholder:text-slate-400 text-sm sm:text-base"
                     placeholder="John Doe"
                   />
                 </div>
+
+                {/* Email Address */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Email Address
                   </label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
-                    placeholder="john@example.com"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
-                    Password
-                  </label>
+
                   <div className="relative">
                     <input
-                      type={showPassword ? 'text' : 'password'}
-                      value={formData.password}
+                      type="email"
+                      value={formData.email}
                       onChange={(e) =>
-                        handleInputChange('password', e.target.value)
+                        handleInputChange('email', e.target.value)
                       }
-                      className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
-                      placeholder="Min 6 characters"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-5 h-5" />
-                      ) : (
-                        <Eye className="w-5 h-5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 ml-1">
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      value={formData.confirmPassword}
-                      onChange={(e) =>
-                        handleInputChange('confirmPassword', e.target.value)
-                      }
-                      className={`w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border rounded-2xl focus:ring-4 outline-none transition-all dark:text-white font-medium ${
-                        formData.confirmPassword &&
-                        formData.password !== formData.confirmPassword
-                          ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10'
-                          : 'border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-blue-500/10'
+                      disabled={isEmailVerified}
+                      className={`w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-white dark:bg-slate-800 border rounded-lg focus:ring-2 outline-none transition-all dark:text-white placeholder:text-slate-400 text-sm sm:text-base ${
+                        isEmailVerified
+                          ? 'border-green-500 bg-green-50/50 dark:bg-green-900/10 pr-20 sm:pr-24'
+                          : 'border-slate-300 dark:border-slate-600 focus:border-blue-500 focus:ring-blue-500/20'
                       }`}
-                      placeholder="Confirm password"
+                      placeholder="you@example.com"
                     />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff className="w-5 h-5" />
-                      ) : (
-                        <Eye className="w-5 h-5" />
+                    {isEmailVerified && (
+                      <div className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-green-500 text-white px-2 py-1 rounded-md text-[10px] sm:text-xs font-semibold">
+                        <Check className="w-3 h-3" />
+                        <span>Verified</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Email Verification Flow */}
+                  {!isEmailVerified && formData.email && (
+                    <div className="mt-3 space-y-3">
+                      {/* Send Code Button */}
+                      {!showOtpInput && (
+                        <button
+                          type="button"
+                          onClick={handleSendVerificationCode}
+                          disabled={sendingOtp}
+                          className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+                        >
+                          {sendingOtp ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              Sending Code...
+                            </>
+                          ) : (
+                            <>
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"
+                                />
+                              </svg>
+                              Send Verification Code
+                            </>
+                          )}
+                        </button>
                       )}
-                    </button>
+
+                      {/* OTP Verification */}
+                      {showOtpInput && (
+                        <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 space-y-3 sm:space-y-4">
+                          <div className="text-center space-y-1">
+                            <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                              Verification Code Sent
+                            </p>
+                            <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400">
+                              Enter the 6-digit code sent to
+                              <br className="sm:hidden" />
+                              <span className="font-semibold text-slate-900 dark:text-white">
+                                {' '}
+                                {formData.email}
+                              </span>
+                            </p>
+                          </div>
+
+                          {/* OTP Input Field */}
+                          <div>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
+                              value={otp}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, '')
+                                setOtp(value.slice(0, 6))
+                              }}
+                              placeholder="Enter 6-digit code"
+                              className="w-full px-4 py-3 text-center text-lg font-semibold tracking-[0.5em] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all dark:text-white placeholder:text-slate-400 placeholder:tracking-normal"
+                            />
+                          </div>
+
+                          {/* Verify Button */}
+                          <button
+                            type="button"
+                            onClick={handleVerifyEmail}
+                            disabled={otp.length !== 6 || verifyingOtp}
+                            className="w-full px-4 py-2.5 bg-green-600 hover:bg-green-700 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+                          >
+                            {verifyingOtp ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                Verifying...
+                              </>
+                            ) : (
+                              <>
+                                <Check className="w-4 h-4" />
+                                Verify Code
+                              </>
+                            )}
+                          </button>
+
+                          {/* Resend Link */}
+                          <div className="text-center text-[10px] sm:text-xs">
+                            <span className="text-slate-600 dark:text-slate-400">
+                              Didn't receive the code?{' '}
+                            </span>
+                            {resendTimer > 0 ? (
+                              <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                                Resend in {resendTimer}s
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={handleSendVerificationCode}
+                                disabled={sendingOtp}
+                                className="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-semibold hover:underline transition-colors"
+                              >
+                                Resend Code
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Password Fields - Side by Side on Desktop */}
+                <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={formData.password}
+                        onChange={(e) =>
+                          handleInputChange('password', e.target.value)
+                        }
+                        className="w-full px-3 py-2.5 sm:px-4 sm:py-3 pr-10 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all dark:text-white placeholder:text-slate-400 text-sm sm:text-base"
+                        placeholder="Min 6 characters"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                    {formData.password && formData.password.length < 6 && (
+                      <p className="text-[10px] text-red-600 dark:text-red-400">
+                        Must be at least 6 characters
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Confirm Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        value={formData.confirmPassword}
+                        onChange={(e) =>
+                          handleInputChange('confirmPassword', e.target.value)
+                        }
+                        className={`w-full px-3 py-2.5 sm:px-4 sm:py-3 pr-10 bg-white dark:bg-slate-800 border rounded-lg focus:ring-2 outline-none transition-all dark:text-white text-sm sm:text-base ${
+                          formData.confirmPassword &&
+                          formData.password !== formData.confirmPassword
+                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+                            : 'border-slate-300 dark:border-slate-600 focus:border-blue-500 focus:ring-blue-500/20'
+                        }`}
+                        placeholder="Re-enter password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                    {formData.confirmPassword &&
+                      formData.password !== formData.confirmPassword && (
+                        <p className="text-[10px] text-red-600 dark:text-red-400">
+                          Passwords do not match
+                        </p>
+                      )}
                   </div>
                 </div>
               </div>
@@ -1045,8 +1295,7 @@ export default function Page() {
                     onChange={(e) =>
                       handleInputChange('businessAddress', e.target.value)
                     }
-                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder:text-slate-400 font-medium"
-                    placeholder="123 Main St"
+                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-blue-500 outline-none dark:text-white"
                   />
                 </div>
                 <div className="space-y-2">
