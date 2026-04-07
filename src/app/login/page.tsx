@@ -14,12 +14,14 @@ import {
 } from 'lucide-react'
 import { authService } from '@/lib/api'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { useToast } from '@/components/ui/ToastProvider'
 
 import { Suspense } from 'react'
 
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { showToast } = useToast()
   const isExpired = searchParams.get('expired') === 'true'
   const isResetSuccess = searchParams.get('reset') === 'success'
   const [loading, setLoading] = useState(false)
@@ -46,6 +48,11 @@ function LoginForm() {
     if (isExpired) {
       setError(
         'Session expired due to 30 minutes of inactivity (HIPAA compliance). Please log in again.'
+      )
+      showToast(
+        'Your session has expired for security. Please log in again.',
+        'warning',
+        6000
       )
     }
 

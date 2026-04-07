@@ -521,6 +521,32 @@ export const authService = {
     })
     return response.data
   },
+
+  // Email verification for signup
+  async sendVerificationEmail(
+    email: string
+  ): Promise<{ message: string; expiresIn: number }> {
+    const response = await apiClient.post('/auth/send-verification-email', {
+      email,
+    })
+    return response.data
+  },
+
+  async verifyEmail(
+    email: string,
+    otp: string
+  ): Promise<{
+    message: string
+    verified: boolean
+    verificationToken: string
+    expiresIn: number
+  }> {
+    const response = await apiClient.post('/auth/verify-email', {
+      email,
+      otp,
+    })
+    return response.data
+  },
 }
 
 export const twilioService = {
